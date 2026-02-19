@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Alphabet Quest: Sound & Focus</title>
+    <style>
+        :root { --primary: #3498db; --success: #2ecc71; --gold: #f1c40f; --miss: #e74c3c; --bg: #f8fbff; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background: var(--bg); display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding-bottom: 40px; }
+        
+        /* スタート画面 */
+        #start-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--primary); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; color: white; }
+        
+        .collection-container { margin-top: 20px; padding: 15px; background: white; border-radius: 15px; width: 95%; max-width: 800px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align: center; }
+        .collection-grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 5px; margin-top: 10px; }
+        .char-slot { height: 35px; border: 1px solid #eee; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; color: #ddd; font-size: 14px; background: #fafafa; transition: 0.4s; }
+        .char-slot.active { background: var(--gold); color: #fff; border-color: #f39c12; transform: scale(1.1); box-shadow: 0 2px 8px rgba(241, 196, 15, 0.4); }
+
+        h1 { font-size: 24px; color: #2c3e50; margin: 15px 0; }
+        #status-msg { font-size: 18px; font-weight: bold; color: #7f8c8d; height: 24px; margin-bottom: 15px; }
+
+        .game-board { display: flex; justify-content: center; gap: 40px; padding: 25px; background: white; border-radius: 25px; box-shadow: 0 8px 30px rgba(0,0,0,0.05); width: 90%; max-width: 550px; }
+        .column { display: flex; flex-direction: column; gap: 12px; }
+
+        .draggable { width: 75px; height: 75px; background: var(--primary); color: white; display: flex; justify-content: center; align-items: center; font-size: 38px; font-weight: bold; border-radius: 15px; cursor: grab; box-shadow: 0 5px 0 #2980b9; }
+        .draggable:active { transform: translateY(4px); box-shadow: none; }
+
+        .dropzone { width: 90px; height: 75px; border: 2px dashed #cbd5e0; display: flex; justify-content: center; align-items: center; font-size: 44px; font-weight: bold; color: #cbd5e0; border-radius: 15px; background: #fff; }
+        .dropzone.success { border-style: solid; border-color: var(--success); color: var(--success); background: #eafaf1; animation: pop 0.3s; }
+        @keyframes pop { 50% { transform: scale(1.2); } }
+
+        .btn { padding: 15px 35px; font-size: 18px; cursor: pointer; border-radius: 50px; border: none; background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3); margin-top: 20px; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.98); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1>Alphabet Quest</h1>
+        <button class="btn" style="background: white; color: var(--primary);" onclick="initAudioAndStart()">ゲームをはじめる</button>
+        <p style="margin-top:15px; font-size:14px;">※音が出ます</p>
+    </div>
+
+    <div class="collection-container">
+        <div style="font-size: 14px; color: #7f8c8d;">全26文字をあつめよう！</div>
+        <div class="collection-grid" id="collectionGrid"></div>
+    </div>
+
+    <h1>Alphabet Quest</h1>
+    <div id="status-msg">大文字を運ぼう！</div>
+
+    <div class="game-board">
+        <div class="column" id="sources"></div>
+        <div class="column" id="targets"></div>
+    </div>
+
+    <button class="btn" id="nextBtn" style="display:none;" onclick="startNewRound()">つぎのステージへ！</button>
+
+    <div id="complete-overlay" class="overlay">
+        <div id="result-content"></div>
+        <button class="btn" onclick="location.reload()">もういちど遊ぶ</button>
+    </div>
+
+    <script>
+        // --- 音声エンジン (Web Audio API) ---
+        let audioCtx;
+        function initAudioAndStart() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            document.getElementById('start-screen').style.display = 'none';
+            startNewRound();
+        }
+
+        function playTone(freq, type, duration, vol=0.1) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const sounds = {
+            success: () => { playTone(523.25, 'sine', 0.2); setTimeout(() => playTone(659.25, 'sine', 0.3), 100); },
+            miss: () => { playTone(150, 'sawtooth', 0.3, 0.05); },
+            stageClear: () => { [523, 659, 783, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.4), i*100)); },
+            perfect: () => { 
+                const notes = [523, 659, 783, 1046, 783, 1046, 1318];
+                notes.forEach((f, i) => setTimeout(() => playTone(f, 'square', 0.5, 0.03), i*150));
+            }
+        };
+
+        // --- ゲームロジック ---
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+        let clearedLetters = new Set();
+        let totalMisses = 0;
+        let startTime;
+        let roundSolved = 0;
+
+        // マップ初期化
+        const grid = document.getElementById('collectionGrid');
+        alphabet.forEach(char => {
+            const slot = document.createElement('div');
+            slot.className = 'char-slot'; slot.id = `slot-${char}`; slot.textContent = char;
+            grid.appendChild(slot);
+        });
+
+        function startNewRound() {
+            if(!startTime) startTime = Date.now();
+            const sourcesEl = document.getElementById('sources');
+            const targetsEl = document.getElementById('targets');
+            const nextBtn = document.getElementById('nextBtn');
+            sourcesEl.innerHTML = ""; targetsEl.innerHTML = "";
+            nextBtn.style.display = "none";
+            document.getElementById('status-msg').textContent = "大文字を運ぼう！";
+            roundSolved = 0;
+
+            const remaining = alphabet.filter(c => !clearedLetters.has(c));
+            if (remaining.length === 0) return finishGame();
+
+            const current = remaining.sort(() => Math.random() - 0.5).slice(0, 5);
+            
+            [...current].sort(() => Math.random() - 0.5).forEach(char => {
+                const d = document.createElement('div');
+                d.className = 'draggable'; d.draggable = true; d.textContent = char;
+                d.addEventListener('dragstart', (e) => e.dataTransfer.setData('text', char));
+                sourcesEl.appendChild(d);
+            });
+
+            [...current].sort(() => Math.random() - 0.5).forEach(char => {
+                const z = document.createElement('div');
+                z.className = 'dropzone'; z.textContent = char.toLowerCase();
+                z.addEventListener('dragover', (e) => { e.preventDefault(); z.style.background = "#ebf5fb"; });
+                z.addEventListener('dragleave', () => z.style.background = "#fff");
+                z.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    z.style.background = "#fff";
+                    const dropped = e.dataTransfer.getData('text');
+                    if(dropped === char && !z.classList.contains('success')) {
+                        z.classList.add('success');
+                        z.textContent = char + char.toLowerCase();
+                        document.querySelectorAll('.draggable').forEach(el => { if(el.textContent === char) el.style.visibility = 'hidden'; });
+                        clearedLetters.add(char);
+                        document.getElementById(`slot-${char}`).classList.add('active');
+                        roundSolved++;
+                        sounds.success();
+                        if(clearedLetters.size === 26) setTimeout(finishGame, 800);
+                        else if(roundSolved === 5) { nextBtn.style.display = "block"; sounds.stageClear(); }
+                    } else if (dropped !== char) {
+                        totalMisses++;
+                        sounds.miss();
+                        document.getElementById('status-msg').textContent = "ちがうみたい！";
+                        setTimeout(() => document.getElementById('status-msg').textContent = "大文字を運ぼう！", 1000);
+                    }
+                });
+                targetsEl.appendChild(z);
+            });
+        }
+
+        function finishGame() {
+            const timeTaken = Math.floor((Date.now() - startTime) / 1000);
+            const overlay = document.getElementById('complete-overlay');
+            overlay.style.display = 'flex';
+            const isPerfect = totalMisses === 0;
+            if(isPerfect) sounds.perfect(); else sounds.stageClear();
+
+            document.getElementById('result-content').innerHTML = `
+                <div style="font-size:100px;">${isPerfect ? '!!' : 'おみごと！'}</div>
+                <h2 style="color:${isPerfect ? 'var(--gold)' : 'var(--primary)'}; font-size:40px;">${isPerfect ? 'PERFECT!' : 'CLEAR!'}</h2>
+                <div style="background:#f9f9f9; padding:20px; border-radius:15px; margin:20px; font-size:24px;">
+                    タイム: <b>${timeTaken}秒</b><br>
+                    ミス: <b style="color:${isPerfect ? 'var(--success)' : 'var(--miss)'}">${totalMisses}回</b>
+                </div>
+                <p>${isPerfect ? '一度もまちがえないなんて、キミは天才だ！' : '最後までがんばったね！'}</p>
+            `;
+        }
+    </script>
+</body>
+</html>
