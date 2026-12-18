@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>5人／10人シート バス 〜かずの理解＆たしざん〜</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-app: #F4F6FA;
+            --bg-card: #FFFFFF;
+            --border-card: #CBD5E1;
+            --text-main: #1E293B;
+            --text-sub: #64748B;
+            --stage-bg: #F8FAFC;
+            --radius-card: 18px;
+            --radius-btn: 12px;
+        }
+        body.theme-kids {
+            --bg-app: #FFFBF0;
+            --bg-card: #FFFFFF;
+            --border-card: #FDE68A;
+            --text-main: #334155;
+            --text-sub: #78716C;
+            --stage-bg: #FFFDF7;
+            --radius-card: 26px;
+            --radius-btn: 18px;
+            font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+        }
+        body.theme-concept {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .card-surface {
+            background-color: var(--bg-card);
+            border-color: var(--border-card);
+            border-radius: var(--radius-card);
+        }
+        .btn-ui {
+            border-radius: var(--radius-btn);
+            transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+            min-height: 46px;
+        }
+        .btn-ui:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            75% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes kidsHop {
+            0% { transform: translateY(16px) scale(0.7); opacity: 0; }
+            55% { transform: translateY(-7px) scale(1.08); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-hop {
+            animation: kidsHop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: gentleShake 0.42s ease-in-out;
+        }
+
+        @keyframes bounceOverflow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-overflow {
+            animation: bounceOverflow 0.7s ease-in-out infinite;
+        }
+
+        @keyframes busDepart {
+            0% { transform: translateX(0) scale(1); opacity: 1; }
+            30% { transform: translateX(-10px) scale(1.01); opacity: 1; }
+            100% { transform: translateX(130px) scale(0.96); opacity: 0; }
+        }
+        .animate-depart {
+            animation: busDepart 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes busArrive {
+            0% { transform: translateX(-90px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        .animate-arrive {
+            animation: busArrive 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
+            50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+        }
+        .seat-warn-pulse {
+            animation: pulseSoft 1.1s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-pop, .animate-hop, .animate-shake, .animate-overflow, .animate-depart, .animate-arrive, .seat-warn-pulse {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="theme-concept min-h-screen flex flex-col">
+
+    <!-- Header: Minimal & Spacious -->
+    <header id="appHeader" class="bg-white/95 backdrop-blur border-b-2 sticky top-0 z-30 transition-colors">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+            <!-- Brand & Unit Nav -->
+            <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div id="brandBadge" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg font-extrabold shadow-sm bg-sky-100 text-sky-700 border border-sky-200">
+                        🚌
+                    </div>
+                    <div>
+                        <h1 id="appTitle" class="text-sm sm:text-base font-extrabold leading-tight whitespace-nowrap">5・10シート バス</h1>
+                        <p id="appSubtitle" class="text-[11px] font-bold text-slate-500 whitespace-nowrap">かずの理解 ＆ たしざん</p>
+                    </div>
+                </div>
+
+                <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0" id="mainNav">
+                    <button onclick="switchUnit('unit1_numbers')" id="nav-unit1" class="px-2.5 sm:px-3.5 py-1.5 min-h-[38px] rounded-lg font-extrabold text-xs sm:text-sm transition whitespace-nowrap"></button>
+                    <button onclick="switchUnit('unit2_addition')" id="nav-unit2" class="px-2.5 sm:px-3.5 py-1.5 min-h-[38px] rounded-lg font-extrabold text-xs sm:text-sm transition whitespace-nowrap"></button>
+                    <button onclick="switchUnit('records')" id="nav-records" class="px-2.5 sm:px-3.5 py-1.5 min-h-[38px] rounded-lg font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 whitespace-nowrap">
+                        <span id="navRecordsLabel"></span>
+                        <span id="cardsCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-200 text-amber-900">0/5</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Theme & Audio Controls -->
+            <div class="flex items-center gap-2 ml-auto shrink-0">
+                <!-- 1-tap Dual Theme Toggle -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="表示モード切替">
+                    <button onclick="setTheme('concept')" id="themeBtn-concept" class="px-2.5 py-1 min-h-[34px] rounded-lg text-xs font-extrabold transition whitespace-nowrap">概念</button>
+                    <button onclick="setTheme('kids')" id="themeBtn-kids" class="px-2.5 py-1 min-h-[34px] rounded-lg text-xs font-extrabold transition whitespace-nowrap">こども</button>
+                </div>
+
+                <!-- SFX Toggle -->
+                <button onclick="toggleSfx()" id="sfxBtn" class="w-10 h-10 rounded-xl border-2 flex items-center justify-center text-base font-bold transition" title="効果音" aria-label="効果音切替">
+                    🔊
+                </button>
+                <!-- Speech Toggle -->
+                <button onclick="toggleSpeech()" id="speechBtn" class="w-10 h-10 rounded-xl border-2 flex items-center justify-center text-base font-bold transition" title="音声読み上げ" aria-label="音声読み上げ切替">
+                    🗣️
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container with generous breathing room -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-4">
+
+        <!-- Unit Sub-Navigation (Shown only in Unit 1 or Unit 2) -->
+        <section id="subControlBar" class="flex flex-wrap items-center justify-between gap-2.5"></section>
+
+        <!-- Prompt / Order Banner (Clean & Clear) -->
+        <section id="promptBanner" class="card-surface border-2 px-5 py-3 shadow-sm flex items-center justify-between gap-4"></section>
+
+        <!-- ========================================================== -->
+        <!-- FIXED IN-PLACE WORK STAGE (Bus Seats + Waiting Lane)       -->
+        <!-- ========================================================== -->
+        <section id="workStage" class="card-surface border-2 p-4 sm:p-6 shadow-sm flex flex-col gap-4 transition-all"></section>
+
+        <!-- Lower Action Dock (Only controls needed for current step) -->
+        <section id="actionDock" class="flex flex-col gap-3"></section>
+
+        <!-- Reflection Footer (Single concise takeaway) -->
+        <footer id="reflectionFooter" class="px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold flex items-center gap-2.5"></footer>
+
+        <!-- ========================================================== -->
+        <!-- RECORDS VIEW (Mastery Matrix + Discovery / Structure Cards) -->
+        <!-- ========================================================== -->
+        <section id="recordsView" class="hidden flex-col gap-6"></section>
+
+    </main>
+
+    <!-- Confetti container for kids mode celebrations -->
+    <div id="confettiLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <script>
+        // ============================================================
+        // 1. STATE & CONSTANTS
+        // ============================================================
+        const NUMBER_WORDS = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう', 'じゅう'];
+
+        const CARDS_META = [
+            {
+                id: 'bus_five_frame',
+                condition: '単元1：1〜5 クリア',
+                conceptTitle: '5のまとまり基準',
+                conceptBody: '5席1列が基準になると、1つずつ数えなくても量の見当がつきます。',
+                kidsTitle: '5せきで まんいん！',
+                kidsBody: 'まえの せきは 5にんで ぴったり！ 5の かたまりを おぼえたよ。'
+            },
+            {
+                id: 'bus_five_and_more',
+                condition: '単元1：6〜10 クリア',
+                conceptTitle: '5といくつの合成構造',
+                conceptBody: '6〜10は「5＋あと何人」に分解して捉えられます（例：7＝5と2）。',
+                kidsTitle: '6からは したの れつ！',
+                kidsBody: '5せき うまったら、6・7・8…は したの れつに すわるんだね！'
+            },
+            {
+                id: 'bus_count_on',
+                condition: '単元2：Lv.2 クリア',
+                conceptTitle: '数えたし（Count On）の効率化',
+                conceptBody: 'はじめの数を保持し、増えた分だけ続きを数えることで処理が速くなります。',
+                kidsTitle: 'つづきから かぞえると はやい！',
+                kidsBody: '1から かぞえなおさなくても、「3の つぎは 4、5！」で わかるね。'
+            },
+            {
+                id: 'bus_ten_complement',
+                condition: '単元2：Lv.3 満席ミッション',
+                conceptTitle: '10の補数（満席までの差分）',
+                conceptBody: '10席の枠を意識すると、「あと何人で10になるか」を逆算できます。',
+                kidsTitle: '10にん まんいん の ひみつ',
+                kidsBody: 'あいている せきを みると、「あと なんにん」が すぐ わかるよ！'
+            },
+            {
+                id: 'bus_commutative',
+                condition: '単元2：Lv.3 交換ペア発見',
+                conceptTitle: '加法の交換法則',
+                conceptBody: '加える順序を入れ替えても（例：3＋2 と 2＋3）、合計は変わりません。',
+                kidsTitle: 'じゅんばんを かえても おなじ！',
+                kidsBody: '3＋2 と 2＋3 は、どっちも ぜんぶで 5にん に なるね！'
+            }
+        ];
+
+        const COPY = {
+            concept: {
+                title: '5・10シート バス',
+                subtitle: 'かずの理解 ＆ 10までの足し算',
+                navUnit1: '単元1：かず',
+                navUnit2: '単元2：たしざん',
+                navRecords: 'きろく',
+                range15: '1〜5',
+                range610: '6〜10',
+                step11: '1-1 数える',
+                step12: '1-2 数字を選ぶ',
+                step13: '1-3 指定数を作る',
+                scaffoldA: 'A 並びヒント',
+                scaffoldB: 'B 順不同（音声可）',
+                scaffoldC: 'C 量のみで選択',
+                lv0: '導入',
+                lv1: 'Lv.1 全部数え',
+                lv2: 'Lv.2 数えたし',
+                lv3: 'Lv.3 暗算・応用',
+                colorHintLabel: '色ヒント',
+                colorStd: '標準',
+                colorDim: '薄め',
+                colorOff: 'なし',
+                repEntity: 'コマ',
+                repBlocks: 'まるブロック',
+                peekOpen: 'カバーを開ける',
+                peekClose: 'カバーを閉じる',
+                depart: '発車する',
+                next: '次へ進む',
+                back: '戻る',
+                resetSeats: 'やり直す',
+                swapOrder: '順序を入れ替える',
+                revealThink: '答えを確かめる',
+                totalPrefix: '合計',
+                seatWaitLabel: '待機レーン',
+                fullFive: '5席 満席',
+                fullTen: '10席 満席',
+                recordsHeading: '構造メモ（発見したきまり）',
+                matrixHeading: '単元1：数字別 定着確認マトリクス（0は対象外）',
+                matrixSub: 'セルをタップすると、その数字・ステップの復習へ移動できます。'
+            },
+            kids: {
+                title: '5人シート バス',
+                subtitle: 'かず ＆ たしざん',
+                navUnit1: 'かずの せかい',
+                navUnit2: 'たしざん',
+                navRecords: 'ノート',
+                range15: '1〜5',
+                range610: '6〜10',
+                step11: '1-1 かぞえる',
+                step12: '1-2 きっぷえらび',
+                step13: '1-3 すうじどおり',
+                scaffoldA: 'A ならびヒント',
+                scaffoldB: 'B ばらばら（おとあり）',
+                scaffoldC: 'C みて えらぶ',
+                lv0: 'れんしゅう',
+                lv1: 'Lv.1 みならい',
+                lv2: 'Lv.2 ひとりだち',
+                lv3: 'Lv.3 マスター',
+                colorHintLabel: 'いろヒント',
+                colorStd: 'あり',
+                colorDim: 'うすめ',
+                colorOff: 'なし',
+                repEntity: 'どうぶつ',
+                repBlocks: 'まるブロック',
+                peekOpen: 'まどを あける',
+                peekClose: 'まどを しめる',
+                depart: 'はっしゃ！',
+                next: 'つぎの バスへ',
+                back: 'まえに もどす',
+                resetSeats: 'やりなおす',
+                swapOrder: 'じゅんばんを いれかえる',
+                revealThink: 'こたえを たしかめる',
+                totalPrefix: 'ぜんぶで',
+                seatWaitLabel: 'バスてい（まって いるよ）',
+                fullFive: 'まえの せき まんいん！',
+                fullTen: '10にん まんいん！',
+                recordsHeading: 'きょうの はっけんカード',
+                matrixHeading: 'かず ずかん（できた マーク・1〜10）',
+                matrixSub: 'おうちの 人や 先生と どこまで できたか たしかめられます（タップで れんしゅう）。'
+            }
+        };
+
+        const KIDS_ANIMALS = ['🐰', '🐻', '🐱', '🐶', '🐼', '🦊', '🐨', '🐸', '🦁', '🐥'];
+
+        const state = {
+            themeMode: 'concept', // 'concept' | 'kids'
+            activeUnit: 'unit1_numbers', // 'unit1_numbers' | 'unit2_addition' | 'records'
+            sfxEnabled: true,
+            speechEnabled: false, // concept default false, kids default true
+
+            // Unit 1 state
+            unit1Range: '1_to_5', // '1_to_5' | '6_to_10'
+            unit1Step: '1_1_count_audio', // '1_1_count_audio' | '1_2_select_digit' | '1_3_build_amount'
+            unit1Scaffold: 'ordered_hint', // 'ordered_hint' | 'shuffled_audio' | 'visual_only'
+            unit1Rep: 'entity', // 'entity' | 'blocks'
+            unit1Queue: [],
+            unit1Idx: 0,
+            unit1Boarded: 0,
+            unit1CountedIn12: 0,
+            unit1Choices: [],
+            unit1TransformedToDigit: false,
+            unit1HadHintOrError: false,
+
+            // Unit 2 state
+            unit2Level: 0, // 0 | 1 | 2 | 3
+            unit2ColorMode: 'std', // 'std' | 'dim' | 'off' (Lv.3)
+            unit2Queue: [],
+            unit2Idx: 0,
+            // Stage 0 specific
+            tutExampleIdx: 0,
+            tutPhase: 0, // 0: board orange, 1: transform groups, 2: think(=?), 3: build formula
+            tutOrangeBoarded: 0,
+            tutBlueTransformed: false,
+            tutOrangeTransformed: false,
+            tutRevealedSum: false,
+            tutFormulaStep: 0, // 0..3
+
+            // Lv.1..3 specific
+            u2BlueSeated: 0,
+            u2OrangeSeated: 0,
+            u2SelectedTotal: null,
+            u2FormulaSlots: { a: null, b: null, total: null },
+            u2ActiveSlot: 'a', // 'a' | 'b' | 'total'
+            u2RevealedAnswerScene: false,
+
+            // Shared feedback / rescue / animation
+            busAnim: 'idle', // 'idle' | 'departing' | 'arriving'
+            feedback: null, // { type: 'warn' | 'ok', text: string, seatWarnSlots?: number[], overflowCount?: number, silhouetteCount?: number, reverseCompare?: {a:number, b:number} }
+            coverOpenedTemp: false,
+            stageComplete: false,
+
+            // Mastery & Cards
+            mastery: {}, // { 1: { '1_1_count_audio': 'unattempted'|'needs_support'|'mastered', ... } }
+            unlockedCards: []
+        };
+
+        // Initialize mastery matrix (1..10, NEVER 0)
+        for (let n = 1; n <= 10; n++) {
+            state.mastery[n] = {
+                '1_1_count_audio': 'unattempted',
+                '1_2_select_digit': 'unattempted',
+                '1_3_build_amount': 'unattempted'
+            };
+        }
+
+        // ============================================================
+        // 2. AUDIO ENGINE (Web Audio API + Web Speech API)
+        // ============================================================
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        const SCALE_FREQS = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25];
+
+        function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.14) {
+            if (!state.sfxEnabled) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playCountNote(countIdx) {
+            const idx = Math.max(0, Math.min(9, countIdx - 1));
+            const type = state.themeMode === 'kids' ? 'triangle' : 'sine';
+            playTone(SCALE_FREQS[idx], 0.18, type, 0.16);
+        }
+
+        function playSnap() {
+            playTone(state.themeMode === 'kids' ? 587.33 : 480, 0.08, 'sine', 0.1);
+        }
+
+        function playGentleWarn() {
+            // Soft low double-tap (never harsh buzzer)
+            playTone(196, 0.14, 'sine', 0.12);
+            setTimeout(() => playTone(174.6, 0.18, 'sine', 0.1), 110);
+        }
+
+        function playSuccessChime() {
+            const notes = state.themeMode === 'kids' ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+            notes.forEach((f, i) => {
+                setTimeout(() => playTone(f, 0.22, state.themeMode === 'kids' ? 'triangle' : 'sine', 0.13), i * 85);
+            });
+        }
+
+        function speakText(text, force = false) {
+            if (!force && !state.speechEnabled) return;
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const ut = new SpeechSynthesisUtterance(text);
+                ut.lang = 'ja-JP';
+                ut.rate = state.themeMode === 'kids' ? 0.95 : 1.05;
+                ut.pitch = state.themeMode === 'kids' ? 1.15 : 1.0;
+                window.speechSynthesis.speak(ut);
+            } catch (e) {}
+        }
+
+        function speakNumber(n, force = false) {
+            if (n >= 1 && n <= 10) {
+                speakText(NUMBER_WORDS[n], force);
+            }
+        }
+
+        function launchConfetti() {
+            if (state.themeMode !== 'kids') return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const layer = document.getElementById('confettiLayer');
+            const colors = ['#38BDF8', '#FB923C', '#34D399', '#FBBF24', '#F472B6'];
+            for (let i = 0; i < 20; i++) {
+                const dot = document.createElement('div');
+                dot.style.position = 'absolute';
+                dot.style.left = (15 + Math.random() * 70) + '%';
+                dot.style.top = '28%';
+                dot.style.width = (8 + Math.random() * 6) + 'px';
+                dot.style.height = (8 + Math.random() * 6) + 'px';
+                dot.style.borderRadius = Math.random() > 0.5 ? '9999px' : '3px';
+                dot.style.backgroundColor = colors[i % colors.length];
+                dot.style.transition = 'transform 0.9s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.9s ease';
+                layer.appendChild(dot);
+                requestAnimationFrame(() => {
+                    const dx = (Math.random() - 0.5) * 260;
+                    const dy = -90 - Math.random() * 140;
+                    dot.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.random() * 360}deg)`;
+                    dot.style.opacity = '0';
+                });
+                setTimeout(() => dot.remove(), 950);
+            }
+        }
+
+        // ============================================================
+        // 3. PROBLEM GENERATORS
+        // ============================================================
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function buildUnit1Queue() {
+            const nums = state.unit1Range === '1_to_5' ? [1, 2, 3, 4, 5] : [6, 7, 8, 9, 10];
+            // Keep first item easy or shuffled, ensure all 5 numbers appear in 1 run
+            state.unit1Queue = shuffle(nums).map((n, i) => ({
+                targetNumber: n,
+                busSize: state.unit1Range === '1_to_5' ? 5 : 10,
+                useBlocks: state.unit1Step === '1_2_select_digit' && state.unit1Scaffold === 'visual_only' && i % 2 === 1
+            }));
+            state.unit1Idx = 0;
+            setupUnit1Problem();
+        }
+
+        function setupUnit1Problem(specificNum = null) {
+            if (specificNum !== null) {
+                const busSize = specificNum <= 5 ? 5 : 10;
+                state.unit1Queue = [{ targetNumber: specificNum, busSize, useBlocks: false }];
+                state.unit1Idx = 0;
+            }
+            const p = state.unit1Queue[state.unit1Idx];
+            state.feedback = null;
+            state.stageComplete = false;
+            state.unit1HadHintOrError = false;
+            state.unit1TransformedToDigit = false;
+            state.unit1CountedIn12 = 0;
+
+            if (state.unit1Step === '1_1_count_audio') {
+                state.unit1Boarded = 0;
+            } else if (state.unit1Step === '1_2_select_digit') {
+                state.unit1Boarded = p.targetNumber;
+                state.unit1Rep = p.useBlocks ? 'blocks' : 'entity';
+                // Generate 4 choices in range
+                const pool = (p.busSize === 5 ? [1, 2, 3, 4, 5] : [6, 7, 8, 9, 10]).filter(x => x !== p.targetNumber);
+                state.unit1Choices = shuffle([p.targetNumber, ...shuffle(pool).slice(0, 3)]);
+            } else {
+                // 1-3: 数字 -> 量を作る
+                state.unit1Boarded = 0;
+            }
+        }
+
+        const TUT_EXAMPLES = [
+            { a: 3, b: 2, total: 5 },
+            { a: 4, b: 1, total: 5 },
+            { a: 5, b: 2, total: 7 }
+        ];
+
+        function buildUnit2Queue() {
+            const lv = state.unit2Level;
+            if (lv === 0) {
+                setupStage0();
+                return;
+            }
+            if (lv === 1) {
+                // Distinct numbers only (Principle 4)
+                state.unit2Queue = [
+                    { type: 'count_all_pick', a: 3, b: 2, total: 5 },
+                    { type: 'count_all_pick', a: 4, b: 3, total: 7 },
+                    { type: 'count_all_formula', a: 5, b: 2, total: 7 },
+                    { type: 'count_all_formula', a: 4, b: 5, total: 9 }
+                ];
+            } else if (lv === 2) {
+                // Count-on via cover hiding blue group; includes small+large to motivate count-on
+                state.unit2Queue = [
+                    { type: 'count_on', a: 4, b: 2, total: 6 },
+                    { type: 'count_on', a: 6, b: 3, total: 9 },
+                    { type: 'count_on', a: 2, b: 5, total: 7 },
+                    { type: 'count_on', a: 5, b: 4, total: 9 }
+                ];
+            } else {
+                // Lv.3: Mental sum (same-pair unlocked), fill-10 complement, commutative pair
+                state.unit2Queue = [
+                    { type: 'mental_sum', a: 4, b: 4, total: 8 },
+                    { type: 'fill_ten', a: 6, b: 4, total: 10 },
+                    { type: 'mental_sum', a: 3, b: 2, total: 5, commTag: 'pairA' },
+                    { type: 'mental_sum', a: 2, b: 3, total: 5, commTag: 'pairB' }
+                ];
+            }
+            state.unit2Idx = 0;
+            setupUnit2Problem();
+        }
+
+        function setupStage0() {
+            const ex = TUT_EXAMPLES[state.tutExampleIdx];
+            state.tutPhase = 0;
+            state.tutOrangeBoarded = 0;
+            state.tutBlueTransformed = false;
+            state.tutOrangeTransformed = false;
+            state.tutRevealedSum = false;
+            state.tutFormulaStep = 0;
+            state.feedback = null;
+            state.stageComplete = false;
+            state.u2BlueSeated = ex.a;
+            state.u2OrangeSeated = 0;
+        }
+
+        function setupUnit2Problem() {
+            const p = state.unit2Queue[state.unit2Idx];
+            state.feedback = null;
+            state.stageComplete = false;
+            state.coverOpenedTemp = false;
+            state.u2RevealedAnswerScene = false;
+            state.u2SelectedTotal = null;
+            state.u2FormulaSlots = { a: null, b: null, total: null };
+            state.u2ActiveSlot = 'a';
+            state.u2BlueSeated = p.a;
+            state.u2OrangeSeated = 0;
+        }
+
+        // ============================================================
+        // 4. RENDERING HELPERS (Dual-Theme SVG & Semantics)
+        // ============================================================
+        function t(key) {
+            return COPY[state.themeMode][key] || key;
+        }
+
+        function getColorHintMode() {
+            if (state.activeUnit === 'unit2_addition' && state.unit2Level === 3) {
+                return state.unit2ColorMode; // 'std' | 'dim' | 'off'
+            }
+            return 'std';
+        }
+
+        function renderPassengerSVG(role, idx, { ghost = false, blocks = false, overflow = false } = {}) {
+            const colorMode = getColorHintMode();
+            let fill = '#0EA5E9'; // blue
+            let stroke = '#0369A1';
+            let innerMark = 'circle';
+
+            if (role === 'orange') {
+                fill = '#F97316';
+                stroke = '#C2410C';
+                innerMark = 'triangle';
+            }
+            if (colorMode === 'dim') {
+                fill = role === 'orange' ? '#FDBA74' : '#7DD3FC';
+                stroke = '#64748B';
+            } else if (colorMode === 'off') {
+                fill = '#94A3B8';
+                stroke = '#475569';
+            }
+            if (ghost) {
+                fill = '#FDA4AF';
+                stroke = '#E11D48';
+            }
+
+            // Half-concrete block mode
+            if (blocks) {
+                return `
+                    <svg viewBox="0 0 44 44" class="w-9 h-9 sm:w-10 sm:h-10 ${ghost ? 'opacity-70' : ''}">
+                        <circle cx="22" cy="22" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.5" ${role === 'orange' ? 'stroke-dasharray="4 2"' : ''}/>
+                        ${innerMark === 'circle'
+                            ? `<circle cx="22" cy="22" r="6" fill="rgba(255,255,255,0.85)"/>`
+                            : `<polygon points="22,14 29,27 15,27" fill="rgba(255,255,255,0.88)"/>`
+                        }
+                    </svg>
+                `;
+            }
+
+            // Concept Mode: Clean faceless Meeple SVG (like reference image)
+            if (state.themeMode === 'concept') {
+                return `
+                    <svg viewBox="0 0 44 48" class="w-9 h-10 sm:w-10 sm:h-11 ${ghost ? 'opacity-75' : ''} ${overflow ? 'animate-overflow' : ''}">
+                        <ellipse cx="22" cy="43" rx="11" ry="3" fill="rgba(15,23,42,0.12)"/>
+                        <path d="M12 40 C12 29, 14 24, 22 24 C30 24, 32 29, 32 40 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" ${role === 'orange' ? 'stroke-dasharray="4 2"' : ''}/>
+                        <circle cx="22" cy="14" r="8.5" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+                        ${role === 'orange' ? `<polygon points="22,30 26,37 18,37" fill="rgba(255,255,255,0.82)"/>` : `<circle cx="22" cy="34" r="3.2" fill="rgba(255,255,255,0.78)"/>`}
+                    </svg>
+                `;
+            }
+
+            // Kids Mode: Expressive Animal Character Badge
+            const animal = KIDS_ANIMALS[idx % KIDS_ANIMALS.length];
+            const ringBg = ghost ? 'bg-rose-100 border-rose-400 opacity-75' : (role === 'orange' ? 'bg-orange-100 border-orange-400 border-dashed' : 'bg-sky-100 border-sky-400');
+            return `
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 ${ringBg} flex items-center justify-center text-xl sm:text-2xl shadow-sm relative ${overflow ? 'animate-overflow' : ''}">
+                    <span>${animal}</span>
+                    ${role === 'orange' ? `<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-orange-500 text-white text-[9px] font-extrabold flex items-center justify-center">＋</span>` : ''}
+                </div>
+            `;
+        }
+
+        function unlockCard(id) {
+            if (!state.unlockedCards.includes(id)) {
+                state.unlockedCards.push(id);
+            }
+        }
+
+        // ============================================================
+        // 5. MAIN RENDER PIPELINE
+        // ============================================================
+        function render() {
+            applyThemeChrome();
+            renderHeader();
+
+            const subBar = document.getElementById('subControlBar');
+            const banner = document.getElementById('promptBanner');
+            const stage = document.getElementById('workStage');
+            const dock = document.getElementById('actionDock');
+            const footer = document.getElementById('reflectionFooter');
+            const records = document.getElementById('recordsView');
+
+            if (state.activeUnit === 'records') {
+                subBar.classList.add('hidden');
+                banner.classList.add('hidden');
+                stage.classList.add('hidden');
+                dock.classList.add('hidden');
+                footer.classList.add('hidden');
+                records.classList.remove('hidden');
+                records.classList.add('flex');
+                renderRecordsView();
+                return;
+            }
+
+            subBar.classList.remove('hidden');
+            banner.classList.remove('hidden');
+            stage.classList.remove('hidden');
+            dock.classList.remove('hidden');
+            footer.classList.remove('hidden');
+            records.classList.add('hidden');
+            records.classList.remove('flex');
+
+            if (state.activeUnit === 'unit1_numbers') {
+                renderUnit1();
+            } else {
+                renderUnit2();
+            }
+        }
+
+        function applyThemeChrome() {
+            const body = document.body;
+            const header = document.getElementById('appHeader');
+            const badge = document.getElementById('brandBadge');
+            if (state.themeMode === 'kids') {
+                body.classList.remove('theme-concept');
+                body.classList.add('theme-kids');
+                header.className = 'bg-white/95 backdrop-blur border-b-4 border-amber-200 sticky top-0 z-30 shadow-sm';
+                badge.className = 'w-10 h-10 rounded-2xl flex items-center justify-center text-2xl shadow-sm bg-amber-300 text-amber-900 border-2 border-amber-400';
+            } else {
+                body.classList.remove('theme-kids');
+                body.classList.add('theme-concept');
+                header.className = 'bg-white/95 backdrop-blur border-b-2 border-slate-200 sticky top-0 z-30';
+                badge.className = 'w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-sm bg-sky-100 text-sky-700 border border-sky-200';
+            }
+        }
+
+        function renderHeader() {
+            document.getElementById('appTitle').textContent = t('title');
+            document.getElementById('appSubtitle').textContent = t('subtitle');
+            document.getElementById('nav-unit1').textContent = t('navUnit1');
+            document.getElementById('nav-unit2').textContent = t('navUnit2');
+            document.getElementById('navRecordsLabel').textContent = t('navRecords');
+            document.getElementById('cardsCountBadge').textContent = `${state.unlockedCards.length}/5`;
+
+            const activeCls = state.themeMode === 'kids'
+                ? 'bg-amber-400 text-amber-950 shadow-sm'
+                : 'bg-white text-slate-900 shadow-sm';
+            const idleCls = 'text-slate-600 hover:text-slate-900';
+
+            document.getElementById('nav-unit1').className = `px-2.5 sm:px-3.5 py-1.5 min-h-[38px] rounded-lg font-extrabold text-xs sm:text-sm transition whitespace-nowrap ${state.activeUnit === 'unit1_numbers' ? activeCls : idleCls}`;
+            document.getElementById('nav-unit2').className = `px-2.5 sm:px-3.5 py-1.5 min-h-[38px] rounded-lg font-extrabold text-xs sm:text-sm transition whitespace-nowrap ${state.activeUnit === 'unit2_addition' ? activeCls : idleCls}`;
+            document.getElementById('nav-records').className = `px-2.5 sm:px-3.5 py-1.5 min-h-[38px] rounded-lg font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 whitespace-nowrap ${state.activeUnit === 'records' ? activeCls : idleCls}`;
+
+            // Theme toggle active look
+            const tCon = document.getElementById('themeBtn-concept');
+            const tKid = document.getElementById('themeBtn-kids');
+            tCon.className = `px-2.5 py-1 min-h-[34px] rounded-lg text-xs font-extrabold transition whitespace-nowrap ${state.themeMode === 'concept' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500'}`;
+            tKid.className = `px-2.5 py-1 min-h-[34px] rounded-lg text-xs font-extrabold transition whitespace-nowrap ${state.themeMode === 'kids' ? 'bg-amber-400 text-amber-950 shadow-sm' : 'text-slate-500'}`;
+
+            // Audio buttons
+            const sfxBtn = document.getElementById('sfxBtn');
+            sfxBtn.textContent = state.sfxEnabled ? '🔊' : '🔇';
+            sfxBtn.className = `w-10 h-10 rounded-xl border-2 flex items-center justify-center text-base transition ${state.sfxEnabled ? 'bg-sky-50 border-sky-300 text-sky-700' : 'bg-slate-100 border-slate-200 text-slate-400'}`;
+
+            const spBtn = document.getElementById('speechBtn');
+            spBtn.textContent = state.speechEnabled ? '🗣️' : '🤫';
+            spBtn.className = `w-10 h-10 rounded-xl border-2 flex items-center justify-center text-base transition ${state.speechEnabled ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-slate-100 border-slate-200 text-slate-400'}`;
+        }
+
+        // ============================================================
+        // 6. BUS SHELL RENDERER (5-frame / 10-frame)
+        // ============================================================
+        function renderBusShell({
+            busSize = 5,
+            slotsHTML = [],
+            coverBlueCount = null, // When non-null, blue seats are covered with number badge
+            coverLabel = '',
+            destinationDigit = null, // For 1-3
+            fullHighlight = false,
+            shakeBus = false,
+            headerTag = ''
+        }) {
+            const isKids = state.themeMode === 'kids';
+            const animCls = state.busAnim === 'departing' ? 'animate-depart' : (state.busAnim === 'arriving' ? 'animate-arrive' : '');
+            const shakeCls = shakeBus ? 'animate-shake' : '';
+
+            const busOuterCls = isKids
+                ? 'bg-gradient-to-b from-amber-50 to-orange-50 border-4 border-amber-400 rounded-[28px] shadow-md'
+                : 'bg-slate-100 border-2 border-slate-400 rounded-2xl shadow-sm';
+
+            const row1 = slotsHTML.slice(0, 5).join('');
+            const row2 = busSize === 10 ? slotsHTML.slice(5, 10).join('') : '';
+
+            return `
+                <div class="relative mx-auto w-full max-w-xl ${animCls} ${shakeCls}">
+                    <!-- Bus Top Bar / Destination Sign -->
+                    <div class="flex items-center justify-between mb-2.5 px-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${isKids ? 'bg-amber-200 text-amber-900' : 'bg-slate-200 text-slate-700'}">
+                                ${busSize === 5 ? (isKids ? '5人のり ミニバス' : '5席フレーム') : (isKids ? '10人のり バス (上5・下5)' : '10席フレーム (5×2)')}
+                            </span>
+                            ${headerTag}
+                        </div>
+                        ${fullHighlight ? `
+                            <span class="animate-pop px-3 py-1 rounded-full text-xs font-extrabold bg-amber-300 text-amber-950 border border-amber-400">
+                                ✨ ${fullHighlight === 'five' ? t('fullFive') : t('fullTen')}
+                            </span>
+                        ` : ''}
+                    </div>
+
+                    <!-- Bus Body -->
+                    <div class="${busOuterCls} p-3.5 sm:p-4 relative">
+                        <div class="flex items-center gap-3 sm:gap-4">
+                            <!-- Bus Seat Grid (5 or 5x2) -->
+                            <div class="flex-1 flex flex-col gap-3 relative">
+                                <!-- Row 1 (1-5) -->
+                                <div class="grid grid-cols-5 gap-2 sm:gap-3 relative z-10">
+                                    ${row1}
+                                </div>
+                                <!-- Row 2 (6-10) -->
+                                ${busSize === 10 ? `
+                                    <div class="grid grid-cols-5 gap-2 sm:gap-3 relative z-10 pt-2 border-t-2 border-dashed ${isKids ? 'border-amber-300' : 'border-slate-300'}">
+                                        ${row2}
+                                    </div>
+                                ` : ''}
+
+                                <!-- Cover / Curtain Overlay when blue group is hidden (Lv.2 / Lv.3) -->
+                                ${coverBlueCount !== null ? renderCoverBadge(coverBlueCount, coverLabel) : ''}
+                            </div>
+
+                            <!-- Bus Front / Destination Sign (for 1-3 or visual cab) -->
+                            ${destinationDigit !== null ? `
+                                <div class="flex flex-col items-center justify-center pl-2 sm:pl-3 border-l-2 ${isKids ? 'border-amber-300' : 'border-slate-300'}">
+                                    <span class="text-[10px] font-extrabold text-slate-500 mb-1">${isKids ? 'もくひょう' : '目標'}</span>
+                                    <div class="w-16 h-20 rounded-2xl bg-sky-500 text-white border-b-4 border-sky-700 flex flex-col items-center justify-center shadow-sm">
+                                        <span class="text-3xl font-extrabold leading-none">${destinationDigit}</span>
+                                        <span class="text-[10px] font-bold mt-1">${isKids ? 'にん' : '人'}</span>
+                                    </div>
+                                    <button onclick="speakNumber(${destinationDigit}, true)" class="mt-2 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50" title="音できく">
+                                        🔊
+                                    </button>
+                                </div>
+                            ` : `
+                                <div class="hidden sm:flex flex-col items-center justify-center w-8 opacity-45" aria-hidden="true">
+                                    <div class="w-3 h-14 rounded-r-lg ${isKids ? 'bg-sky-400' : 'bg-slate-400'}"></div>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- Wheels -->
+                    <div class="flex justify-between px-10 -mt-2 pointer-events-none" aria-hidden="true">
+                        <div class="w-9 h-4 rounded-b-full ${isKids ? 'bg-slate-700' : 'bg-slate-600'}"></div>
+                        <div class="w-9 h-4 rounded-b-full ${isKids ? 'bg-slate-700' : 'bg-slate-600'}"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCoverBadge(count, label) {
+            const isKids = state.themeMode === 'kids';
+            const colorMode = getColorHintMode();
+            const bgCls = colorMode === 'off'
+                ? 'bg-slate-700 border-slate-900 text-white'
+                : (isKids ? 'bg-sky-500 border-sky-700 text-white' : 'bg-slate-700/95 border-sky-400 text-white');
+
+            return `
+                <div class="mt-1 flex items-center justify-between px-3 py-2 rounded-xl border-2 ${bgCls} shadow-sm animate-pop">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">${isKids ? '🪟' : '▣'}</span>
+                        <span class="text-xs font-bold">${label}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-sky-400/30 border border-sky-300 text-lg font-extrabold">${count}</span>
+                        <span class="text-xs font-bold">${isKids ? 'にん' : '人'}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function makeSeatSlot({ occupied = false, role = 'blue', seatNumber = 1, blocks = false, warn = false, ghost = false, dashedEmpty = false, onClick = '', animClass = '' }) {
+            const isKids = state.themeMode === 'kids';
+            const colorMode = getColorHintMode();
+
+            let baseBorder = isKids ? 'border-amber-200 bg-white/80' : 'border-slate-300 bg-white';
+            if (occupied) {
+                if (colorMode === 'off') {
+                    baseBorder = 'border-slate-400 bg-slate-50';
+                } else if (role === 'orange') {
+                    baseBorder = 'border-orange-400 border-dashed bg-orange-50/70';
+                } else {
+                    baseBorder = 'border-sky-400 bg-sky-50/70';
+                }
+            } else if (dashedEmpty) {
+                baseBorder = 'border-amber-400 border-dashed bg-amber-50/60';
+            }
+
+            if (warn) {
+                baseBorder = 'border-rose-500 bg-rose-50 seat-warn-pulse';
+            }
+
+            const clickAttr = onClick ? `onclick="${onClick}" role="button" tabindex="0" aria-label="座席 ${seatNumber}"` : '';
+            const cursorCls = onClick ? 'cursor-pointer hover:scale-[1.03] transition' : '';
+
+            return `
+                <div ${clickAttr} class="h-14 sm:h-16 rounded-xl border-2 ${baseBorder} ${cursorCls} flex flex-col items-center justify-center relative select-none">
+                    ${occupied
+                        ? `<div class="${animClass}">${renderPassengerSVG(role, seatNumber - 1, { blocks })}</div>`
+                        : ghost
+                            ? `<div class="animate-pop">${renderPassengerSVG('blue', seatNumber - 1, { ghost: true, blocks })}</div>`
+                            : `<span class="text-xs font-extrabold ${warn ? 'text-rose-500' : 'text-slate-300'}">${seatNumber}</span>`
+                    }
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 7. UNIT 1 RENDERING & INTERACTIONS (Numbers 1..10, NO 0)
+        // ============================================================
+        function renderUnit1() {
+            const p = state.unit1Queue[state.unit1Idx];
+            const isKids = state.themeMode === 'kids';
+            const colorMode = 'std';
+
+            // 1. Sub-control bar
+            document.getElementById('subControlBar').innerHTML = `
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center bg-white border-2 border-slate-200 p-1 rounded-xl gap-1">
+                        ${['1_to_5', '6_to_10'].map(r => `
+                            <button onclick="setUnit1Range('${r}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${state.unit1Range === r ? 'bg-sky-500 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                                ${r === '1_to_5' ? t('range15') : t('range610')}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap items-center bg-white border-2 border-slate-200 p-1 rounded-xl gap-1">
+                        ${[
+                            ['1_1_count_audio', t('step11')],
+                            ['1_2_select_digit', t('step12')],
+                            ['1_3_build_amount', t('step13')]
+                        ].map(([id, label]) => `
+                            <button onclick="setUnit1Step('${id}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${state.unit1Step === id ? 'bg-slate-800 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                                ${label}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                ${state.unit1Step === '1_2_select_digit' ? `
+                    <div class="flex items-center bg-white border-2 border-slate-200 p-1 rounded-xl gap-1">
+                        ${[
+                            ['ordered_hint', t('scaffoldA')],
+                            ['shuffled_audio', t('scaffoldB')],
+                            ['visual_only', t('scaffoldC')]
+                        ].map(([id, label]) => `
+                            <button onclick="setUnit1Scaffold('${id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition ${state.unit1Scaffold === id ? 'bg-amber-400 text-amber-950' : 'text-slate-600 hover:bg-slate-100'}">
+                                ${label}
+                            </button>
+                        `).join('')}
+                    </div>
+                ` : `
+                    <span class="text-xs font-extrabold text-slate-500 px-3 py-1.5 rounded-full bg-white border border-slate-200">
+                        ${state.unit1Idx + 1} / ${state.unit1Queue.length}
+                    </span>
+                `}
+            `;
+
+            // 2. Prompt banner
+            let promptText = '';
+            let promptBadge = '';
+            if (state.unit1Step === '1_1_count_audio') {
+                promptText = isKids
+                    ? 'バスていの みんなを 1にんずつ タップして のせよう！'
+                    : '待機レーンから1つずつタップして座席に乗せてください。';
+                promptBadge = state.unit1Boarded > 0
+                    ? `<div class="px-4 py-1.5 rounded-xl bg-sky-100 text-sky-800 font-extrabold text-lg shrink-0">${state.unit1Boarded}</div>`
+                    : '';
+            } else if (state.unit1Step === '1_2_select_digit') {
+                if (state.unit1Scaffold === 'ordered_hint') {
+                    promptText = isKids
+                        ? 'バスの せきを 1にんずつ タップして かぞえて、光った すうじを えらぼう！'
+                        : '乗客を1つずつタップして数え、対応する数字を選択してください。';
+                } else {
+                    promptText = isKids
+                        ? 'いま なんにん のっているかな？ すうじ きっぷを えらぼう！'
+                        : '乗車している人数に対応する数字を選択してください。';
+                }
+                if (state.unit1Scaffold === 'shuffled_audio') {
+                    promptBadge = `<button onclick="speakNumber(${p.targetNumber}, true)" class="btn-ui px-3 py-2 bg-sky-50 border-2 border-sky-300 text-sky-800 text-xs font-extrabold flex items-center gap-1.5 shrink-0">🔊 ${isKids ? 'おとを きく' : '音声ヒント'}</button>`;
+                }
+            } else {
+                promptText = isKids
+                    ? `すうじの とおりに「${p.targetNumber}にん」のせて はっしゃ しよう！`
+                    : `目標の数「${p.targetNumber}人」を待機レーンから乗せて発車してください。`;
+                promptBadge = `<div class="px-3.5 py-1.5 rounded-xl bg-sky-500 text-white font-extrabold text-lg shrink-0">${p.targetNumber}</div>`;
+            }
+
+            document.getElementById('promptBanner').innerHTML = `
+                <p class="text-sm sm:text-base font-extrabold leading-relaxed">${promptText}</p>
+                ${promptBadge}
+            `;
+
+            // 3. Work stage
+            const stageEl = document.getElementById('workStage');
+            const totalSlots = p.busSize;
+            const slots = [];
+
+            if (state.unit1Step === '1_2_select_digit' && state.unit1TransformedToDigit) {
+                // In-place transformation: Seats turn into big Green Number Card
+                stageEl.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-6 gap-5 animate-pop">
+                        <div class="w-36 h-36 sm:w-40 sm:h-40 rounded-3xl bg-emerald-500 text-white border-b-4 border-emerald-700 shadow-md flex flex-col items-center justify-center">
+                            <span class="text-6xl font-extrabold leading-none">${p.targetNumber}</span>
+                            <span class="text-sm font-bold mt-2 opacity-90">${isKids ? `${NUMBER_WORDS[p.targetNumber]}` : `${p.targetNumber}人`}</span>
+                        </div>
+                        <p class="text-sm font-extrabold text-emerald-700">
+                            ${isKids ? `ぜんぶで ${p.targetNumber}にん！ すうじに へんしん したよ` : `座席の量と数字「${p.targetNumber}」が一致しました`}
+                        </p>
+                    </div>
+                `;
+            } else {
+                const silCount = state.feedback?.silhouetteCount || 0;
+                const warnSlots = state.feedback?.seatWarnSlots || [];
+
+                for (let i = 1; i <= totalSlots; i++) {
+                    const isOcc = i <= state.unit1Boarded;
+                    let onClick = '';
+                    if (state.unit1Step === '1_2_select_digit' && state.unit1Scaffold === 'ordered_hint' && isOcc) {
+                        onClick = `tapSeatIn12(${i})`;
+                    } else if (state.unit1Step === '1_3_build_amount' && isOcc && !state.stageComplete) {
+                        onClick = `unboardUnit1()`;
+                    }
+                    const isGhost = !isOcc && silCount >= i;
+                    const isWarn = warnSlots.includes(i) || (silCount > 0 && isOcc && i > silCount);
+                    const isHighlighted12 = state.unit1Step === '1_2_select_digit' && state.unit1Scaffold === 'ordered_hint' && i <= state.unit1CountedIn12;
+
+                    slots.push(makeSeatSlot({
+                        occupied: isOcc,
+                        role: 'blue',
+                        seatNumber: i,
+                        blocks: state.unit1Rep === 'blocks',
+                        warn: isWarn,
+                        ghost: isGhost,
+                        dashedEmpty: isHighlighted12 && !isOcc,
+                        onClick,
+                        animClass: isHighlighted12 ? 'ring-4 ring-amber-300 rounded-full' : ''
+                    }));
+                }
+
+                const repSwitchHTML = (state.unit1Step === '1_1_count_audio') ? `
+                    <div class="flex justify-center">
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
+                            <button onclick="setUnit1Rep('entity')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${state.unit1Rep === 'entity' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">
+                                ${t('repEntity')}
+                            </button>
+                            <button onclick="setUnit1Rep('blocks')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${state.unit1Rep === 'blocks' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">
+                                ${t('repBlocks')}
+                            </button>
+                        </div>
+                    </div>
+                ` : '';
+
+                // Waiting lane for 1-1 and 1-3
+                let waitingHTML = '';
+                if (state.unit1Step === '1_1_count_audio') {
+                    const remaining = p.targetNumber - state.unit1Boarded;
+                    if (remaining > 0) {
+                        const items = Array.from({ length: remaining }, (_, k) => `
+                            <button onclick="boardUnit1()" aria-label="${isKids ? '1にん のせる' : '1人乗車'}" class="p-1.5 rounded-xl bg-white border-2 border-sky-200 hover:border-sky-400 hover:scale-105 transition shadow-sm">
+                                ${renderPassengerSVG('blue', state.unit1Boarded + k, { blocks: state.unit1Rep === 'blocks' })}
+                            </button>
+                        `).join('');
+                        waitingHTML = `
+                            <div class="w-full max-w-xl mx-auto pt-3 border-t border-slate-200 flex flex-col items-center gap-2.5">
+                                <span class="text-xs font-extrabold text-slate-500">${t('seatWaitLabel')}</span>
+                                <div class="flex flex-wrap justify-center gap-2.5">${items}</div>
+                            </div>
+                        `;
+                    } else {
+                        waitingHTML = `
+                            <div class="w-full max-w-xl mx-auto pt-3 border-t border-emerald-200 flex flex-col items-center gap-2 animate-pop">
+                                <div class="px-5 py-2 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 font-extrabold text-base sm:text-lg">
+                                    ✨ ${t('totalPrefix')} ${p.targetNumber}${isKids ? `（${NUMBER_WORDS[p.targetNumber]}）` : '人'}
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else if (state.unit1Step === '1_3_build_amount') {
+                    const overflowCount = state.feedback?.overflowCount || 0;
+                    const items = Array.from({ length: 5 }, (_, k) => `
+                        <button onclick="boardUnit1()" aria-label="${isKids ? '1にん のせる' : '1人乗車'}" class="p-2 rounded-xl bg-white border-2 border-sky-300 hover:border-sky-500 hover:scale-105 transition shadow-sm">
+                            ${renderPassengerSVG('blue', state.unit1Boarded + k, { blocks: state.unit1Rep === 'blocks' })}
+                        </button>
+                    `).join('');
+                    waitingHTML = `
+                        <div class="w-full max-w-xl mx-auto pt-3 border-t border-slate-200 flex flex-col items-center gap-2.5">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-extrabold text-slate-500">${t('seatWaitLabel')}（${isKids ? 'タップで 1にん のせる' : 'タップで1人乗車'}）</span>
+                                ${overflowCount > 0 ? `<div class="flex gap-1">${renderPassengerSVG('blue', 0, { overflow: true })}</div>` : ''}
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-3">${items}</div>
+                        </div>
+                    `;
+                }
+
+                const feedbackBox = state.feedback ? `
+                    <div class="w-full max-w-xl mx-auto px-4 py-2.5 rounded-xl border-2 text-sm font-extrabold text-center animate-pop ${state.feedback.type === 'ok' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-rose-50 border-rose-300 text-rose-800'}">
+                        ${state.feedback.text}
+                    </div>
+                ` : '';
+
+                stageEl.innerHTML = `
+                    ${renderBusShell({
+                        busSize: p.busSize,
+                        slotsHTML: slots,
+                        destinationDigit: state.unit1Step === '1_3_build_amount' ? p.targetNumber : null,
+                        fullHighlight: (state.unit1Boarded === p.busSize && state.unit1Boarded === p.targetNumber && state.stageComplete)
+                            ? (p.busSize === 5 ? 'five' : 'ten')
+                            : false,
+                        shakeBus: state.feedback?.type === 'warn'
+                    })}
+                    ${repSwitchHTML}
+                    ${feedbackBox}
+                    ${waitingHTML}
+                `;
+            }
+
+            // 4. Lower Action Dock (Only controls needed for current step!)
+            const dockEl = document.getElementById('actionDock');
+            if (state.unit1Step === '1_1_count_audio') {
+                const done = state.unit1Boarded === p.targetNumber;
+                dockEl.innerHTML = done ? `
+                    <div class="flex justify-center">
+                        <button onclick="nextUnit1()" class="btn-ui px-8 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md">
+                            ${t('next')} ▶
+                        </button>
+                    </div>
+                ` : '';
+            } else if (state.unit1Step === '1_2_select_digit') {
+                if (state.unit1TransformedToDigit) {
+                    dockEl.innerHTML = `
+                        <div class="flex items-center justify-center gap-4">
+                            <button onclick="toggle12TransformBack()" class="btn-ui px-5 py-3 bg-white border-2 border-slate-300 text-slate-700 font-extrabold text-sm">
+                                ◀ ${t('back')}
+                            </button>
+                            <button onclick="nextUnit1()" class="btn-ui px-8 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md">
+                                ${t('next')} ▶
+                            </button>
+                        </div>
+                    `;
+                } else if (state.unit1Scaffold === 'ordered_hint') {
+                    const nums = p.busSize === 5 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+                    dockEl.innerHTML = `
+                        <div class="flex flex-wrap justify-center gap-2 sm:gap-2.5">
+                            ${nums.map(n => {
+                                const isLit = state.unit1CountedIn12 === n;
+                                return `
+                                    <button onclick="chooseDigit12(${n})" class="btn-ui w-12 h-14 sm:w-14 sm:h-16 font-extrabold text-xl border-2 ${isLit ? 'bg-amber-300 border-amber-500 text-amber-950 scale-105 shadow-md' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'}">
+                                        ${n}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                } else {
+                    dockEl.innerHTML = `
+                        <div class="flex justify-center gap-3 sm:gap-4">
+                            ${state.unit1Choices.map(n => `
+                                <button onclick="chooseDigit12(${n})" class="btn-ui w-16 h-16 sm:w-20 sm:h-20 bg-white border-2 border-slate-300 hover:border-sky-400 hover:bg-sky-50 font-extrabold text-2xl text-slate-800 shadow-sm">
+                                    ${n}
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            } else {
+                // 1-3
+                dockEl.innerHTML = `
+                    <div class="flex items-center justify-center gap-4">
+                        <button onclick="unboardUnit1()" ${state.unit1Boarded === 0 || state.stageComplete ? 'disabled' : ''} class="btn-ui px-5 py-3 bg-white border-2 border-slate-300 text-slate-700 font-extrabold text-sm disabled:opacity-40">
+                            ◀ ${isKids ? '1にん おろす' : '1人降ろす'}
+                        </button>
+                        <button onclick="checkUnit1Build()" ${state.stageComplete ? 'disabled' : ''} class="btn-ui px-8 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md disabled:opacity-50">
+                            ✨ ${t('depart')}
+                        </button>
+                    </div>
+                `;
+            }
+
+            // 5. Reflection Footer
+            const footer = document.getElementById('reflectionFooter');
+            footer.className = 'px-4 py-3 rounded-2xl border bg-amber-50/70 border-amber-200 text-amber-900 text-xs sm:text-sm font-bold flex items-center gap-2.5';
+            footer.innerHTML = `<span>💡</span><span>${
+                state.unit1Range === '1_to_5'
+                    ? (isKids ? '5せき うまると まえの れつが ぴったり まんいんに なるよ！' : '5席1列を基準にすると、5までの量がひと目で把握しやすくなります。')
+                    : (isKids ? '6からは したの れつ！ 「5と あと いくつ」で みてみよう。' : '6〜10は上段5席が埋まったあとの「5とあと何人」の構造に注目します。')
+            }</span>`;
+        }
+
+        // Unit 1 Handlers
+        function setUnit1Range(r) {
+            state.unit1Range = r;
+            buildUnit1Queue();
+            render();
+        }
+        function setUnit1Step(s) {
+            state.unit1Step = s;
+            buildUnit1Queue();
+            render();
+        }
+        function setUnit1Scaffold(sc) {
+            state.unit1Scaffold = sc;
+            buildUnit1Queue();
+            render();
+        }
+        function setUnit1Rep(rep) {
+            state.unit1Rep = rep;
+            playSnap();
+            render();
+        }
+
+        function boardUnit1() {
+            const p = state.unit1Queue[state.unit1Idx];
+            if (state.unit1Step === '1_1_count_audio') {
+                if (state.unit1Boarded >= p.targetNumber) return;
+                state.unit1Boarded++;
+                playCountNote(state.unit1Boarded);
+                speakNumber(state.unit1Boarded);
+                if (state.unit1Boarded === p.targetNumber) {
+                    state.stageComplete = true;
+                    state.mastery[p.targetNumber]['1_1_count_audio'] = 'mastered';
+                    setTimeout(() => {
+                        playSuccessChime();
+                        launchConfetti();
+                    }, 220);
+                }
+                render();
+                return;
+            }
+            if (state.unit1Step === '1_3_build_amount') {
+                if (state.stageComplete) return;
+                if (state.unit1Boarded >= p.targetNumber) {
+                    state.unit1HadHintOrError = true;
+                    playGentleWarn();
+                    state.feedback = {
+                        type: 'warn',
+                        overflowCount: 1,
+                        text: state.themeMode === 'kids' ? `おっと、${p.targetNumber}にん までだよ！` : `目標は ${p.targetNumber}人 までです。`
+                    };
+                    render();
+                    return;
+                }
+                state.feedback = null;
+                state.unit1Boarded++;
+                playCountNote(state.unit1Boarded);
+                speakNumber(state.unit1Boarded);
+                render();
+            }
+        }
+
+        function unboardUnit1() {
+            if (state.unit1Boarded <= 0 || state.stageComplete) return;
+            state.unit1Boarded--;
+            state.feedback = null;
+            playSnap();
+            render();
+        }
+
+        function tapSeatIn12(seatIdx) {
+            if (state.unit1CountedIn12 < seatIdx) {
+                state.unit1CountedIn12 = seatIdx;
+            } else {
+                state.unit1CountedIn12 = seatIdx;
+            }
+            playCountNote(seatIdx);
+            speakNumber(seatIdx);
+            render();
+        }
+
+        function chooseDigit12(chosen) {
+            const p = state.unit1Queue[state.unit1Idx];
+            if (chosen === p.targetNumber) {
+                state.feedback = null;
+                state.unit1TransformedToDigit = true;
+                state.stageComplete = true;
+                const status = state.unit1HadHintOrError ? 'needs_support' : 'mastered';
+                if (state.mastery[p.targetNumber]['1_2_select_digit'] !== 'mastered') {
+                    state.mastery[p.targetNumber]['1_2_select_digit'] = status;
+                }
+                playSuccessChime();
+                launchConfetti();
+                render();
+            } else {
+                state.unit1HadHintOrError = true;
+                playGentleWarn();
+                const diff = chosen - p.targetNumber;
+                const isKids = state.themeMode === 'kids';
+                state.feedback = {
+                    type: 'warn',
+                    silhouetteCount: chosen,
+                    text: diff > 0
+                        ? (isKids ? `「${chosen}」は これだけ！ ${diff}にん おおいよ` : `「${chosen}」はこれだけの人数です（${diff}人多い）`)
+                        : (isKids ? `「${chosen}」だと ${Math.abs(diff)}にん たりないよ` : `「${chosen}」では ${Math.abs(diff)}人 足りません`)
+                };
+                render();
+            }
+        }
+
+        function toggle12TransformBack() {
+            state.unit1TransformedToDigit = !state.unit1TransformedToDigit;
+            playSnap();
+            render();
+        }
+
+        function checkUnit1Build() {
+            const p = state.unit1Queue[state.unit1Idx];
+            const isKids = state.themeMode === 'kids';
+            if (state.unit1Boarded < p.targetNumber) {
+                state.unit1HadHintOrError = true;
+                playGentleWarn();
+                const warnSlots = [];
+                for (let i = state.unit1Boarded + 1; i <= p.targetNumber; i++) warnSlots.push(i);
+                const diff = p.targetNumber - state.unit1Boarded;
+                state.feedback = {
+                    type: 'warn',
+                    seatWarnSlots: warnSlots,
+                    text: isKids ? `あと ${diff}にん のれるよ！` : `指定人数まであと ${diff}人 不足しています。`
+                };
+                render();
+                return;
+            }
+            // Exact match!
+            state.feedback = {
+                type: 'ok',
+                text: isKids ? `ぴったり ${p.targetNumber}にん！ しゅっぱつ！` : `指定通り ${p.targetNumber}人 乗車完了。`
+            };
+            state.stageComplete = true;
+            const status = state.unit1HadHintOrError ? 'needs_support' : 'mastered';
+            if (state.mastery[p.targetNumber]['1_3_build_amount'] !== 'mastered') {
+                state.mastery[p.targetNumber]['1_3_build_amount'] = status;
+            }
+            playSuccessChime();
+            launchConfetti();
+            render();
+            setTimeout(() => nextUnit1(), 950);
+        }
+
+        function nextUnit1() {
+            state.busAnim = 'departing';
+            render();
+            setTimeout(() => {
+                if (state.unit1Idx + 1 < state.unit1Queue.length) {
+                    state.unit1Idx++;
+                    setupUnit1Problem();
+                } else {
+                    // Completed a full set! Unlock card
+                    if (state.unit1Range === '1_to_5') unlockCard('bus_five_frame');
+                    if (state.unit1Range === '6_to_10') unlockCard('bus_five_and_more');
+                    buildUnit1Queue();
+                }
+                state.busAnim = 'arriving';
+                render();
+                setTimeout(() => {
+                    state.busAnim = 'idle';
+                    render();
+                }, 380);
+            }, 420);
+        }
+
+        // ============================================================
+        // 8. UNIT 2 RENDERING & INTERACTIONS (Addition up to 10)
+        // ============================================================
+        function renderUnit2() {
+            const isKids = state.themeMode === 'kids';
+
+            // 1. Sub-control bar
+            const lvBtns = [
+                [0, t('lv0')],
+                [1, t('lv1')],
+                [2, t('lv2')],
+                [3, t('lv3')]
+            ].map(([lv, label]) => `
+                <button onclick="setUnit2Level(${lv})" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${state.unit2Level === lv ? 'bg-slate-800 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                    ${label}
+                </button>
+            `).join('');
+
+            const rightBadge = state.unit2Level === 3 ? `
+                <div class="flex items-center bg-white border-2 border-slate-200 p-1 rounded-xl gap-1">
+                    <span class="text-[11px] font-bold text-slate-500 px-1.5">${t('colorHintLabel')}</span>
+                    ${[
+                        ['std', t('colorStd')],
+                        ['dim', t('colorDim')],
+                        ['off', t('colorOff')]
+                    ].map(([m, label]) => `
+                        <button onclick="setUnit2ColorMode('${m}')" class="px-2 py-1 rounded-lg text-[11px] font-extrabold transition ${state.unit2ColorMode === m ? 'bg-amber-400 text-amber-950' : 'text-slate-600'}">
+                            ${label}
+                        </button>
+                    `).join('')}
+                </div>
+            ` : (state.unit2Level > 0 ? `
+                <span class="text-xs font-extrabold text-slate-500 px-3 py-1.5 rounded-full bg-white border border-slate-200">
+                    ${state.unit2Idx + 1} / ${state.unit2Queue.length}
+                </span>
+            ` : `
+                <div class="flex items-center bg-white border-2 border-slate-200 p-1 rounded-xl gap-1">
+                    ${TUT_EXAMPLES.map((ex, i) => `
+                        <button onclick="setTutExample(${i})" class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition ${state.tutExampleIdx === i ? 'bg-sky-500 text-white' : 'text-slate-600'}">
+                            ${ex.a}＋${ex.b}
+                        </button>
+                    `).join('')}
+                </div>
+            `);
+
+            document.getElementById('subControlBar').innerHTML = `
+                <div class="flex flex-wrap items-center bg-white border-2 border-slate-200 p-1 rounded-xl gap-1">
+                    ${lvBtns}
+                </div>
+                ${rightBadge}
+            `;
+
+            if (state.unit2Level === 0) {
+                renderUnit2Stage0();
+            } else {
+                renderUnit2Game();
+            }
+        }
+
+        // ---- Stage 0: Rule Experience (Tutorial with In-Place Transform & Think-Then-Reveal) ----
+        function renderUnit2Stage0() {
+            const ex = TUT_EXAMPLES[state.tutExampleIdx];
+            const isKids = state.themeMode === 'kids';
+            const banner = document.getElementById('promptBanner');
+            const stageEl = document.getElementById('workStage');
+            const dockEl = document.getElementById('actionDock');
+            const footer = document.getElementById('reflectionFooter');
+
+            const phasePrompts = [
+                isKids ? `あおの せきに ${ex.a}にん。バスていの オレンジ ${ex.b}にん を のせてみよう！` : `青座席に ${ex.a}人 乗っています。待機レーンの橙 ${ex.b}人 を乗せて合流を確かめます。`,
+                isKids ? 'それぞれの かたまりを タップして すうじに かえてみよう！' : '同じ場所のまま、各グループをタップして数字に変換します。',
+                isKids ? `${ex.a} と ${ex.b} を あわせると ぜんぶで いくつ？ あたまの なかで かんがえてから たしかめよう！` : `${ex.a} と ${ex.b} を合わせると合計はいくつになるか考えてから、確かめてください。`,
+                isKids ? 'ことばと あわせて、たしざんの しきを 1つずつ くみたてよう！' : '言葉のまとまりと対応させながら、足し算の式を1パーツずつ組み立てます。'
+            ];
+
+            banner.innerHTML = `
+                <p class="text-sm sm:text-base font-extrabold leading-relaxed">${phasePrompts[state.tutPhase]}</p>
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold shrink-0">ステップ ${state.tutPhase + 1} / 4</span>
+            `;
+
+            // Stage rendering
+            if (state.tutPhase === 0) {
+                const slots = [];
+                for (let i = 1; i <= 10; i++) {
+                    if (i <= ex.a) {
+                        slots.push(makeSeatSlot({ occupied: true, role: 'blue', seatNumber: i }));
+                    } else if (i <= ex.a + state.tutOrangeBoarded) {
+                        slots.push(makeSeatSlot({ occupied: true, role: 'orange', seatNumber: i, animClass: isKids ? 'animate-hop' : 'animate-pop' }));
+                    } else {
+                        slots.push(makeSeatSlot({ occupied: false, seatNumber: i }));
+                    }
+                }
+                const remaining = ex.b - state.tutOrangeBoarded;
+                const waiting = remaining > 0 ? `
+                    <div class="w-full max-w-xl mx-auto pt-3 border-t border-slate-200 flex flex-col items-center gap-2.5">
+                        <span class="text-xs font-extrabold text-orange-700">${t('seatWaitLabel')}</span>
+                        <div class="flex gap-3">
+                            ${Array.from({ length: remaining }, (_, k) => `
+                                <button onclick="tutBoardOne()" aria-label="${isKids ? '1にん のせる' : '1人乗車'}" class="p-2 rounded-xl bg-white border-2 border-dashed border-orange-400 hover:scale-105 transition shadow-sm">
+                                    ${renderPassengerSVG('orange', ex.a + state.tutOrangeBoarded + k)}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : `
+                    <div class="w-full max-w-xl mx-auto pt-3 border-t border-emerald-200 text-center text-sm font-extrabold text-emerald-700 animate-pop">
+                        ✨ ${isKids ? `ぜんぶ のったよ！` : `全員乗車しました。`}
+                    </div>
+                `;
+
+                const totalSeated0 = ex.a + state.tutOrangeBoarded;
+                stageEl.innerHTML = `
+                    ${renderBusShell({
+                        busSize: 10,
+                        slotsHTML: slots,
+                        fullHighlight: totalSeated0 === 10 ? 'ten' : (totalSeated0 === 5 ? 'five' : false)
+                    })}
+                    ${waiting}
+                `;
+
+                dockEl.innerHTML = remaining === 0 ? `
+                    <div class="flex justify-center">
+                        <button onclick="tutAdvance(1)" class="btn-ui px-8 py-3 bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base shadow-md">
+                            ${isKids ? 'すうじに かえる ▶' : '数字へ変換する ▶'}
+                        </button>
+                    </div>
+                ` : '';
+            } else if (state.tutPhase === 1) {
+                // In-place transform: Blue group -> digit, Orange group -> digit
+                const blueBox = state.tutBlueTransformed
+                    ? `<div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-sky-500 text-white border-b-4 border-sky-700 flex flex-col items-center justify-center animate-pop"><span class="text-4xl font-extrabold">${ex.a}</span></div>`
+                    : `<button onclick="tutTransformBlue()" class="px-4 py-4 rounded-2xl bg-sky-50 border-2 border-sky-400 hover:bg-sky-100 flex flex-wrap justify-center gap-2 transition">
+                        ${Array.from({ length: ex.a }, (_, i) => renderPassengerSVG('blue', i)).join('')}
+                        <span class="w-full text-xs font-extrabold text-sky-700 mt-1">${isKids ? 'タップで すうじに' : 'タップで数字へ'}</span>
+                       </button>`;
+
+                const orangeBox = state.tutOrangeTransformed
+                    ? `<div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-orange-500 text-white border-b-4 border-orange-700 flex flex-col items-center justify-center animate-pop"><span class="text-4xl font-extrabold">${ex.b}</span></div>`
+                    : `<button onclick="tutTransformOrange()" class="px-4 py-4 rounded-2xl bg-orange-50 border-2 border-dashed border-orange-400 hover:bg-orange-100 flex flex-wrap justify-center gap-2 transition">
+                        ${Array.from({ length: ex.b }, (_, i) => renderPassengerSVG('orange', ex.a + i)).join('')}
+                        <span class="w-full text-xs font-extrabold text-orange-700 mt-1">${isKids ? 'タップで すうじに' : 'タップで数字へ'}</span>
+                       </button>`;
+
+                stageEl.innerHTML = `
+                    <div class="py-6 flex flex-wrap items-center justify-center gap-5 sm:gap-8">
+                        ${blueBox}
+                        <span class="text-3xl font-extrabold text-slate-400">＋</span>
+                        ${orangeBox}
+                    </div>
+                `;
+
+                dockEl.innerHTML = `
+                    <div class="flex justify-center gap-4">
+                        <button onclick="tutBackTo(0)" class="btn-ui px-5 py-3 bg-white border-2 border-slate-300 text-slate-700 font-extrabold text-sm">
+                            ◀ ${t('back')}
+                        </button>
+                        ${(state.tutBlueTransformed && state.tutOrangeTransformed) ? `
+                            <button onclick="tutAdvance(2)" class="btn-ui px-8 py-3 bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base shadow-md">
+                                ${isKids ? 'あわせると いくつ？ ▶' : '合計を考える ▶'}
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (state.tutPhase === 2) {
+                // Think-Then-Reveal (= ?)
+                const sumCard = state.tutRevealedSum
+                    ? `<div class="w-24 h-24 rounded-2xl bg-emerald-500 text-white border-b-4 border-emerald-700 flex items-center justify-center text-4xl font-extrabold animate-pop">${ex.total}</div>`
+                    : `<button onclick="tutRevealSum()" class="w-24 h-24 rounded-2xl bg-amber-100 border-2 border-dashed border-amber-500 hover:bg-amber-200 flex flex-col items-center justify-center text-amber-900 transition">
+                        <span class="text-4xl font-extrabold">？</span>
+                        <span class="text-[10px] font-bold mt-1">${isKids ? 'タップでひらく' : '開く'}</span>
+                       </button>`;
+
+                stageEl.innerHTML = `
+                    <div class="py-6 flex flex-col items-center gap-6">
+                        <p class="text-base sm:text-lg font-extrabold text-slate-700">
+                            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">${ex.a}</span>
+                            ${isKids ? ' と ' : ' と '}
+                            <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800">${ex.b}</span>
+                            ${isKids ? ' を あわせると ' : ' を合わせると '}
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${state.tutRevealedSum ? ex.total : '？'}</span>
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                            <div class="w-20 h-20 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-3xl font-extrabold">${ex.a}</div>
+                            <span class="text-3xl font-extrabold text-slate-500">＋</span>
+                            <div class="w-20 h-20 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-3xl font-extrabold">${ex.b}</div>
+                            <span class="text-3xl font-extrabold text-slate-500">＝</span>
+                            ${sumCard}
+                        </div>
+                    </div>
+                `;
+
+                dockEl.innerHTML = `
+                    <div class="flex justify-center gap-4">
+                        <button onclick="tutBackTo(1)" class="btn-ui px-5 py-3 bg-white border-2 border-slate-300 text-slate-700 font-extrabold text-sm">
+                            ◀ ${t('back')}
+                        </button>
+                        ${!state.tutRevealedSum ? `
+                            <button onclick="tutRevealSum()" class="btn-ui px-7 py-3 bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-base shadow-sm">
+                                💡 ${t('revealThink')}
+                            </button>
+                        ` : `
+                            <button onclick="tutAdvance(3)" class="btn-ui px-8 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md">
+                                ${isKids ? 'しきを つくる ▶' : '式を組み立てる ▶'}
+                            </button>
+                        `}
+                    </div>
+                `;
+            } else {
+                // Phase 3: Formula assembly word-by-word (NO spoiling answer numbers on buttons!)
+                const s = state.tutFormulaStep;
+                stageEl.innerHTML = `
+                    <div class="py-6 flex flex-col items-center gap-6">
+                        <p class="text-base sm:text-lg font-extrabold text-slate-700">
+                            <span class="px-2 py-1 rounded ${s >= 1 ? 'bg-sky-200 text-sky-900 ring-2 ring-sky-400' : 'bg-sky-50 text-sky-700'}">${ex.a}</span>
+                            ${isKids ? ' に ' : ' に '}
+                            <span class="px-2 py-1 rounded ${s >= 2 ? 'bg-orange-200 text-orange-900 ring-2 ring-orange-400' : 'bg-orange-50 text-orange-700'}">${ex.b}</span>
+                            ${isKids ? ' を あわせて ' : ' を加えて '}
+                            <span class="px-2 py-1 rounded ${s >= 3 ? 'bg-emerald-200 text-emerald-900 ring-2 ring-emerald-400' : 'bg-emerald-50 text-emerald-700'}">${ex.total}</span>
+                        </p>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 flex items-center justify-center text-3xl font-extrabold ${s >= 1 ? 'bg-sky-500 border-sky-700 text-white animate-pop' : 'bg-slate-100 border-slate-300 text-slate-300'}">
+                                ${s >= 1 ? ex.a : '?'}
+                            </div>
+                            <span class="text-2xl font-extrabold text-slate-500">＋</span>
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 flex items-center justify-center text-3xl font-extrabold ${s >= 2 ? 'bg-orange-500 border-orange-700 text-white animate-pop' : 'bg-slate-100 border-slate-300 text-slate-300'}">
+                                ${s >= 2 ? ex.b : '?'}
+                            </div>
+                            <span class="text-2xl font-extrabold text-slate-500">＝</span>
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 flex items-center justify-center text-3xl font-extrabold ${s >= 3 ? 'bg-emerald-500 border-emerald-700 text-white animate-pop' : 'bg-slate-100 border-slate-300 text-slate-300'}">
+                                ${s >= 3 ? ex.total : '?'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const nextRoleBtn = s === 0
+                    ? `<button onclick="tutStepFormula(1)" class="btn-ui px-6 py-3 bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">${isKids ? 'はじめの かずを かく' : 'はじめの数を配置'}</button>`
+                    : s === 1
+                        ? `<button onclick="tutStepFormula(2)" class="btn-ui px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm shadow-sm">${isKids ? 'あわせる かずを かく' : '加える数を配置'}</button>`
+                        : s === 2
+                            ? `<button onclick="tutStepFormula(3)" class="btn-ui px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-sm">${isKids ? 'ぜんぶの かずを かく' : '合計を配置'}</button>`
+                            : `<button onclick="setUnit2Level(1)" class="btn-ui px-8 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md">🎉 ${isKids ? 'Lv.1 みならい へ すすむ ▶' : 'Lv.1 へ進む ▶'}</button>`;
+
+                dockEl.innerHTML = `
+                    <div class="flex justify-center gap-4">
+                        <button onclick="tutBackTo(2)" class="btn-ui px-5 py-3 bg-white border-2 border-slate-300 text-slate-700 font-extrabold text-sm">
+                            ◀ ${t('back')}
+                        </button>
+                        ${nextRoleBtn}
+                    </div>
+                `;
+            }
+
+            footer.className = 'px-4 py-3 rounded-2xl border bg-amber-50/70 border-amber-200 text-amber-900 text-xs sm:text-sm font-bold flex items-center gap-2.5';
+            footer.innerHTML = `<span>💡</span><span>${isKids ? '「まえに もどす」を おすと、いつでも もとの バスに もどって みくらべられるよ。' : '「戻る」で変換前の状態と行き来し、操作と式が同じ事象を表していることを確認できます。'}</span>`;
+        }
+
+        // ---- Lv.1 / Lv.2 / Lv.3 Main Game ----
+        function renderUnit2Game() {
+            const p = state.unit2Queue[state.unit2Idx];
+            const isKids = state.themeMode === 'kids';
+            const colorMode = getColorHintMode();
+            const banner = document.getElementById('promptBanner');
+            const stageEl = document.getElementById('workStage');
+            const dockEl = document.getElementById('actionDock');
+            const footer = document.getElementById('reflectionFooter');
+
+            // Banner copy
+            let bannerMsg = '';
+            if (p.type === 'count_all_pick') {
+                bannerMsg = isKids
+                    ? `バスに ${p.a}にん。バスていの ${p.b}にん を のせて、ぜんぶで なんにんか えらぼう！`
+                    : `乗客 ${p.a}人 に待機レーンの ${p.b}人 を乗せて、合計を選んでください。`;
+            } else if (p.type === 'count_all_formula') {
+                bannerMsg = isKids
+                    ? `あお ${p.a}にん と オレンジ ${p.b}にん。たしざんの しきを つくろう！`
+                    : `青 ${p.a}人 と橙 ${p.b}人 の合流を足し算の式で表してください。`;
+            } else if (p.type === 'count_on') {
+                bannerMsg = isKids
+                    ? `なかに ${p.a}にん のっているよ。つづきから かぞえて ${p.b}にん のせよう！`
+                    : `車内に ${p.a}人 乗車済みです。続きから数えて ${p.b}人 を乗せ、合計を答えてください。`;
+            } else if (p.type === 'mental_sum') {
+                bannerMsg = isKids
+                    ? `すうじだけ みて こたえよう！ ${p.a} ＋ ${p.b} ＝ ？`
+                    : `数字のみで計算してください： ${p.a} ＋ ${p.b} ＝ ？`;
+            } else if (p.type === 'fill_ten') {
+                bannerMsg = isKids
+                    ? `いま ${p.a}にん のっているよ。10にん まんいんに するには あと なんにん？`
+                    : `現在 ${p.a}人 乗車しています。10席満席にするには、あと何人乗せますか？`;
+            }
+
+            banner.innerHTML = `
+                <p class="text-sm sm:text-base font-extrabold leading-relaxed">${bannerMsg}</p>
+                ${p.commTag === 'pairB' ? `<span class="px-3 py-1 rounded-full bg-amber-200 text-amber-950 text-xs font-extrabold shrink-0">🔄 ${isKids ? 'さっきと ぎゃく！' : '順序入替'}</span>` : ''}
+            `;
+
+            // Determine cover hiding
+            const isBlueCovered = (p.type === 'count_on' || p.type === 'mental_sum' || p.type === 'fill_ten')
+                && !state.coverOpenedTemp && !state.u2RevealedAnswerScene;
+
+            const isOrangeHiddenSign = (p.type === 'mental_sum') && !state.u2RevealedAnswerScene;
+
+            // Build 10 seats
+            const slots = [];
+            const warnSlots = state.feedback?.seatWarnSlots || [];
+            const totalBoardedNow = state.u2BlueSeated + state.u2OrangeSeated;
+
+            for (let i = 1; i <= 10; i++) {
+                const isBlueSeat = i <= state.u2BlueSeated;
+                const isOrangeSeat = !isBlueSeat && i <= totalBoardedNow;
+                const seatIsCovered = isBlueCovered && isBlueSeat;
+                const isFillTenEmptyTarget = (p.type === 'fill_ten' && !isBlueSeat && !state.u2RevealedAnswerScene);
+
+                if (seatIsCovered) {
+                    // Seat belongs to hidden blue group -> show subtle covered slot
+                    slots.push(`
+                        <div class="h-14 sm:h-16 rounded-xl border-2 ${colorMode === 'off' ? 'border-slate-400 bg-slate-200' : 'border-sky-300 bg-sky-100/70'} flex items-center justify-center">
+                            <span class="text-xs font-extrabold ${colorMode === 'off' ? 'text-slate-500' : 'text-sky-600'}">?</span>
+                        </div>
+                    `);
+                } else {
+                    slots.push(makeSeatSlot({
+                        occupied: isBlueSeat || isOrangeSeat,
+                        role: isOrangeSeat ? 'orange' : 'blue',
+                        seatNumber: i,
+                        warn: warnSlots.includes(i),
+                        dashedEmpty: isFillTenEmptyTarget,
+                        animClass: isOrangeSeat ? (isKids ? 'animate-hop' : 'animate-pop') : ''
+                    }));
+                }
+            }
+
+            // Cover toggle button (Reversible Scaffolding Rescue)
+            const peekBtnHTML = (p.type === 'count_on' || p.type === 'mental_sum' || p.type === 'fill_ten') && !state.u2RevealedAnswerScene ? `
+                <div class="flex justify-center">
+                    <button onclick="toggleU2Cover()" class="btn-ui px-4 py-2 bg-white border-2 ${state.coverOpenedTemp ? 'border-sky-400 text-sky-700 bg-sky-50' : 'border-slate-300 text-slate-700 hover:bg-slate-50'} text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm">
+                        <span>👀</span>
+                        <span>${state.coverOpenedTemp ? t('peekClose') : t('peekOpen')}</span>
+                    </button>
+                </div>
+            ` : '';
+
+            // Waiting lane or digital sign
+            let waitingLaneHTML = '';
+            if (p.type === 'count_all_pick' || p.type === 'count_on') {
+                const remaining = p.b - state.u2OrangeSeated;
+                if (remaining > 0) {
+                    waitingLaneHTML = `
+                        <div class="w-full max-w-xl mx-auto pt-3 border-t border-slate-200 flex flex-col items-center gap-2.5">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-extrabold ${colorMode === 'off' ? 'text-slate-600' : 'text-orange-700'}">${t('seatWaitLabel')}</span>
+                                ${state.u2OrangeSeated > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">${p.a} のつぎ → ${p.a + state.u2OrangeSeated}</span>` : ''}
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-3">
+                                ${Array.from({ length: remaining }, (_, k) => `
+                                    <button onclick="boardU2Orange()" aria-label="${isKids ? '1にん のせる' : '1人乗車'}" class="p-2 rounded-xl bg-white border-2 border-dashed ${colorMode === 'off' ? 'border-slate-400' : 'border-orange-400'} hover:scale-105 transition shadow-sm">
+                                        ${renderPassengerSVG('orange', p.a + state.u2OrangeSeated + k)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    waitingLaneHTML = `
+                        <div class="w-full max-w-xl mx-auto pt-3 border-t border-emerald-200 text-center text-sm font-extrabold text-emerald-700">
+                            ✨ ${isKids ? 'みんな のったよ！ こたえを えらんで はっしゃ しよう' : '全員乗車しました。合計を選択して発車してください。'}
+                        </div>
+                    `;
+                }
+            } else if (isOrangeHiddenSign) {
+                waitingLaneHTML = `
+                    <div class="w-full max-w-xl mx-auto pt-3 border-t border-slate-200 flex items-center justify-center gap-4">
+                        <span class="text-xs font-extrabold text-slate-500">${t('seatWaitLabel')}</span>
+                        <div class="px-5 py-2 rounded-2xl border-2 border-dashed ${colorMode === 'off' ? 'bg-slate-100 border-slate-400 text-slate-800' : 'bg-orange-50 border-orange-400 text-orange-800'} font-extrabold text-xl">
+                            ＋ ${p.b} ${isKids ? 'にん' : '人'}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Reverse compare visual box (when 4+2 entered as 2+4)
+            let reverseBoxHTML = '';
+            if (state.feedback?.reverseCompare) {
+                const rc = state.feedback.reverseCompare;
+                reverseBoxHTML = `
+                    <div class="w-full max-w-xl mx-auto p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 flex flex-col items-center gap-3 animate-pop">
+                        <p class="text-xs sm:text-sm font-extrabold text-amber-900">${state.feedback.text}</p>
+                        <div class="flex flex-wrap justify-center gap-2 items-center">
+                            <span class="text-xs font-bold text-slate-600">${rc.a} ＋ ${rc.b}：</span>
+                            <div class="flex gap-1">${Array.from({ length: rc.a }, (_, i) => renderPassengerSVG('blue', i)).join('')}</div>
+                            <span class="font-extrabold text-slate-400">＋</span>
+                            <div class="flex gap-1">${Array.from({ length: rc.b }, (_, i) => renderPassengerSVG('orange', i)).join('')}</div>
+                        </div>
+                        <button onclick="swapU2FormulaOrder()" class="btn-ui px-4 py-2 bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-extrabold shadow-sm">
+                            🔄 ${t('swapOrder')}
+                        </button>
+                    </div>
+                `;
+            }
+
+            const overflowCount = state.feedback?.overflowCount || 0;
+            const feedbackBox = (state.feedback && !state.feedback.reverseCompare) ? `
+                <div class="w-full max-w-xl mx-auto px-4 py-2.5 rounded-xl border-2 text-sm font-extrabold flex flex-wrap items-center justify-center gap-3 animate-pop ${state.feedback.type === 'ok' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-rose-50 border-rose-300 text-rose-800'}">
+                    <span>${state.feedback.text}</span>
+                    ${overflowCount > 0 ? `<span class="inline-flex gap-1">${Array.from({ length: overflowCount }, (_, i) => renderPassengerSVG('orange', i, { overflow: true })).join('')}</span>` : ''}
+                </div>
+            ` : '';
+
+            stageEl.innerHTML = `
+                ${renderBusShell({
+                    busSize: 10,
+                    slotsHTML: slots,
+                    coverBlueCount: isBlueCovered ? p.a : null,
+                    coverLabel: isKids ? 'いま のっている かず' : '乗車済み',
+                    fullHighlight: (totalBoardedNow === 10 && state.stageComplete) ? 'ten' : ((p.type !== 'fill_ten' && totalBoardedNow === 5 && !isBlueCovered) ? 'five' : false),
+                    shakeBus: state.feedback?.type === 'warn'
+                })}
+                ${peekBtnHTML}
+                ${reverseBoxHTML}
+                ${feedbackBox}
+                ${waitingLaneHTML}
+            `;
+
+            // Lower Action Dock
+            if (p.type === 'count_all_formula') {
+                const slotsObj = state.u2FormulaSlots;
+                const slotStyle = (slotName, roleColor) => {
+                    const active = state.u2ActiveSlot === slotName ? 'ring-4 ring-amber-300 scale-105' : '';
+                    const val = slotsObj[slotName];
+                    let col = 'bg-white border-slate-300 text-slate-800';
+                    if (val !== null) {
+                        col = roleColor;
+                    }
+                    return `w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 font-extrabold text-2xl flex items-center justify-center transition ${col} ${active}`;
+                };
+
+                dockEl.innerHTML = `
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="flex items-center gap-2 sm:gap-4">
+                            <button onclick="selectU2Slot('a')" class="${slotStyle('a', 'bg-sky-500 border-sky-700 text-white')}">${slotsObj.a ?? '?'}</button>
+                            <span class="text-2xl font-extrabold text-slate-500">＋</span>
+                            <button onclick="selectU2Slot('b')" class="${slotStyle('b', 'bg-orange-500 border-orange-700 text-white')}">${slotsObj.b ?? '?'}</button>
+                            <span class="text-2xl font-extrabold text-slate-500">＝</span>
+                            <button onclick="selectU2Slot('total')" class="${slotStyle('total', 'bg-emerald-500 border-emerald-700 text-white')}">${slotsObj.total ?? '?'}</button>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-2">
+                            ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `
+                                <button onclick="inputU2SlotNumber(${n})" class="btn-ui w-11 h-12 sm:w-12 sm:h-12 bg-white border-2 border-slate-300 hover:border-sky-400 font-extrabold text-lg text-slate-800">
+                                    ${n}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <button onclick="checkU2Answer()" ${state.stageComplete ? 'disabled' : ''} class="btn-ui px-8 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md disabled:opacity-50">
+                            ✨ ${t('depart')}
+                        </button>
+                    </div>
+                `;
+            } else {
+                // Pick target number (for count_all_pick, count_on, mental_sum, fill_ten)
+                const readyToAnswer = (p.type === 'count_all_pick' || p.type === 'count_on') ? (state.u2OrangeSeated === p.b) : true;
+                dockEl.innerHTML = readyToAnswer ? `
+                    <div class="flex flex-col items-center gap-4 animate-pop">
+                        <div class="flex items-center gap-2 text-sm font-extrabold text-slate-600">
+                            <span>${p.type === 'fill_ten' ? (isKids ? 'あと なんにん？' : 'あと何人？') : `${p.a} ＋ ${p.b} ＝`}</span>
+                            <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 text-lg">${state.u2SelectedTotal ?? '？'}</span>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-2">
+                            ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `
+                                <button onclick="selectU2Total(${n})" class="btn-ui w-11 h-12 sm:w-12 sm:h-12 border-2 font-extrabold text-lg transition ${state.u2SelectedTotal === n ? 'bg-emerald-500 border-emerald-700 text-white scale-105 shadow-md' : 'bg-white border-slate-300 text-slate-800 hover:border-emerald-400'}">
+                                    ${n}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <button onclick="checkU2Answer()" ${state.u2SelectedTotal === null || state.stageComplete ? 'disabled' : ''} class="btn-ui px-8 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-md disabled:opacity-40">
+                            ✨ ${t('depart')}
+                        </button>
+                    </div>
+                ` : '';
+            }
+
+            // Reflection Footer
+            footer.className = 'px-4 py-3 rounded-2xl border bg-amber-50/70 border-amber-200 text-amber-900 text-xs sm:text-sm font-bold flex items-center gap-2.5';
+            let tip = '';
+            if (state.unit2Level === 1) {
+                tip = isKids ? 'あお と オレンジ の まとまりを あわせて、ぜんぶで いくつ かぞえよう！' : '2つのグループの合流を、足し算の式（青＋橙＝緑）で捉えます。';
+            } else if (state.unit2Level === 2) {
+                tip = isKids ? `かくれている「${p.a}」の つづきから かぞえたすと はやいよ！` : `乗車済みの「${p.a}」から数え足す（Count On）ことで計算を効率化できます。`;
+            } else {
+                tip = p.type === 'fill_ten'
+                    ? (isKids ? '10せきの なかで あいている せきを イメージしてみよう！' : '10席の枠と埋まっている席の差分で、10の補数を導きます。')
+                    : (isKids ? '5の まとまりを おもいうかべると、すうじだけでも けいさん できるよ！' : '5のまとまりと交換法則を意識すると、数字だけでも素早く処理できます。');
+            }
+            footer.innerHTML = `<span>💡</span><span>${tip}</span>`;
+        }
+
+        // Unit 2 Handlers
+        function setUnit2Level(lv) {
+            state.unit2Level = lv;
+            buildUnit2Queue();
+            render();
+        }
+        function setUnit2ColorMode(m) {
+            state.unit2ColorMode = m;
+            playSnap();
+            render();
+        }
+        function setTutExample(idx) {
+            state.tutExampleIdx = idx;
+            setupStage0();
+            render();
+        }
+        function tutBoardOne() {
+            const ex = TUT_EXAMPLES[state.tutExampleIdx];
+            if (state.tutOrangeBoarded >= ex.b) return;
+            state.tutOrangeBoarded++;
+            state.u2OrangeSeated = state.tutOrangeBoarded;
+            playCountNote(ex.a + state.tutOrangeBoarded);
+            speakNumber(ex.a + state.tutOrangeBoarded);
+            render();
+        }
+        function tutAdvance(nextPhase) {
+            state.tutPhase = nextPhase;
+            playSnap();
+            render();
+        }
+        function tutBackTo(prevPhase) {
+            state.tutPhase = prevPhase;
+            if (prevPhase <= 1) state.tutRevealedSum = false;
+            if (prevPhase <= 2) state.tutFormulaStep = 0;
+            playSnap();
+            render();
+        }
+        function tutTransformBlue() {
+            state.tutBlueTransformed = true;
+            playSnap();
+            speakNumber(TUT_EXAMPLES[state.tutExampleIdx].a);
+            render();
+        }
+        function tutTransformOrange() {
+            state.tutOrangeTransformed = true;
+            playSnap();
+            speakNumber(TUT_EXAMPLES[state.tutExampleIdx].b);
+            render();
+        }
+        function tutRevealSum() {
+            state.tutRevealedSum = true;
+            playSuccessChime();
+            speakNumber(TUT_EXAMPLES[state.tutExampleIdx].total);
+            render();
+        }
+        function tutStepFormula(step) {
+            state.tutFormulaStep = step;
+            playSnap();
+            if (step === 3) {
+                playSuccessChime();
+                launchConfetti();
+            }
+            render();
+        }
+
+        function boardU2Orange() {
+            const p = state.unit2Queue[state.unit2Idx];
+            if (state.u2OrangeSeated >= p.b || state.stageComplete) return;
+            state.u2OrangeSeated++;
+            const currentTotal = p.a + state.u2OrangeSeated;
+            playCountNote(currentTotal);
+            speakNumber(currentTotal);
+            render();
+        }
+
+        function toggleU2Cover() {
+            state.coverOpenedTemp = !state.coverOpenedTemp;
+            playSnap();
+            render();
+        }
+
+        function selectU2Total(n) {
+            state.u2SelectedTotal = n;
+            state.feedback = null;
+            playSnap();
+            render();
+        }
+
+        function selectU2Slot(slotName) {
+            state.u2ActiveSlot = slotName;
+            playSnap();
+            render();
+        }
+
+        function inputU2SlotNumber(n) {
+            state.u2FormulaSlots[state.u2ActiveSlot] = n;
+            state.feedback = null;
+            playSnap();
+            if (state.u2ActiveSlot === 'a') state.u2ActiveSlot = 'b';
+            else if (state.u2ActiveSlot === 'b') state.u2ActiveSlot = 'total';
+            render();
+        }
+
+        function swapU2FormulaOrder() {
+            const { a, b } = state.u2FormulaSlots;
+            state.u2FormulaSlots.a = b;
+            state.u2FormulaSlots.b = a;
+            state.feedback = null;
+            playSnap();
+            render();
+        }
+
+        function checkU2Answer() {
+            const p = state.unit2Queue[state.unit2Idx];
+            const isKids = state.themeMode === 'kids';
+
+            if (p.type === 'count_all_formula') {
+                const { a, b, total } = state.u2FormulaSlots;
+                if (a === null || b === null || total === null) {
+                    playGentleWarn();
+                    state.feedback = { type: 'warn', text: isKids ? '3つの しかくに すうじを いれてね！' : '式のすべての枠に数字を入力してください。' };
+                    render();
+                    return;
+                }
+                if (a === p.b && b === p.a && total === p.total) {
+                    playGentleWarn();
+                    state.feedback = {
+                        type: 'warn',
+                        reverseCompare: { a, b },
+                        text: isKids
+                            ? `ぜんぶは ${p.total}にんで おなじだね！ でも はじめが ${p.a}、あとから ${p.b} だよ。`
+                            : `合計は ${p.total}人で同じですが、はじめの数（${p.a}）と加えた数（${p.b}）の順序が逆です。`
+                    };
+                    render();
+                    return;
+                }
+                if (a !== p.a || b !== p.b) {
+                    playGentleWarn();
+                    state.feedback = {
+                        type: 'warn',
+                        text: isKids ? `あお(${p.a}) と オレンジ(${p.b}) の かずを たしかめてみよう！` : `青（${p.a}）と橙（${p.b}）の人数を確認してください。`
+                    };
+                    render();
+                    return;
+                }
+                if (total !== p.total) {
+                    showTotalMismatch(total, p.total);
+                    return;
+                }
+                // Formula exact match!
+                state.u2OrangeSeated = p.b;
+                completeU2Problem();
+                return;
+            }
+
+            // Pick answer
+            const expected = p.type === 'fill_ten' ? p.b : p.total;
+            const chosen = state.u2SelectedTotal;
+            if (chosen === null) return;
+
+            if (chosen !== expected) {
+                const actualSelectedTotal = p.type === 'fill_ten' ? (p.a + chosen) : chosen;
+                showTotalMismatch(actualSelectedTotal, p.total);
+                return;
+            }
+
+            // Reveal seats for Lv.3 mental_sum & fill_ten
+            if (p.type === 'mental_sum' || p.type === 'fill_ten') {
+                state.u2RevealedAnswerScene = true;
+                state.u2OrangeSeated = p.b;
+            }
+            completeU2Problem();
+        }
+
+        function showTotalMismatch(chosenTotal, actualTotal) {
+            playGentleWarn();
+            const isKids = state.themeMode === 'kids';
+            if (chosenTotal > actualTotal) {
+                const extra = chosenTotal - actualTotal;
+                const warnSlots = [];
+                for (let i = actualTotal + 1; i <= Math.min(10, chosenTotal); i++) warnSlots.push(i);
+                state.feedback = {
+                    type: 'warn',
+                    seatWarnSlots: warnSlots,
+                    text: isKids ? `あれ？ せきが ${extra}つ あまっているよ！` : `全員乗車しましたが、${extra}席 余っています。`
+                };
+            } else {
+                const short = actualTotal - chosenTotal;
+                state.feedback = {
+                    type: 'warn',
+                    overflowCount: short,
+                    text: isKids ? `あと ${short}にん せきが たりなくて のれないよ！` : `座席が不足しており、${short}人 乗れていません。`
+                };
+            }
+            render();
+        }
+
+        function completeU2Problem() {
+            const p = state.unit2Queue[state.unit2Idx];
+            const isKids = state.themeMode === 'kids';
+            state.stageComplete = true;
+            state.feedback = {
+                type: 'ok',
+                text: p.type === 'fill_ten'
+                    ? (isKids ? `ぴったり 10にん まんいん！ あと ${p.b}にん だったね！` : `10席満席になりました（補数：${p.b}）。`)
+                    : (isKids ? `せいかい！ ぜんぶで ${p.total}にん で しゅっぱつ！` : `正解です。合計 ${p.total}人 で発車します。`)
+            };
+            if (state.unit2Level === 2) unlockCard('bus_count_on');
+            if (p.type === 'fill_ten') unlockCard('bus_ten_complement');
+            if (p.commTag === 'pairB') unlockCard('bus_commutative');
+
+            playSuccessChime();
+            launchConfetti();
+            render();
+
+            setTimeout(() => nextUnit2(), 1100);
+        }
+
+        function nextUnit2() {
+            state.busAnim = 'departing';
+            render();
+            setTimeout(() => {
+                if (state.unit2Idx + 1 < state.unit2Queue.length) {
+                    state.unit2Idx++;
+                    setupUnit2Problem();
+                } else {
+                    // Loop or suggest next level
+                    buildUnit2Queue();
+                }
+                state.busAnim = 'arriving';
+                render();
+                setTimeout(() => {
+                    state.busAnim = 'idle';
+                    render();
+                }, 380);
+            }, 420);
+        }
+
+        // ============================================================
+        // 9. RECORDS VIEW (Cards + Unit 1 Mastery Matrix)
+        // ============================================================
+        function renderRecordsView() {
+            const isKids = state.themeMode === 'kids';
+            const el = document.getElementById('recordsView');
+
+            const cardsHTML = CARDS_META.map(c => {
+                const unlocked = state.unlockedCards.includes(c.id);
+                const title = isKids ? c.kidsTitle : c.conceptTitle;
+                const body = isKids ? c.kidsBody : c.conceptBody;
+                const lockedTitle = isKids ? 'ひみつの カード' : '未解放のメモ';
+                const lockedDesc = isKids ? `条件：${c.condition}` : `解放条件：${c.condition}`;
+                return `
+                    <div class="p-4 rounded-2xl border-2 transition ${unlocked ? 'bg-amber-50/70 border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-75'}">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-sm font-extrabold ${unlocked ? 'text-amber-950' : 'text-slate-500'}">${unlocked ? '🌟 ' : '🔒 '}${unlocked ? title : lockedTitle}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${unlocked ? 'bg-amber-200 text-amber-900' : 'bg-slate-200 text-slate-600'}">${unlocked ? (isKids ? 'ゲット！' : '解放済') : (isKids ? 'まだ' : '未解放')}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-slate-600 leading-relaxed">${unlocked ? body : lockedDesc}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const steps = [
+                ['1_1_count_audio', '1-1 数える'],
+                ['1_2_select_digit', '1-2 数字選択'],
+                ['1_3_build_amount', '1-3 指定作成']
+            ];
+
+            const badgeFor = (st) => {
+                if (st === 'mastered') return '<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">● 定着</span>';
+                if (st === 'needs_support') return '<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">▲ 要確認</span>';
+                return '<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 text-xs font-bold">－</span>';
+            };
+
+            const rowsHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `
+                <tr class="border-t border-slate-200">
+                    <td class="py-2.5 px-3 font-extrabold text-slate-800 text-center">${n}</td>
+                    ${steps.map(([sKey]) => `
+                        <td class="py-2 px-2 text-center">
+                            <button onclick="jumpToPractice(${n}, '${sKey}')" class="px-2 py-1 rounded-lg hover:bg-sky-50 transition" title="${n}の練習へ移動">
+                                ${badgeFor(state.mastery[n][sKey])}
+                            </button>
+                        </td>
+                    `).join('')}
+                </tr>
+            `).join('');
+
+            el.innerHTML = `
+                <div class="card-surface border-2 p-5 sm:p-6 flex flex-col gap-4">
+                    <h2 class="text-base sm:text-lg font-extrabold">${t('recordsHeading')}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${cardsHTML}</div>
+                </div>
+
+                <div class="card-surface border-2 p-5 sm:p-6 flex flex-col gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold">${t('matrixHeading')}</h2>
+                        <p class="text-xs font-bold text-slate-500 mt-1">${t('matrixSub')}</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-slate-700 font-extrabold text-xs">
+                                <tr>
+                                    <th class="py-2.5 px-3">数字</th>
+                                    ${steps.map(([, label]) => `<th class="py-2.5 px-3">${label}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHTML}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function jumpToPractice(num, stepKey) {
+            state.activeUnit = 'unit1_numbers';
+            state.unit1Range = num <= 5 ? '1_to_5' : '6_to_10';
+            state.unit1Step = stepKey;
+            setupUnit1Problem(num);
+            playSnap();
+            render();
+        }
+
+        // ============================================================
+        // 10. GLOBAL NAVIGATION & THEME SWITCHING
+        // ============================================================
+        function switchUnit(unit) {
+            state.activeUnit = unit;
+            playSnap();
+            render();
+        }
+
+        function setTheme(mode) {
+            if (state.themeMode === mode) return;
+            state.themeMode = mode;
+            // Apply mode-appropriate speech default on switch
+            state.speechEnabled = (mode === 'kids');
+            playSnap();
+            render();
+        }
+
+        function toggleSfx() {
+            state.sfxEnabled = !state.sfxEnabled;
+            if (state.sfxEnabled) playSnap();
+            render();
+        }
+
+        function toggleSpeech() {
+            state.speechEnabled = !state.speechEnabled;
+            if (state.speechEnabled) speakText(state.themeMode === 'kids' ? 'おとを オンに したよ' : '音声読み上げを有効にしました', true);
+            render();
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        buildUnit1Queue();
+        buildUnit2Queue();
+        render();
+    </script>
+</body>
+</html>
