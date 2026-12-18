@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>さんすうアドベンチャー 〜 5つのアセスメント 〜</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React / ReactDOM / Babel (単体HTMLでJSXを動かすためのCDN) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- 日本語が見やすいフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      margin: 0;
+      background-color: #111827;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(6px) scale(0.8); opacity: 0; }
+      25% { transform: translateY(0) scale(1.15); opacity: 1; }
+      100% { transform: translateY(-28px) scale(1); opacity: 0; }
+    }
+    @keyframes sparkle {
+      0% { transform: scale(0) rotate(0deg); opacity: 0; }
+      45% { transform: scale(1.25) rotate(35deg); opacity: 1; }
+      100% { transform: scale(0.6) translateY(-14px) rotate(90deg); opacity: 0; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes flashBorder {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    @keyframes scoreBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop-in { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .animate-float-up { animation: floatUp 0.6s ease-out forwards; }
+    .animate-sparkle { animation: sparkle 0.55s ease-out forwards; }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+    .animate-flash-correct { animation: flashBorder 0.55s ease-out forwards; }
+    .animate-flash-wrong { animation: flashBorder 0.75s ease-out forwards; }
+    .animate-score-bump { animation: scoreBump 0.3s ease-out; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- 簡易SVGアイコン群 (外部アイコンライブラリ不要で確実に表示) ---
+    const IconWrapper = ({ className = "w-6 h-6", fill = "none", children }) => (
+      <svg viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        {children}
+      </svg>
+    );
+
+    const HomeIcon = ({ className }) => (
+      <IconWrapper className={className}>
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5 9.5V20h14V9.5" />
+      </IconWrapper>
+    );
+    const StarIcon = ({ className, filled }) => (
+      <IconWrapper className={className} fill={filled ? "currentColor" : "none"}>
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      </IconWrapper>
+    );
+    const ZapIcon = ({ className }) => (
+      <IconWrapper className={className} fill="currentColor">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      </IconWrapper>
+    );
+    const ClockIcon = ({ className }) => (
+      <IconWrapper className={className}>
+        <circle cx="12" cy="12" r="9" />
+        <polyline points="12 7 12 12 15 15" />
+      </IconWrapper>
+    );
+    const TimerIcon = ({ className }) => (
+      <IconWrapper className={className}>
+        <line x1="10" y1="2" x2="14" y2="2" />
+        <line x1="12" y1="14" x2="15" y2="11" />
+        <circle cx="12" cy="14" r="8" />
+      </IconWrapper>
+    );
+    const TriangleIcon = ({ className }) => (
+      <IconWrapper className={className} fill="currentColor">
+        <polygon points="12 3 21 19 3 19" />
+      </IconWrapper>
+    );
+    const PieChartIcon = ({ className }) => (
+      <IconWrapper className={className}>
+        <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+        <path d="M22 12A10 10 0 0 0 12 2v10z" fill="currentColor" />
+      </IconWrapper>
+    );
+    const CheckCircleIcon = ({ className }) => (
+      <IconWrapper className={className}>
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="8.5 12.5 11 15 16 9.5" />
+      </IconWrapper>
+    );
+    const XCircleIcon = ({ className }) => (
+      <IconWrapper className={className}>
+        <circle cx="12" cy="12" r="10" />
+        <line x1="9" y1="9" x2="15" y2="15" />
+        <line x1="15" y1="9" x2="9" y2="15" />
+      </IconWrapper>
+    );
+    const Volume2Icon = ({ className }) => (
+      <IconWrapper className={className}>
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </IconWrapper>
+    );
+    const VolumeXIcon = ({ className }) => (
+      <IconWrapper className={className}>
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+        <line x1="22" y1="9" x2="16" y2="15" />
+        <line x1="16" y1="9" x2="22" y2="15" />
+      </IconWrapper>
+    );
+    const SparklesIcon = ({ className }) => (
+      <IconWrapper className={className} fill="currentColor">
+        <path d="M12 2l2.1 5.9L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-2.1L12 2z" />
+      </IconWrapper>
+    );
+    const ShieldCheckIcon = ({ className }) => (
+      <IconWrapper className={className}>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <polyline points="9 12 11 14 15 10" />
+      </IconWrapper>
+    );
+    const BarChart2Icon = ({ className }) => (
+      <IconWrapper className={className}>
+        <line x1="18" y1="20" x2="18" y2="10" />
+        <line x1="12" y1="20" x2="12" y2="4" />
+        <line x1="6" y1="20" x2="6" y2="14" />
+      </IconWrapper>
+    );
+
+    // --- 効果音ユーティリティ (Web Audio API) ---
+    const playSound = (type, enabled) => {
+      if (!enabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === 'correct') {
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.15, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.26);
+          });
+        } else if (type === 'wrong') {
+          [260, 200].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.14, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.2);
+          });
+        } else if (type === 'finish') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.09);
+            gain.gain.setValueAtTime(0.14, now + i * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.09);
+            osc.stop(now + i * 0.09 + 0.36);
+          });
+        }
+      } catch (e) {
+        // 再生不可環境でも停止しない
+      }
+    };
+
+    // --- 共通ヘルパー・コンポーネント ---
+    const getOptionFeedbackStyle = (isSelected, isCorrectOpt, feedback, defaultClass) => {
+      if (!feedback) return defaultClass;
+      if (isCorrectOpt) {
+        return 'bg-emerald-100 border-4 border-emerald-500 text-emerald-700 scale-105 shadow-lg ring-4 ring-emerald-200';
+      }
+      if (isSelected && !isCorrectOpt) {
+        return 'bg-rose-100 border-4 border-rose-500 text-rose-700 opacity-95';
+      }
+      return `${defaultClass} opacity-50`;
+    };
+
+    const OptionStatusBadge = ({ isSelected, isCorrectOpt, feedback }) => {
+      if (!feedback) return null;
+      if (isCorrectOpt) {
+        return (
+          <span className="absolute -top-2.5 -right-2.5 bg-emerald-500 text-white rounded-full p-1 shadow-md animate-pop-in z-20">
+            <CheckCircleIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+          </span>
+        );
+      }
+      if (isSelected && !isCorrectOpt) {
+        return (
+          <span className="absolute -top-2.5 -right-2.5 bg-rose-500 text-white rounded-full p-1 shadow-md animate-pop-in z-20">
+            <XCircleIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+          </span>
+        );
+      }
+      return null;
+    };
+
+    const GameHeader = ({ onBack, score, timeLeft, icon: Icon, themeColor, soundEnabled, onToggleSound, combo = 0 }) => {
+      const colorMap = {
+        yellow: 'text-yellow-600',
+        green: 'text-green-600',
+        blue: 'text-blue-600',
+        purple: 'text-purple-600',
+        orange: 'text-orange-600'
+      };
+      return (
+        <div className="flex justify-between items-center mb-2 sm:mb-6 w-full z-20">
+          <div className="flex items-center gap-2">
+            <button onClick={onBack} aria-label="メニューにもどる" className="p-2 bg-white rounded-full shadow hover:bg-gray-100 text-gray-600 shrink-0">
+              <HomeIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+            </button>
+            <button
+              onClick={onToggleSound}
+              aria-label={soundEnabled ? 'おとを けす' : 'おとを だす'}
+              title={soundEnabled ? '音 ON' : '音 OFF (ミュート)'}
+              className={`p-2 rounded-full shadow transition-colors shrink-0 ${soundEnabled ? 'bg-white text-indigo-600 hover:bg-indigo-50' : 'bg-gray-200 text-gray-500 hover:bg-gray-300'}`}
+            >
+              {soundEnabled ? <Volume2Icon className="w-5 h-5 sm:w-6 sm:h-6" /> : <VolumeXIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
+            </button>
+          </div>
+          <div className="flex items-center gap-1.5 sm:gap-3 text-sm sm:text-base">
+            {combo >= 2 && (
+              <div key={combo} className="bg-amber-400 text-white px-2.5 py-1 rounded-full shadow font-black text-xs sm:text-sm animate-pop-in flex items-center gap-1">
+                <SparklesIcon className="w-3.5 h-3.5" /> {combo}れんぞく
+              </div>
+            )}
+            <div key={score} className={`bg-white px-3 py-1 sm:px-4 sm:py-2 rounded-full shadow font-bold ${colorMap[themeColor]} flex items-center gap-1 sm:gap-2 ${score > 0 ? 'animate-score-bump' : ''}`}>
+              <Icon className="w-4 h-4 sm:w-5 sm:h-5" filled /> {score}
+            </div>
+            <div className={`bg-white px-3 py-1 sm:px-4 sm:py-2 rounded-full shadow font-bold flex items-center gap-1 sm:gap-2 ${timeLeft <= 5 ? 'text-rose-600 animate-pulse ring-2 ring-rose-300' : 'text-gray-600'}`}>
+              <ClockIcon className="w-4 h-4 sm:w-5 sm:h-5" /> {timeLeft}s
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const TimeUpScreen = ({ score, onBack, themeColor }) => {
+      const colorMap = {
+        yellow: 'text-yellow-500',
+        green: 'text-green-500',
+        blue: 'text-blue-500',
+        purple: 'text-purple-500',
+        orange: 'text-orange-500'
+      };
+      return (
+        <div className="flex flex-col items-center justify-center flex-1 w-full">
+          <h2 className={`text-3xl sm:text-4xl font-black ${colorMap[themeColor]} mb-2 sm:mb-4`}>タイムアップ！</h2>
+          <p className="text-xl sm:text-2xl font-bold text-gray-700 mb-6 sm:mb-8">スコア: {score}</p>
+          <button onClick={onBack} className="bg-gray-800 text-white px-6 py-3 sm:px-8 sm:py-4 rounded-full font-bold text-lg sm:text-xl shadow-lg hover:bg-gray-700">
+            メニューにもどる
+          </button>
+        </div>
+      );
+    };
+
+    const FeedbackOverlay = ({ type, combo = 0 }) => {
+      if (type === 'correct') {
+        const sparkles = [
+          { top: '18%', left: '15%', delay: '0ms', color: 'text-yellow-400' },
+          { top: '14%', right: '18%', delay: '40ms', color: 'text-emerald-400' },
+          { bottom: '22%', left: '18%', delay: '80ms', color: 'text-pink-400' },
+          { bottom: '20%', right: '16%', delay: '120ms', color: 'text-sky-400' },
+          { top: '42%', left: '8%', delay: '60ms', color: 'text-amber-400' },
+          { top: '40%', right: '8%', delay: '100ms', color: 'text-yellow-500' },
+        ];
+        return (
+          <>
+            <div className="absolute inset-0 pointer-events-none z-40 rounded-2xl sm:rounded-[1.5rem] border-8 border-emerald-400 animate-flash-correct" />
+            {sparkles.map((pos, idx) => (
+              <div
+                key={idx}
+                style={{ top: pos.top, bottom: pos.bottom, left: pos.left, right: pos.right, animationDelay: pos.delay }}
+                className={`absolute pointer-events-none z-50 animate-sparkle ${pos.color}`}
+              >
+                <StarIcon className="w-7 h-7 sm:w-9 sm:h-9 drop-shadow" filled />
+              </div>
+            ))}
+            <div className="absolute top-16 sm:top-20 left-1/2 -translate-x-1/2 pointer-events-none z-50 flex flex-col items-center">
+              <div className="bg-emerald-500 text-white px-5 py-2 sm:px-6 sm:py-2.5 rounded-full shadow-xl border-4 border-white flex items-center gap-2 animate-pop-in">
+                <CheckCircleIcon className="w-6 h-6 sm:w-8 sm:h-8 shrink-0" />
+                <span className="text-xl sm:text-2xl font-black tracking-wide whitespace-nowrap">
+                  {combo >= 3 ? `${combo}れんぞく せいかい！` : 'せいかい！'}
+                </span>
+              </div>
+              <div className="mt-1 text-2xl sm:text-3xl font-black text-amber-500 drop-shadow-[0_2px_2px_rgba(255,255,255,0.95)] animate-float-up">
+                +10
+              </div>
+            </div>
+          </>
+        );
+      }
+      if (type === 'wrong') {
+        return (
+          <>
+            <div className="absolute inset-0 pointer-events-none z-40 rounded-2xl sm:rounded-[1.5rem] border-8 border-rose-400 animate-flash-wrong" />
+            <div className="absolute top-16 sm:top-20 left-1/2 -translate-x-1/2 pointer-events-none z-50 flex flex-col items-center">
+              <div className="bg-rose-500 text-white px-5 py-2 sm:px-6 sm:py-2.5 rounded-full shadow-xl border-4 border-white flex items-center gap-2 animate-pop-in">
+                <XCircleIcon className="w-6 h-6 sm:w-8 sm:h-8 shrink-0" />
+                <span className="text-lg sm:text-2xl font-black whitespace-nowrap">おしい！</span>
+              </div>
+              <div className="mt-1.5 bg-white/95 text-emerald-700 border-2 border-emerald-400 px-3 py-0.5 rounded-full text-xs sm:text-sm font-bold shadow whitespace-nowrap animate-pop-in">
+                みどりの わく が こたえだよ
+              </div>
+            </div>
+          </>
+        );
+      }
+      return null;
+    };
+
+    // --- 1. ぴったり10パトロール ---
+    const GameMake10 = ({ onFinish, onBack, soundEnabled, onToggleSound }) => {
+      const [target, setTarget] = useState(0);
+      const [options, setOptions] = useState([]);
+      const [score, setScore] = useState(0);
+      const [combo, setCombo] = useState(0);
+      const [timeLeft, setTimeLeft] = useState(30);
+      const [isPlaying, setIsPlaying] = useState(true);
+      const [feedback, setFeedback] = useState(null);
+      const [selectedOpt, setSelectedOpt] = useState(null);
+      const [metrics, setMetrics] = useState({ correct: 0, wrong: 0, totalTime: 0, answers: 0 });
+      const qTime = useRef(Date.now());
+      const prevTargetRef = useRef(null);
+
+      const generateQ = () => {
+        let t;
+        do {
+          t = Math.floor(Math.random() * 9) + 1;
+        } while (t === prevTargetRef.current);
+        prevTargetRef.current = t;
+
+        let opts = [10 - t];
+        while (opts.length < 4) {
+          const d = Math.floor(Math.random() * 9) + 1;
+          if (!opts.includes(d)) opts.push(d);
+        }
+        setOptions(opts.sort(() => Math.random() - 0.5));
+        setTarget(t);
+        setSelectedOpt(null);
+        qTime.current = Date.now();
+      };
+
+      useEffect(() => {
+        generateQ();
+        const timer = setInterval(() => setTimeLeft(p => { if (p <= 1) { setIsPlaying(false); clearInterval(timer); return 0; } return p - 1; }), 1000);
+        return () => clearInterval(timer);
+      }, []);
+
+      useEffect(() => {
+        if (!isPlaying) {
+          playSound('finish', soundEnabled);
+          onFinish('make10', metrics);
+        }
+      }, [isPlaying]);
+
+      const handleAnswer = (selected) => {
+        if (feedback) return;
+        const t = Date.now() - qTime.current;
+        const isCorrect = target + selected === 10;
+        setSelectedOpt(selected);
+
+        if (isCorrect) {
+          playSound('correct', soundEnabled);
+          setScore(s => s + 10);
+          setCombo(c => c + 1);
+          setFeedback('correct');
+          setMetrics(p => ({ ...p, correct: p.correct + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        } else {
+          playSound('wrong', soundEnabled);
+          setCombo(0);
+          setFeedback('wrong');
+          setMetrics(p => ({ ...p, wrong: p.wrong + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        }
+        setTimeout(() => { setFeedback(null); generateQ(); }, isCorrect ? 600 : 900);
+      };
+
+      return (
+        <div className={`flex flex-col h-full bg-yellow-50 p-4 sm:p-6 relative ${feedback === 'wrong' ? 'animate-shake' : ''}`}>
+          <GameHeader onBack={onBack} score={score} timeLeft={timeLeft} icon={StarIcon} themeColor="yellow" soundEnabled={soundEnabled} onToggleSound={onToggleSound} combo={combo} />
+          {isPlaying ? (
+            <div className="flex flex-col items-center justify-center flex-1">
+              <div className="text-base sm:text-xl font-bold text-gray-500 mb-2 sm:mb-4">たして 10 になる かずは？</div>
+              <div className="flex items-center gap-2 sm:gap-4 mb-6 sm:mb-12">
+                <div className="w-16 h-16 sm:w-24 sm:h-24 bg-white border-4 border-yellow-400 rounded-xl sm:rounded-2xl shadow flex items-center justify-center text-3xl sm:text-5xl font-black text-gray-800">{target}</div>
+                <div className="text-2xl sm:text-4xl font-bold text-gray-400">+</div>
+                <div className={`w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-black transition-all ${feedback ? 'bg-emerald-100 border-4 border-emerald-500 text-emerald-700 animate-pop-in' : 'bg-gray-100 border-4 border-dashed border-gray-300 text-gray-400'}`}>
+                  {feedback ? 10 - target : '?'}
+                </div>
+                <div className="text-2xl sm:text-4xl font-bold text-gray-400">= 10</div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full max-w-sm px-2">
+                {options.map((opt, i) => {
+                  const isSelected = selectedOpt === opt;
+                  const isCorrectOpt = target + opt === 10;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => handleAnswer(opt)}
+                      disabled={!!feedback}
+                      className={`relative text-3xl sm:text-4xl font-black py-4 sm:py-6 rounded-2xl transition-all ${getOptionFeedbackStyle(isSelected, isCorrectOpt, feedback, 'bg-white text-blue-500 shadow-md border-b-4 border-blue-200 hover:bg-blue-50 active:border-b-0 active:translate-y-1')}`}
+                    >
+                      {opt}
+                      <OptionStatusBadge isSelected={isSelected} isCorrectOpt={isCorrectOpt} feedback={feedback} />
+                    </button>
+                  );
+                })}
+              </div>
+              <FeedbackOverlay type={feedback} combo={combo} />
+            </div>
+          ) : <TimeUpScreen score={score} onBack={onBack} themeColor="yellow" />}
+        </div>
+      );
+    };
+
+    // --- 2. かけざんファーム ---
+    const GameArray = ({ onFinish, onBack, soundEnabled, onToggleSound }) => {
+      const [target, setTarget] = useState({ r: 0, c: 0, tot: 0 });
+      const [options, setOptions] = useState([]);
+      const [score, setScore] = useState(0);
+      const [combo, setCombo] = useState(0);
+      const [timeLeft, setTimeLeft] = useState(30);
+      const [isPlaying, setIsPlaying] = useState(true);
+      const [feedback, setFeedback] = useState(null);
+      const [selectedKey, setSelectedKey] = useState(null);
+      const [metrics, setMetrics] = useState({ correct: 0, wrong: 0, totalTime: 0, answers: 0 });
+      const qTime = useRef(Date.now());
+      const prevTargetRef = useRef(null);
+
+      const generateQ = () => {
+        let r, c;
+        do {
+          r = Math.floor(Math.random() * 4) + 2;
+          c = Math.floor(Math.random() * 4) + 2;
+        } while (prevTargetRef.current && prevTargetRef.current.r === r && prevTargetRef.current.c === c);
+        prevTargetRef.current = { r, c };
+
+        let opts = [{ r, c }];
+        while (opts.length < 3) {
+          const dr = Math.floor(Math.random() * 4) + 2;
+          const dc = Math.floor(Math.random() * 4) + 2;
+          if (!opts.find(o => o.r === dr && o.c === dc)) opts.push({ r: dr, c: dc });
+        }
+        setOptions(opts.sort(() => Math.random() - 0.5));
+        setTarget({ r, c, tot: r * c });
+        setSelectedKey(null);
+        qTime.current = Date.now();
+      };
+
+      useEffect(() => {
+        generateQ();
+        const timer = setInterval(() => setTimeLeft(p => { if (p <= 1) { setIsPlaying(false); clearInterval(timer); return 0; } return p - 1; }), 1000);
+        return () => clearInterval(timer);
+      }, []);
+
+      useEffect(() => {
+        if (!isPlaying) {
+          playSound('finish', soundEnabled);
+          onFinish('array', metrics);
+        }
+      }, [isPlaying]);
+
+      const handleAnswer = (r, c) => {
+        if (feedback) return;
+        const t = Date.now() - qTime.current;
+        const isCorrect = r === target.r && c === target.c;
+        setSelectedKey(`${r}-${c}`);
+
+        if (isCorrect) {
+          playSound('correct', soundEnabled);
+          setScore(s => s + 10);
+          setCombo(cb => cb + 1);
+          setFeedback('correct');
+          setMetrics(p => ({ ...p, correct: p.correct + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        } else {
+          playSound('wrong', soundEnabled);
+          setCombo(0);
+          setFeedback('wrong');
+          setMetrics(p => ({ ...p, wrong: p.wrong + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        }
+        setTimeout(() => { setFeedback(null); generateQ(); }, isCorrect ? 600 : 900);
+      };
+
+      const renderArray = (r, c) => (
+        <div className="flex flex-col items-center">
+          {Array.from({ length: r }).map((_, i) => (
+            <div key={i} className="flex">
+              {Array.from({ length: c }).map((_, j) => (
+                <div key={`${i}-${j}`} className="w-4 h-4 sm:w-6 sm:h-6 bg-red-500 rounded-full border border-red-700 m-0.5"></div>
+              ))}
+            </div>
+          ))}
+        </div>
+      );
+
+      return (
+        <div className={`flex flex-col h-full bg-green-50 p-4 sm:p-6 relative ${feedback === 'wrong' ? 'animate-shake' : ''}`}>
+          <GameHeader onBack={onBack} score={score} timeLeft={timeLeft} icon={ZapIcon} themeColor="green" soundEnabled={soundEnabled} onToggleSound={onToggleSound} combo={combo} />
+          {isPlaying ? (
+            <div className="flex flex-col items-center justify-center flex-1">
+              <div className="text-sm sm:text-lg font-bold text-gray-600 mb-1">りんご は ぜんぶで いくつ？</div>
+              <div className="text-3xl sm:text-4xl font-black text-gray-800 mb-4 sm:mb-8 bg-white px-6 py-2 sm:px-8 sm:py-4 rounded-2xl shadow-sm border-2 border-green-200">
+                {target.r} × {target.c} ＝ <span className="text-red-500">{target.tot}</span>
+              </div>
+              <div className="text-sm sm:text-md font-bold text-gray-500 mb-3 text-center">ただしい まとまり を えらぼう！</div>
+              <div className="flex flex-wrap justify-center gap-3 sm:gap-6 w-full max-w-2xl px-2">
+                {options.map((opt, i) => {
+                  const key = `${opt.r}-${opt.c}`;
+                  const isSelected = selectedKey === key;
+                  const isCorrectOpt = opt.r === target.r && opt.c === target.c;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => handleAnswer(opt.r, opt.c)}
+                      disabled={!!feedback}
+                      className={`relative p-3 sm:p-4 rounded-2xl transition-all flex items-center justify-center min-w-[90px] min-h-[90px] sm:min-w-[120px] sm:min-h-[120px] ${getOptionFeedbackStyle(isSelected, isCorrectOpt, feedback, 'bg-white shadow-md border-b-4 border-green-300 hover:bg-green-100 active:border-b-0 active:translate-y-1')}`}
+                    >
+                      {renderArray(opt.r, opt.c)}
+                      <OptionStatusBadge isSelected={isSelected} isCorrectOpt={isCorrectOpt} feedback={feedback} />
+                    </button>
+                  );
+                })}
+              </div>
+              <FeedbackOverlay type={feedback} combo={combo} />
+            </div>
+          ) : <TimeUpScreen score={score} onBack={onBack} themeColor="green" />}
+        </div>
+      );
+    };
+
+    // --- 3. タイムトラベラー ---
+    const ClockFace = ({ h, m }) => {
+      const hourAngle = ((h % 12) + m / 60) * 30;
+      const minAngle = m * 6;
+      return (
+        <svg viewBox="0 0 100 100" className="w-16 h-16 sm:w-24 sm:h-24 drop-shadow-sm">
+          <circle cx="50" cy="50" r="48" fill="white" stroke="#CBD5E1" strokeWidth="4" />
+          {[...Array(12)].map((_, i) => (
+            <line key={i} x1="50" y1="6" x2="50" y2="10" transform={`rotate(${i * 30} 50 50)`} stroke="#94A3B8" strokeWidth="2" />
+          ))}
+          <line x1="50" y1="50" x2="50" y2="25" transform={`rotate(${hourAngle} 50 50)`} stroke="#EF4444" strokeWidth="6" strokeLinecap="round" />
+          <line x1="50" y1="50" x2="50" y2="12" transform={`rotate(${minAngle} 50 50)`} stroke="#3B82F6" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="50" cy="50" r="4" fill="#334155" />
+        </svg>
+      );
+    };
+
+    const GameClock = ({ onFinish, onBack, soundEnabled, onToggleSound }) => {
+      const [target, setTarget] = useState({ h: 0, m: 0 });
+      const [options, setOptions] = useState([]);
+      const [score, setScore] = useState(0);
+      const [combo, setCombo] = useState(0);
+      const [timeLeft, setTimeLeft] = useState(30);
+      const [isPlaying, setIsPlaying] = useState(true);
+      const [feedback, setFeedback] = useState(null);
+      const [selectedKey, setSelectedKey] = useState(null);
+      const [metrics, setMetrics] = useState({ correct: 0, wrong: 0, totalTime: 0, answers: 0 });
+      const qTime = useRef(Date.now());
+      const prevTargetRef = useRef(null);
+
+      const generateQ = () => {
+        let h, m;
+        do {
+          h = Math.floor(Math.random() * 12) + 1;
+          m = Math.random() > 0.5 ? 0 : 30;
+        } while (prevTargetRef.current && prevTargetRef.current.h === h && prevTargetRef.current.m === m);
+        prevTargetRef.current = { h, m };
+
+        let opts = [{ h, m }];
+        while (opts.length < 4) {
+          const dh = Math.floor(Math.random() * 12) + 1;
+          const dm = Math.random() > 0.5 ? 0 : 30;
+          if (!opts.find(o => o.h === dh && o.m === dm)) opts.push({ h: dh, m: dm });
+        }
+        setOptions(opts.sort(() => Math.random() - 0.5));
+        setTarget({ h, m });
+        setSelectedKey(null);
+        qTime.current = Date.now();
+      };
+
+      useEffect(() => {
+        generateQ();
+        const timer = setInterval(() => setTimeLeft(p => { if (p <= 1) { setIsPlaying(false); clearInterval(timer); return 0; } return p - 1; }), 1000);
+        return () => clearInterval(timer);
+      }, []);
+
+      useEffect(() => {
+        if (!isPlaying) {
+          playSound('finish', soundEnabled);
+          onFinish('clock', metrics);
+        }
+      }, [isPlaying]);
+
+      const handleAnswer = (h, m) => {
+        if (feedback) return;
+        const t = Date.now() - qTime.current;
+        const isCorrect = h === target.h && m === target.m;
+        setSelectedKey(`${h}-${m}`);
+
+        if (isCorrect) {
+          playSound('correct', soundEnabled);
+          setScore(s => s + 10);
+          setCombo(c => c + 1);
+          setFeedback('correct');
+          setMetrics(p => ({ ...p, correct: p.correct + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        } else {
+          playSound('wrong', soundEnabled);
+          setCombo(0);
+          setFeedback('wrong');
+          setMetrics(p => ({ ...p, wrong: p.wrong + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        }
+        setTimeout(() => { setFeedback(null); generateQ(); }, isCorrect ? 600 : 900);
+      };
+
+      return (
+        <div className={`flex flex-col h-full bg-blue-50 p-4 sm:p-6 relative ${feedback === 'wrong' ? 'animate-shake' : ''}`}>
+          <GameHeader onBack={onBack} score={score} timeLeft={timeLeft} icon={TimerIcon} themeColor="blue" soundEnabled={soundEnabled} onToggleSound={onToggleSound} combo={combo} />
+          {isPlaying ? (
+            <div className="flex flex-col items-center justify-center flex-1 w-full">
+              <div className="text-sm sm:text-lg font-bold text-gray-500 mb-2">ただしい とけい は どれ？</div>
+              <div className="text-3xl sm:text-5xl font-black text-blue-600 mb-6 bg-white px-8 py-4 rounded-2xl shadow border-2 border-blue-200">
+                {target.h} じ {target.m === 0 ? 'ちょうど' : `${target.m} ぷん (はん)`}
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full max-w-sm px-4">
+                {options.map((opt, i) => {
+                  const key = `${opt.h}-${opt.m}`;
+                  const isSelected = selectedKey === key;
+                  const isCorrectOpt = opt.h === target.h && opt.m === target.m;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => handleAnswer(opt.h, opt.m)}
+                      disabled={!!feedback}
+                      className={`relative p-4 rounded-2xl transition-all flex items-center justify-center ${getOptionFeedbackStyle(isSelected, isCorrectOpt, feedback, 'bg-white shadow-md border-b-4 border-blue-200 hover:bg-blue-100 active:border-b-0 active:translate-y-1')}`}
+                    >
+                      <ClockFace h={opt.h} m={opt.m} />
+                      <OptionStatusBadge isSelected={isSelected} isCorrectOpt={isCorrectOpt} feedback={feedback} />
+                    </button>
+                  );
+                })}
+              </div>
+              <FeedbackOverlay type={feedback} combo={combo} />
+            </div>
+          ) : <TimeUpScreen score={score} onBack={onBack} themeColor="blue" />}
+        </div>
+      );
+    };
+
+    // --- 4. かたちスキャナー ---
+    const ShapeIcon = ({ type }) => {
+      switch (type) {
+        case 3: return <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16 text-purple-500 fill-current"><polygon points="50,10 90,90 10,90" /></svg>;
+        case 4: return <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16 text-purple-500 fill-current"><rect x="15" y="15" width="70" height="70" /></svg>;
+        case 5: return <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16 text-purple-500 fill-current"><polygon points="50,10 95,45 80,95 20,95 5,45" /></svg>;
+        case 0: return <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16 text-purple-500 fill-current"><circle cx="50" cy="50" r="40" /></svg>;
+        default: return null;
+      }
+    };
+
+    const GameShape = ({ onFinish, onBack, soundEnabled, onToggleSound }) => {
+      const [targetCorners, setTargetCorners] = useState(3);
+      const [options, setOptions] = useState([]);
+      const [score, setScore] = useState(0);
+      const [combo, setCombo] = useState(0);
+      const [timeLeft, setTimeLeft] = useState(30);
+      const [isPlaying, setIsPlaying] = useState(true);
+      const [feedback, setFeedback] = useState(null);
+      const [selectedOpt, setSelectedOpt] = useState(null);
+      const [metrics, setMetrics] = useState({ correct: 0, wrong: 0, totalTime: 0, answers: 0 });
+      const qTime = useRef(Date.now());
+      const prevTargetRef = useRef(null);
+      const shapes = [3, 4, 5, 0];
+
+      const generateQ = () => {
+        let t;
+        do {
+          t = shapes[Math.floor(Math.random() * shapes.length)];
+        } while (t === prevTargetRef.current);
+        prevTargetRef.current = t;
+
+        let opts = [t];
+        while (opts.length < 4) {
+          const d = shapes[Math.floor(Math.random() * shapes.length)];
+          if (!opts.includes(d)) opts.push(d);
+        }
+        setOptions(opts.sort(() => Math.random() - 0.5));
+        setTargetCorners(t);
+        setSelectedOpt(null);
+        qTime.current = Date.now();
+      };
+
+      useEffect(() => {
+        generateQ();
+        const timer = setInterval(() => setTimeLeft(p => { if (p <= 1) { setIsPlaying(false); clearInterval(timer); return 0; } return p - 1; }), 1000);
+        return () => clearInterval(timer);
+      }, []);
+
+      useEffect(() => {
+        if (!isPlaying) {
+          playSound('finish', soundEnabled);
+          onFinish('shape', metrics);
+        }
+      }, [isPlaying]);
+
+      const handleAnswer = (corners) => {
+        if (feedback) return;
+        const t = Date.now() - qTime.current;
+        const isCorrect = corners === targetCorners;
+        setSelectedOpt(corners);
+
+        if (isCorrect) {
+          playSound('correct', soundEnabled);
+          setScore(s => s + 10);
+          setCombo(c => c + 1);
+          setFeedback('correct');
+          setMetrics(p => ({ ...p, correct: p.correct + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        } else {
+          playSound('wrong', soundEnabled);
+          setCombo(0);
+          setFeedback('wrong');
+          setMetrics(p => ({ ...p, wrong: p.wrong + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        }
+        setTimeout(() => { setFeedback(null); generateQ(); }, isCorrect ? 600 : 900);
+      };
+
+      const questionText = () => {
+        if (targetCorners === 0) return "ちょうてん（かど）がない かたち は？";
+        return `ちょうてん（かど）が ${targetCorners}こ ある かたちは？`;
+      };
+
+      return (
+        <div className={`flex flex-col h-full bg-purple-50 p-4 sm:p-6 relative ${feedback === 'wrong' ? 'animate-shake' : ''}`}>
+          <GameHeader onBack={onBack} score={score} timeLeft={timeLeft} icon={TriangleIcon} themeColor="purple" soundEnabled={soundEnabled} onToggleSound={onToggleSound} combo={combo} />
+          {isPlaying ? (
+            <div className="flex flex-col items-center justify-center flex-1 w-full">
+              <div className="text-xl sm:text-3xl font-black text-purple-700 mb-8 bg-white px-6 py-4 rounded-2xl shadow text-center border-2 border-purple-200">
+                {questionText()}
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full max-w-sm px-4">
+                {options.map((opt, i) => {
+                  const isSelected = selectedOpt === opt;
+                  const isCorrectOpt = opt === targetCorners;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => handleAnswer(opt)}
+                      disabled={!!feedback}
+                      className={`relative p-6 sm:p-8 rounded-2xl transition-all flex items-center justify-center ${getOptionFeedbackStyle(isSelected, isCorrectOpt, feedback, 'bg-white shadow-md border-b-4 border-purple-300 hover:bg-purple-100 active:border-b-0 active:translate-y-1')}`}
+                    >
+                      <ShapeIcon type={opt} />
+                      <OptionStatusBadge isSelected={isSelected} isCorrectOpt={isCorrectOpt} feedback={feedback} />
+                    </button>
+                  );
+                })}
+              </div>
+              <FeedbackOverlay type={feedback} combo={combo} />
+            </div>
+          ) : <TimeUpScreen score={score} onBack={onBack} themeColor="purple" />}
+        </div>
+      );
+    };
+
+    // --- 5. おやつわけわけ隊 ---
+    const GameDivide = ({ onFinish, onBack, soundEnabled, onToggleSound }) => {
+      const [qData, setQData] = useState({ total: 0, people: 0, ans: 0 });
+      const [options, setOptions] = useState([]);
+      const [score, setScore] = useState(0);
+      const [combo, setCombo] = useState(0);
+      const [timeLeft, setTimeLeft] = useState(30);
+      const [isPlaying, setIsPlaying] = useState(true);
+      const [feedback, setFeedback] = useState(null);
+      const [selectedOpt, setSelectedOpt] = useState(null);
+      const [metrics, setMetrics] = useState({ correct: 0, wrong: 0, totalTime: 0, answers: 0 });
+      const qTime = useRef(Date.now());
+      const prevPairRef = useRef(null);
+
+      const generateQ = () => {
+        const pairs = [
+          { t: 6, p: 2 }, { t: 6, p: 3 }, { t: 8, p: 2 }, { t: 8, p: 4 },
+          { t: 10, p: 2 }, { t: 12, p: 3 }, { t: 12, p: 4 }, { t: 15, p: 3 }
+        ];
+        let picked;
+        do {
+          picked = pairs[Math.floor(Math.random() * pairs.length)];
+        } while (prevPairRef.current && prevPairRef.current.t === picked.t && prevPairRef.current.p === picked.p);
+        prevPairRef.current = picked;
+
+        const { t, p } = picked;
+        const ans = t / p;
+        let opts = [ans];
+        while (opts.length < 4) {
+          const d = Math.floor(Math.random() * 5) + 1;
+          if (!opts.includes(d)) opts.push(d);
+        }
+        setOptions(opts.sort(() => Math.random() - 0.5));
+        setQData({ total: t, people: p, ans });
+        setSelectedOpt(null);
+        qTime.current = Date.now();
+      };
+
+      useEffect(() => {
+        generateQ();
+        const timer = setInterval(() => setTimeLeft(p => { if (p <= 1) { setIsPlaying(false); clearInterval(timer); return 0; } return p - 1; }), 1000);
+        return () => clearInterval(timer);
+      }, []);
+
+      useEffect(() => {
+        if (!isPlaying) {
+          playSound('finish', soundEnabled);
+          onFinish('divide', metrics);
+        }
+      }, [isPlaying]);
+
+      const handleAnswer = (ans) => {
+        if (feedback) return;
+        const t = Date.now() - qTime.current;
+        const isCorrect = ans === qData.ans;
+        setSelectedOpt(ans);
+
+        if (isCorrect) {
+          playSound('correct', soundEnabled);
+          setScore(s => s + 10);
+          setCombo(c => c + 1);
+          setFeedback('correct');
+          setMetrics(p => ({ ...p, correct: p.correct + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        } else {
+          playSound('wrong', soundEnabled);
+          setCombo(0);
+          setFeedback('wrong');
+          setMetrics(p => ({ ...p, wrong: p.wrong + 1, totalTime: p.totalTime + t, answers: p.answers + 1 }));
+        }
+        setTimeout(() => { setFeedback(null); generateQ(); }, isCorrect ? 600 : 900);
+      };
+
+      return (
+        <div className={`flex flex-col h-full bg-orange-50 p-4 sm:p-6 relative ${feedback === 'wrong' ? 'animate-shake' : ''}`}>
+          <GameHeader onBack={onBack} score={score} timeLeft={timeLeft} icon={PieChartIcon} themeColor="orange" soundEnabled={soundEnabled} onToggleSound={onToggleSound} combo={combo} />
+          {isPlaying ? (
+            <div className="flex flex-col items-center justify-center flex-1 w-full">
+              <div className="text-base sm:text-xl font-bold text-gray-600 mb-4 text-center">
+                <span className="text-3xl text-orange-600">{qData.total}</span> この クッキーを<br />
+                <span className="text-3xl text-blue-600">{qData.people}</span> にん で おなじかず ずつ わけると？
+              </div>
+              <div className="flex flex-wrap justify-center gap-2 mb-8 max-w-[200px] sm:max-w-[300px]">
+                {[...Array(qData.total)].map((_, i) => (
+                  <div key={i} className="w-6 h-6 sm:w-8 sm:h-8 bg-orange-300 rounded-full border-2 border-orange-500 shadow-sm relative">
+                    <div className="absolute top-1 left-2 w-1 h-1 bg-amber-800 rounded-full"></div>
+                    <div className="absolute bottom-2 right-1 w-1.5 h-1.5 bg-amber-800 rounded-full"></div>
+                  </div>
+                ))}
+              </div>
+              <div className="text-sm font-bold text-gray-500 mb-2">1にん ぶんは いくつ？</div>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full max-w-sm px-2">
+                {options.map((opt, i) => {
+                  const isSelected = selectedOpt === opt;
+                  const isCorrectOpt = opt === qData.ans;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => handleAnswer(opt)}
+                      disabled={!!feedback}
+                      className={`relative text-3xl sm:text-4xl font-black py-4 sm:py-6 rounded-2xl transition-all ${getOptionFeedbackStyle(isSelected, isCorrectOpt, feedback, 'bg-white text-orange-500 shadow-md border-b-4 border-orange-200 hover:bg-orange-100 active:border-b-0 active:translate-y-1')}`}
+                    >
+                      {opt} <span className="text-xl">こ</span>
+                      <OptionStatusBadge isSelected={isSelected} isCorrectOpt={isCorrectOpt} feedback={feedback} />
+                    </button>
+                  );
+                })}
+              </div>
+              <FeedbackOverlay type={feedback} combo={combo} />
+            </div>
+          ) : <TimeUpScreen score={score} onBack={onBack} themeColor="orange" />}
+        </div>
+      );
+    };
+
+    // --- メインメニュー ---
+    const MainMenu = ({ onStartGame, onOpenDashboard }) => (
+      <div className="flex flex-col items-center justify-start h-full p-4 sm:p-6 bg-gradient-to-b from-blue-100 to-green-100 overflow-y-auto">
+        <div className="text-center mb-6 mt-4 shrink-0">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-blue-600 mb-2 drop-shadow-md leading-tight">さんすうアドベンチャー</h1>
+          <p className="text-sm sm:text-lg text-green-700 font-bold">〜 ぜんぶで 5つの アセスメント 〜</p>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:gap-4 w-full max-w-md px-2 pb-6">
+          <button onClick={() => onStartGame('make10')} className="flex items-center p-3 bg-white rounded-2xl shadow border-b-4 border-yellow-400 hover:bg-yellow-50 hover:translate-y-1 transition-all active:border-b-0 active:mt-1">
+            <div className="bg-yellow-100 p-2 sm:p-3 rounded-full mr-3 shrink-0"><StarIcon className="w-6 h-6 text-yellow-500" filled /></div>
+            <div className="text-left"><h2 className="text-base sm:text-xl font-bold text-gray-800">1. ぴったり10パトロール</h2><p className="text-xs text-gray-500">たして「10」になる かずさがし (数と計算)</p></div>
+          </button>
+          <button onClick={() => onStartGame('array')} className="flex items-center p-3 bg-white rounded-2xl shadow border-b-4 border-green-400 hover:bg-green-50 hover:translate-y-1 transition-all active:border-b-0 active:mt-1">
+            <div className="bg-green-100 p-2 sm:p-3 rounded-full mr-3 shrink-0"><ZapIcon className="w-6 h-6 text-green-500" /></div>
+            <div className="text-left"><h2 className="text-base sm:text-xl font-bold text-gray-800">2. かけざんファーム</h2><p className="text-xs text-gray-500">リンゴのまとまりを みつける (かけ算・アレイ)</p></div>
+          </button>
+          <button onClick={() => onStartGame('clock')} className="flex items-center p-3 bg-white rounded-2xl shadow border-b-4 border-blue-400 hover:bg-blue-50 hover:translate-y-1 transition-all active:border-b-0 active:mt-1">
+            <div className="bg-blue-100 p-2 sm:p-3 rounded-full mr-3 shrink-0"><TimerIcon className="w-6 h-6 text-blue-500" /></div>
+            <div className="text-left"><h2 className="text-base sm:text-xl font-bold text-gray-800">3. タイムトラベラー</h2><p className="text-xs text-gray-500">ただしい とけいを さがす (測定・時刻)</p></div>
+          </button>
+          <button onClick={() => onStartGame('shape')} className="flex items-center p-3 bg-white rounded-2xl shadow border-b-4 border-purple-400 hover:bg-purple-50 hover:translate-y-1 transition-all active:border-b-0 active:mt-1">
+            <div className="bg-purple-100 p-2 sm:p-3 rounded-full mr-3 shrink-0"><TriangleIcon className="w-6 h-6 text-purple-500" /></div>
+            <div className="text-left"><h2 className="text-base sm:text-xl font-bold text-gray-800">4. かたちスキャナー</h2><p className="text-xs text-gray-500">かたちの ちょうてん(角)の かず (図形)</p></div>
+          </button>
+          <button onClick={() => onStartGame('divide')} className="flex items-center p-3 bg-white rounded-2xl shadow border-b-4 border-orange-400 hover:bg-orange-50 hover:translate-y-1 transition-all active:border-b-0 active:mt-1">
+            <div className="bg-orange-100 p-2 sm:p-3 rounded-full mr-3 shrink-0"><PieChartIcon className="w-6 h-6 text-orange-500" /></div>
+            <div className="text-left"><h2 className="text-base sm:text-xl font-bold text-gray-800">5. おやつわけわけ隊</h2><p className="text-xs text-gray-500">おなじかずずつ わける (わり算の基礎)</p></div>
+          </button>
+        </div>
+
+        <button onClick={onOpenDashboard} className="mt-4 flex items-center gap-2 text-gray-500 hover:text-gray-700 transition-colors pb-8">
+          <ShieldCheckIcon className="w-5 h-5 shrink-0" />
+          <span className="text-sm font-bold">保護者ダッシュボード (データ分析を開く)</span>
+        </button>
+      </div>
+    );
+
+    // --- 保護者ダッシュボード ---
+    const ParentDashboard = ({ stats, onBack }) => {
+      const analyze = (s, gameType) => {
+        if (s.answers === 0) return { status: '未プレイ', message: 'データがありません。', color: 'text-gray-400' };
+        const accuracy = s.correct / s.answers;
+        const avgTime = s.totalTime / s.answers / 1000;
+
+        if (gameType === 'make10') {
+          if (accuracy >= 0.8 && avgTime < 2.5) return { status: '定着度：高 (自動化)', message: '直感的に身についています。', color: 'text-green-600' };
+          if (accuracy >= 0.8) return { status: '定着度：中', message: '理解はしていますが迷いがあります。', color: 'text-yellow-600' };
+          return { status: '要サポート', message: '10のまとまりを作るのに苦戦しています。具体物で遊びましょう。', color: 'text-red-500' };
+        }
+        if (gameType === 'clock') {
+          if (accuracy >= 0.8) return { status: '定着度：高', message: '短針と長針の位置関係（何時半など）が理解できています。', color: 'text-green-600' };
+          return { status: '要復習', message: '長針が指す分と短針のズレに戸惑いがあるようです。家のアナログ時計で「今何時？」と聞いてみましょう。', color: 'text-yellow-600' };
+        }
+        if (accuracy >= 0.8) return { status: '定着度：高', message: '概念をしっかりと理解できています。', color: 'text-green-600' };
+        return { status: '要復習', message: '概念の理解に迷いが見られます。日常の中で声かけをしてみましょう。', color: 'text-yellow-600' };
+      };
+
+      const panels = [
+        { key: 'make10', title: '10の補数 (1年)', icon: StarIcon, color: 'text-yellow-600', bg: 'bg-yellow-100' },
+        { key: 'array', title: '乗法・アレイ (2年)', icon: ZapIcon, color: 'text-green-600', bg: 'bg-green-100' },
+        { key: 'clock', title: '時計・時刻 (1〜2年)', icon: TimerIcon, color: 'text-blue-600', bg: 'bg-blue-100' },
+        { key: 'shape', title: '図形・構成要素 (2年)', icon: TriangleIcon, color: 'text-purple-600', bg: 'bg-purple-100' },
+        { key: 'divide', title: '等分除の基礎 (3年)', icon: PieChartIcon, color: 'text-orange-600', bg: 'bg-orange-100' }
+      ];
+
+      return (
+        <div className="flex flex-col h-full bg-slate-50 p-4 sm:p-6 overflow-y-auto relative">
+          <div className="sticky top-0 bg-slate-50 z-10 flex justify-between items-center mb-4 pb-4 border-b border-gray-200 pt-2">
+            <h2 className="text-lg sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
+              <BarChart2Icon className="w-6 h-6 sm:w-7 sm:h-7 text-indigo-500" />診断レポート
+            </h2>
+            <button onClick={onBack} className="px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-200 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-300">閉じる</button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-8">
+            {panels.map((p) => {
+              const s = stats[p.key];
+              const res = analyze(s, p.key);
+              const Icon = p.icon;
+              return (
+                <div key={p.key} className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className={`p-2 rounded-lg ${p.bg}`}><Icon className={`w-5 h-5 ${p.color}`} filled={p.key === 'make10'} /></div>
+                    <h3 className="text-sm sm:text-base font-bold text-gray-800">{p.title}</h3>
+                  </div>
+                  <div className={`text-sm sm:text-base font-bold mb-1 ${res.color}`}>{res.status}</div>
+                  <p className="text-xs sm:text-sm text-gray-600 mb-3 min-h-[2.5rem]">{res.message}</p>
+
+                  <div className="flex gap-4 border-t pt-2 mt-2">
+                    <div>
+                      <div className="text-[10px] sm:text-xs text-gray-400">正答率</div>
+                      <div className="text-base sm:text-lg font-bold text-gray-700">{s.answers > 0 ? Math.round((s.correct / s.answers) * 100) : 0}%</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] sm:text-xs text-gray-400">平均タイム</div>
+                      <div className="text-base sm:text-lg font-bold text-gray-700">{s.answers > 0 ? (s.totalTime / s.answers / 1000).toFixed(1) : '-'}s</div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    };
+
+    // --- メインApp ---
+    function App() {
+      const [currentView, setCurrentView] = useState('menu');
+      const [soundEnabled, setSoundEnabled] = useState(true);
+
+      const initialStats = { correct: 0, wrong: 0, totalTime: 0, answers: 0 };
+      const [globalStats, setGlobalStats] = useState({
+        make10: { ...initialStats },
+        array: { ...initialStats },
+        clock: { ...initialStats },
+        shape: { ...initialStats },
+        divide: { ...initialStats }
+      });
+
+      const handleGameFinish = (gameName, metrics) => {
+        setGlobalStats(prev => ({
+          ...prev,
+          [gameName]: {
+            correct: prev[gameName].correct + metrics.correct,
+            wrong: prev[gameName].wrong + metrics.wrong,
+            totalTime: prev[gameName].totalTime + metrics.totalTime,
+            answers: prev[gameName].answers + metrics.answers
+          }
+        }));
+      };
+
+      const toggleSound = () => setSoundEnabled(prev => !prev);
+
+      const renderView = () => {
+        switch (currentView) {
+          case 'menu': return <MainMenu onStartGame={setCurrentView} onOpenDashboard={() => setCurrentView('dashboard')} />;
+          case 'make10': return <GameMake10 onFinish={handleGameFinish} onBack={() => setCurrentView('menu')} soundEnabled={soundEnabled} onToggleSound={toggleSound} />;
+          case 'array': return <GameArray onFinish={handleGameFinish} onBack={() => setCurrentView('menu')} soundEnabled={soundEnabled} onToggleSound={toggleSound} />;
+          case 'clock': return <GameClock onFinish={handleGameFinish} onBack={() => setCurrentView('menu')} soundEnabled={soundEnabled} onToggleSound={toggleSound} />;
+          case 'shape': return <GameShape onFinish={handleGameFinish} onBack={() => setCurrentView('menu')} soundEnabled={soundEnabled} onToggleSound={toggleSound} />;
+          case 'divide': return <GameDivide onFinish={handleGameFinish} onBack={() => setCurrentView('menu')} soundEnabled={soundEnabled} onToggleSound={toggleSound} />;
+          case 'dashboard': return <ParentDashboard stats={globalStats} onBack={() => setCurrentView('menu')} />;
+          default: return null;
+        }
+      };
+
+      return (
+        <div className="w-full h-[100dvh] bg-gray-900 flex items-center justify-center p-1 sm:p-4">
+          <div className="w-full max-w-lg h-full max-h-[850px] bg-white rounded-2xl sm:rounded-[2rem] shadow-2xl overflow-hidden relative border-4 sm:border-8 border-gray-800">
+            {renderView()}
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
