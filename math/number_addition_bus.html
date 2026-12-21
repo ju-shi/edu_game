@@ -679,7 +679,7 @@
 
         <!-- 2. MIDDLE ROAD LANE: 3D BUS STAGE -->
         <section id="roadStageArea"
-            class="w-full py-2 sm:py-5 px-3 relative flex flex-col items-center justify-center shrink-0">
+            class="w-full pt-4 pb-2 sm:py-5 px-3 relative z-30 flex flex-col items-center justify-center shrink-0">
             <!-- Road dashed center line -->
             <div id="roadCenterLine"
                 class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 opacity-45 pointer-events-none flex justify-around px-4"
@@ -839,12 +839,12 @@
                 kidsBody: '1から かぞえなおさなくても、「3の つぎは 4、5！」で わかるね。'
             },
             {
-                id: 'bus_ten_complement',
-                condition: '単元2：Lv.3 満席ミッション',
-                conceptTitle: '10の補数（満席までの差分）',
-                conceptBody: '10席の枠を意識すると、「あと何人で10になるか」を逆算できます。',
-                kidsTitle: '10にん まんいん の ひみつ',
-                kidsBody: 'あいている せきを みると、「あと なんにん」が すぐ わかるよ！'
+                id: 'bus_mental_add',
+                condition: '単元2：Lv.3 クリア',
+                conceptTitle: '数字だけで足し算（暗算）',
+                conceptBody: 'バスを見なくても、5や10のまとまりをイメージして頭の中で足し算できます。',
+                kidsTitle: 'すうじだけで たしざん！',
+                kidsBody: 'バスの えが なくても、すうじを みて たしざん できたね！'
             },
             {
                 id: 'bus_commutative',
@@ -983,7 +983,7 @@
             { unit: 'unit2_addition', level: 0, labelConcept: '単元2 しくみガイド', labelKids: 'たしざんの しくみ（せつめい）' },
             { unit: 'unit2_addition', level: 1, labelConcept: '単元2 Lv.1 全部数え', labelKids: 'たしざん Lv.1 みならい' },
             { unit: 'unit2_addition', level: 2, labelConcept: '単元2 Lv.2 数えたし', labelKids: 'たしざん Lv.2 ひとりだち' },
-            { unit: 'unit2_addition', level: 3, labelConcept: '単元2 Lv.3 暗算・応用', labelKids: 'たしざん Lv.3 マスター' },
+            { unit: 'unit2_addition', level: 3, labelConcept: '単元2 Lv.3 暗算', labelKids: 'たしざん Lv.3 マスター' },
             { unit: 'unit2_addition', level: 4, labelConcept: '単元2 Lv.4 暗算ノーミスチャレンジ', labelKids: 'たしざん Lv.4 あんざん ノーミスチャレンジ' },
             { unit: 'unit3_subtraction', level: 0, labelConcept: '単元3 しくみガイド', labelKids: 'ひきざんの しくみ（せつめい）' },
             { unit: 'unit3_subtraction', level: 1, labelConcept: '単元3 Lv.1 全部数え', labelKids: 'ひきざん Lv.1 みならい' },
@@ -1614,13 +1614,8 @@
                     }
                 }
             }
-            const fillTens = [];
-            for (let a = 1; a <= 9; a++) {
-                fillTens.push({ type: 'fill_ten', a, b: 10 - a, total: 10 });
-            }
             for (let attempt = 0; attempt < 12; attempt++) {
-                const pool = Math.random() < 0.7 ? candidates : fillTens;
-                const pick = pool[Math.floor(Math.random() * pool.length)];
+                const pick = candidates[Math.floor(Math.random() * candidates.length)];
                 if (!prev || pick.type !== prev.type || pick.a !== prev.a || pick.b !== prev.b) {
                     return { ...pick };
                 }
@@ -1649,7 +1644,7 @@
             } else if (lv === 3) {
                 store.session.queue = [
                     { type: 'mental_sum', a: 4, b: 4, total: 8 },
-                    { type: 'fill_ten', a: 6, b: 4, total: 10 },
+                    { type: 'mental_sum', a: 6, b: 3, total: 9 },
                     { type: 'mental_sum', a: 3, b: 2, total: 5, commTag: 'pairA' },
                     { type: 'mental_sum', a: 2, b: 3, total: 5, commTag: 'pairB' }
                 ];
@@ -1960,7 +1955,7 @@
                             ${[
                     [1, t('lv1'), isKids ? 'ぜんぶ みながら かぞえてみよう' : '全数表示・ぜんぶ数え'],
                     [2, t('lv2'), isKids ? 'かくれている かずの つづきから！' : 'カバー隠蔽・数えたし'],
-                    [3, t('lv3'), isKids ? 'すうじだけで チャレンジ！' : '暗算・10の補数・交換法則']
+                    [3, t('lv3'), isKids ? 'すうじだけで チャレンジ！' : '数字だけで暗算・交換法則']
                 ].map(([lv, title, sub]) => `
                                 <button data-action="start-level" data-unit="unit2_addition" data-level="${lv}" class="game-btn w-full px-3.5 py-2 rounded-2xl bg-orange-50 hover:bg-orange-100 border-2 border-orange-200 border-b-4 text-left flex items-center justify-between gap-2.5">
                                     <div class="min-w-0">
@@ -2062,14 +2057,14 @@
                 body.classList.remove('theme-concept');
                 body.classList.add('theme-kids');
                 road.className = tut
-                    ? 'w-full py-2 sm:py-4 px-3 relative flex flex-col items-center justify-center shrink-0 tutorial-lane-kids'
-                    : 'w-full py-2 sm:py-5 px-3 relative flex flex-col items-center justify-center shrink-0 road-lane-kids shadow-inner';
+                    ? 'w-full pt-4 pb-2 sm:py-4 px-3 relative z-30 flex flex-col items-center justify-center shrink-0 tutorial-lane-kids'
+                    : 'w-full pt-4 pb-2 sm:py-5 px-3 relative z-30 flex flex-col items-center justify-center shrink-0 road-lane-kids shadow-inner';
             } else {
                 body.classList.remove('theme-kids');
                 body.classList.add('theme-concept');
                 road.className = tut
-                    ? 'w-full py-2 sm:py-4 px-3 relative flex flex-col items-center justify-center shrink-0 tutorial-lane-concept'
-                    : 'w-full py-2 sm:py-5 px-3 relative flex flex-col items-center justify-center shrink-0 road-lane-concept shadow-inner';
+                    ? 'w-full pt-4 pb-2 sm:py-4 px-3 relative z-30 flex flex-col items-center justify-center shrink-0 tutorial-lane-concept'
+                    : 'w-full pt-4 pb-2 sm:py-5 px-3 relative z-30 flex flex-col items-center justify-center shrink-0 road-lane-concept shadow-inner';
             }
         }
 
@@ -2100,6 +2095,10 @@
                     recordsBtn.classList.remove('hidden', 'sm:flex');
                     recordsBtn.classList.add('flex');
                 }
+                ['sfxBtn', 'speechBtn'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) { el.classList.remove('hidden', 'sm:flex'); el.classList.add('flex'); }
+                });
                 if (creditsBtn) {
                     creditsBtn.classList.remove('hidden');
                     creditsBtn.classList.add('flex');
@@ -2116,6 +2115,10 @@
                     recordsBtn.classList.add('hidden', 'sm:flex');
                     recordsBtn.classList.remove('flex');
                 }
+                ['sfxBtn', 'speechBtn'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) { el.classList.add('hidden', 'sm:flex'); el.classList.remove('flex'); }
+                });
                 if (creditsBtn) {
                     creditsBtn.classList.add('hidden');
                     creditsBtn.classList.remove('flex');
@@ -2129,13 +2132,8 @@
                 } else {
                     tutBadge.classList.add('hidden');
                     tutBadge.classList.remove('inline-flex');
-                    dotsEl.classList.remove('hidden');
-                    if ((store.session.unit === 'unit2_addition' && store.app.prefs.unit2Level === 4) || (store.session.unit === 'unit3_subtraction' && store.app.prefs.unit3Level === 4)) {
-                        dotsEl.classList.add('flex');
-                    } else {
-                        dotsEl.classList.remove('flex');
-                        dotsEl.classList.add('sm:flex');
-                    }
+                    dotsEl.classList.add('hidden', 'sm:flex');
+                    dotsEl.classList.remove('flex');
                 }
             }
 
@@ -2194,13 +2192,14 @@
             tKid.className = `px-2.5 py-1 min-h-[34px] rounded-xl text-xs font-black transition whitespace-nowrap ${isKids ? 'bg-amber-400 text-amber-950 shadow-sm' : 'text-slate-500'}`;
 
             // Audio
+            const audioVisCls = store.app.screen === 'home' ? 'flex' : 'hidden sm:flex';
             const sfxBtn = document.getElementById('sfxBtn');
             sfxBtn.textContent = store.app.sfxEnabled ? '🔊' : '🔇';
-            sfxBtn.className = `game-btn w-11 h-11 rounded-2xl border-2 shadow-sm flex items-center justify-center text-base ${store.app.sfxEnabled ? 'bg-sky-50 border-sky-400 text-sky-700' : 'bg-white/80 border-slate-300 text-slate-400'}`;
+            sfxBtn.className = `game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border-2 shadow-sm ${audioVisCls} items-center justify-center text-sm sm:text-base ${store.app.sfxEnabled ? 'bg-sky-50 border-sky-400 text-sky-700' : 'bg-white/80 border-slate-300 text-slate-400'}`;
 
             const spBtn = document.getElementById('speechBtn');
             spBtn.textContent = store.app.speechEnabled ? '🗣️' : '🤫';
-            spBtn.className = `game-btn w-11 h-11 rounded-2xl border-2 shadow-sm flex items-center justify-center text-base ${store.app.speechEnabled ? 'bg-emerald-50 border-emerald-400 text-emerald-700' : 'bg-white/80 border-slate-300 text-slate-400'}`;
+            spBtn.className = `game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border-2 shadow-sm ${audioVisCls} items-center justify-center text-sm sm:text-base ${store.app.speechEnabled ? 'bg-emerald-50 border-emerald-400 text-emerald-700' : 'bg-white/80 border-slate-300 text-slate-400'}`;
         }
 
         // ============================================================
@@ -2381,12 +2380,12 @@
 
             const topRightBadge = customBadgeText
                 ? `
-                    <div class="absolute -top-8 right-2 z-30 animate-pop px-3.5 py-1 rounded-full bg-emerald-500 border-2 border-emerald-700 text-white text-xs sm:text-sm font-black shadow-md">
+                    <div class="absolute -top-3 sm:-top-8 right-3 sm:right-2 z-30 animate-pop px-3.5 py-1 rounded-full bg-emerald-500 border-2 border-emerald-700 text-white text-xs sm:text-sm font-black shadow-md">
                         ✨ ${customBadgeText}
                     </div>
                 `
                 : (fullHighlight ? `
-                    <div class="absolute -top-8 right-2 z-30 animate-pop px-3.5 py-1 rounded-full bg-amber-300 border-2 border-amber-500 text-amber-950 text-xs sm:text-sm font-black shadow-md">
+                    <div class="absolute -top-3 sm:-top-8 right-3 sm:right-2 z-30 animate-pop px-3.5 py-1 rounded-full bg-amber-300 border-2 border-amber-500 text-amber-950 text-xs sm:text-sm font-black shadow-md">
                         ✨ ${fullHighlight === 'five' ? t('fullFive') : t('fullTen')}
                     </div>
                 ` : '');
@@ -2394,7 +2393,7 @@
             return `
                 <div class="relative w-full max-w-2xl mx-auto ${animCls} ${shakeCls}">
                     <!-- Floating Feedback Toast right above bus -->
-                    ${renderFeedbackToast(store.session.feedback, '-top-9')}
+                    ${renderFeedbackToast(store.session.feedback, '-top-3.5 sm:-top-9')}
 
                     <!-- Top-Right Highlight / Summary Badge -->
                     ${topRightBadge}
@@ -3316,13 +3315,15 @@
 
             const hasWarnFeedback = store.session.feedback?.type === 'warn';
             const canResetU2 = p.type === 'count_all_formula'
-                ? ((store.session.input.formulaSlots.a !== null || store.session.input.formulaSlots.b !== null || store.session.input.formulaSlots.total !== null) && !store.session.stageComplete)
-                : (store.session.input.selectedTotal !== null && !store.session.stageComplete);
-            const formulaResetBtn = renderFormulaResetButton({
-                canReset: canResetU2,
-                hasWarn: hasWarnFeedback,
-                actionName: 'reset-u2-input'
-            });
+                && (store.session.input.formulaSlots.a !== null || store.session.input.formulaSlots.b !== null || store.session.input.formulaSlots.total !== null)
+                && !store.session.stageComplete;
+            const formulaResetBtn = p.type === 'count_all_formula'
+                ? renderFormulaResetButton({
+                    canReset: canResetU2,
+                    hasWarn: hasWarnFeedback,
+                    actionName: 'reset-u2-input'
+                })
+                : '';
 
             boardArea.innerHTML = `
                 <div class="flex items-center justify-center gap-3 flex-wrap">
@@ -3409,8 +3410,7 @@
                     ${renderBusVehicle({
                     busSize: 10,
                     slotsHTML: slots,
-                    coverBlueCount: isBlueCovered ? p.a : null,
-                    coverLabel: isKids ? 'いま のっている' : '乗車済み',
+                    coverBlueCount: null,
                     fullHighlight: (totalBoardedNow === 10 && store.session.stageComplete) ? 'ten' : ((totalBoardedNow === 5 && !isBlueCovered && store.session.landingFx.waveFive) ? 'five' : false),
                     shakeBus: store.session.feedback?.type === 'warn'
                 })}
@@ -3474,7 +3474,7 @@
             } else {
                 const overflowCount = store.session.feedback?.overflowCount || 0;
                 const hasPicked = store.session.input.selectedTotal !== null;
-                const padLocked = hasPicked || store.session.stageComplete;
+                const padLocked = store.session.stageComplete;
                 const overflowHTML = overflowCount > 0
                     ? `<div class="flex gap-1.5">${Array.from({ length: overflowCount }, (_, i) => renderPassengerSVG('orange', i, { overflow: true })).join('')}</div>`
                     : '';
@@ -4043,13 +4043,15 @@
 
             const hasWarnFeedback = store.session.feedback?.type === 'warn';
             const canResetU3 = p.type === 'sub_take_formula'
-                ? ((store.session.input.u3FormulaSlots.a !== null || store.session.input.u3FormulaSlots.b !== null || store.session.input.u3FormulaSlots.remain !== null) && !store.session.stageComplete)
-                : (store.session.input.selectedAns !== null && !store.session.stageComplete);
-            const formulaResetBtn = renderFormulaResetButton({
-                canReset: canResetU3,
-                hasWarn: hasWarnFeedback,
-                actionName: 'reset-u3-input'
-            });
+                && (store.session.input.u3FormulaSlots.a !== null || store.session.input.u3FormulaSlots.b !== null || store.session.input.u3FormulaSlots.remain !== null)
+                && !store.session.stageComplete;
+            const formulaResetBtn = p.type === 'sub_take_formula'
+                ? renderFormulaResetButton({
+                    canReset: canResetU3,
+                    hasWarn: hasWarnFeedback,
+                    actionName: 'reset-u3-input'
+                })
+                : '';
 
             boardArea.innerHTML = `
                 <div class="flex items-center justify-center gap-3 flex-wrap">
@@ -4207,7 +4209,7 @@
                 `;
             } else {
                 const hasPicked = store.session.input.selectedAns !== null;
-                const padLocked = hasPicked || store.session.stageComplete;
+                const padLocked = store.session.stageComplete;
                 const pickedPadCls = p.type === 'sub_missing'
                     ? 'bg-orange-500 border-orange-700 text-white scale-110'
                     : 'bg-emerald-500 border-emerald-700 text-white scale-110';
@@ -4289,12 +4291,20 @@
                     <button data-action="close-menu" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-black text-lg">✕</button>
                 </div>
 
-                <!-- 補助・設定（ノート / Lv.3・4 色ヒント） -->
+                <!-- 補助・設定（ノート / 音 / Lv.3・4 色ヒント） -->
                 <div class="p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col gap-2.5">
                     <button data-action="open-records" class="game-btn w-full py-2.5 px-3.5 rounded-xl bg-white hover:bg-amber-50 border-2 border-slate-300 text-slate-800 text-xs sm:text-sm font-black flex items-center justify-between gap-2">
                         <span class="flex items-center gap-2"><span>📖</span><span>${isKids ? 'きろく・はっけんノート' : 'きろく ＆ 構造メモ'}</span></span>
                         <span class="px-2 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[11px] font-black leading-none">${store.progress.unlockedCards.length}/9</span>
                     </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-action="toggle-sfx" class="game-btn py-2 px-2.5 rounded-xl border-2 text-xs font-black transition ${store.app.sfxEnabled ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-white border-slate-300 text-slate-500'}">
+                            ${store.app.sfxEnabled ? (isKids ? '🔊 こうかおん：オン' : '🔊 効果音：ON') : (isKids ? '🔇 こうかおん：オフ' : '🔇 効果音：OFF')}
+                        </button>
+                        <button data-action="toggle-speech" class="game-btn py-2 px-2.5 rounded-xl border-2 text-xs font-black transition ${store.app.speechEnabled ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-white border-slate-300 text-slate-500'}">
+                            ${store.app.speechEnabled ? (isKids ? '🗣️ よみあげ：オン' : '🗣️ 音声：ON') : (isKids ? '🤫 よみあげ：オフ' : '🤫 音声：OFF')}
+                        </button>
+                    </div>
                     ${showColorInMenu ? `
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span class="text-xs font-black text-slate-700">🎨 ${isKids ? 'いろヒント' : '色ヒント'}</span>
@@ -4974,7 +4984,7 @@
         }
         function toggleBusCover() { store.session.coverOpened = !store.session.coverOpened; AudioService.playSnap(); render(); }
         function selectU2Total(n) {
-            if (store.session.input.selectedTotal !== null || store.session.stageComplete) return;
+            if (store.session.stageComplete) return;
             store.session.input.selectedTotal = n;
             store.session.feedback = null;
             AudioService.playSnap();
@@ -5134,7 +5144,7 @@
             }
             const newly = [];
             if (store.app.prefs.unit2Level === 2 && unlockCard('bus_count_on')) newly.push('bus_count_on');
-            if (p.type === 'fill_ten' && unlockCard('bus_ten_complement')) newly.push('bus_ten_complement');
+            if (store.app.prefs.unit2Level === 3 && store.session.index === store.session.queue.length - 1 && unlockCard('bus_mental_add')) newly.push('bus_mental_add');
             if (p.commTag === 'pairB' && unlockCard('bus_commutative')) newly.push('bus_commutative');
             store.session.pendingUnlocks = [...store.session.pendingUnlocks, ...newly];
             AudioService.playSuccessChime();
@@ -5227,7 +5237,7 @@
             render();
         }
         function selectU3Ans(n) {
-            if (store.session.input.selectedAns !== null || store.session.stageComplete) return;
+            if (store.session.stageComplete) return;
             store.session.input.selectedAns = n;
             store.session.feedback = null;
             AudioService.playSnap();
