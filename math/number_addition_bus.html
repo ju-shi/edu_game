@@ -1153,6 +1153,8 @@
         const store = {
             app: {
                 screen: 'home', // 'home' | 'play'
+                homeTab: 'unit1_numbers', // mobile/tablet tab: 'unit1_numbers' | 'unit2_addition' | 'unit3_subtraction'
+                menuTab: 'unit1_numbers', // menu modal tab: 'unit1_numbers' | 'unit2_addition' | 'unit3_subtraction'
                 themeMode: 'kids', // 'concept' | 'kids'
                 sfxEnabled: true,
                 speechEnabled: true,
@@ -1872,6 +1874,12 @@
             };
             const rMin = store.app.prefs.unit1Range === '1_to_5' ? 1 : 6;
             const rMax = store.app.prefs.unit1Range === '1_to_5' ? 5 : 10;
+            const activeTab = store.app.homeTab || 'unit1_numbers';
+            const homeTabs = [
+                ['unit1_numbers', 'かず', 'bg-sky-500 text-white shadow-sm', 'text-sky-700 hover:bg-sky-50'],
+                ['unit2_addition', 'たしざん', 'bg-orange-500 text-white shadow-sm', 'text-orange-700 hover:bg-orange-50'],
+                ['unit3_subtraction', 'ひきざん', 'bg-teal-600 text-white shadow-sm', 'text-teal-700 hover:bg-teal-50']
+            ];
 
             homeEl.innerHTML = `
                 <div class="text-center">
@@ -1884,9 +1892,21 @@
                     </h1>
                 </div>
 
+                <!-- Mobile/Tablet Unit Tabs -->
+                <div class="w-full max-w-md grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-white/90 border-2 border-slate-300 shadow-sm lg:hidden" role="tablist" aria-label="単元切替">
+                    ${homeTabs.map(([tabId, label, activeCls, idleCls]) => {
+                const isSelected = activeTab === tabId;
+                return `
+                            <button data-action="set-home-tab" data-tab="${tabId}" role="tab" aria-selected="${isSelected ? 'true' : 'false'}" class="game-btn py-2.5 px-2 rounded-xl text-sm font-black transition whitespace-nowrap ${isSelected ? activeCls : idleCls}">
+                                ${label}
+                            </button>
+                        `;
+            }).join('')}
+                </div>
+
                 <div class="w-full grid grid-cols-1 lg:grid-cols-3 gap-4">
                     <!-- Unit 1 Card -->
-                    <div class="bg-white/95 rounded-[28px] border-[3px] ${isKids ? 'border-sky-400 shadow-[0_8px_0_#7DD3FC]' : 'border-sky-300 shadow-lg'} p-4 sm:p-5 flex flex-col gap-3">
+                    <div class="bg-white/95 rounded-[28px] border-[3px] ${isKids ? 'border-sky-400 shadow-[0_8px_0_#7DD3FC]' : 'border-sky-300 shadow-lg'} p-4 sm:p-5 ${activeTab === 'unit1_numbers' ? 'flex' : 'hidden lg:flex'} flex-col gap-3">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div>
                                 <span class="text-[11px] font-black uppercase tracking-wider text-sky-600">${isKids ? 'ステップ 1' : 'UNIT 1'}</span>
@@ -1927,7 +1947,7 @@
                     </div>
 
                     <!-- Unit 2 Card -->
-                    <div class="bg-white/95 rounded-[28px] border-[3px] ${isKids ? 'border-orange-400 shadow-[0_8px_0_#FDBA74]' : 'border-orange-300 shadow-lg'} p-4 sm:p-5 flex flex-col gap-2">
+                    <div class="bg-white/95 rounded-[28px] border-[3px] ${isKids ? 'border-orange-400 shadow-[0_8px_0_#FDBA74]' : 'border-orange-300 shadow-lg'} p-4 sm:p-5 ${activeTab === 'unit2_addition' ? 'flex' : 'hidden lg:flex'} flex-col gap-2">
                         <div>
                             <span class="text-[11px] font-black uppercase tracking-wider text-orange-600">${isKids ? 'ステップ 2' : 'UNIT 2'}</span>
                             <h2 class="text-lg sm:text-xl font-black text-slate-900">${t('u2')}（10まで）</h2>
@@ -1981,7 +2001,7 @@
                     </div>
 
                     <!-- Unit 3 Card (Subtraction up to 10) -->
-                    <div class="bg-white/95 rounded-[28px] border-[3px] ${isKids ? 'border-teal-400 shadow-[0_8px_0_#5EEAD4]' : 'border-teal-300 shadow-lg'} p-4 sm:p-5 flex flex-col gap-2">
+                    <div class="bg-white/95 rounded-[28px] border-[3px] ${isKids ? 'border-teal-400 shadow-[0_8px_0_#5EEAD4]' : 'border-teal-300 shadow-lg'} p-4 sm:p-5 ${activeTab === 'unit3_subtraction' ? 'flex' : 'hidden lg:flex'} flex-col gap-2">
                         <div>
                             <span class="text-[11px] font-black uppercase tracking-wider text-teal-600">${isKids ? 'ステップ 3' : 'UNIT 3'}</span>
                             <h2 class="text-lg sm:text-xl font-black text-slate-900">${t('u3')}（10まで）</h2>
@@ -4267,7 +4287,13 @@
         };
 
         function openMenuModal() {
+            store.app.menuTab = store.session.unit || 'unit1_numbers';
             ModalController.open('menu');
+            AudioService.playSnap();
+            renderMenuModal();
+        }
+        function setMenuTab(tab) {
+            store.app.menuTab = tab;
             AudioService.playSnap();
             renderMenuModal();
         }
@@ -4277,6 +4303,12 @@
         function renderMenuModal() {
             const isKids = store.app.themeMode === 'kids';
             const card = document.getElementById('menuModalCard');
+            const activeMenuTab = store.app.menuTab || store.session.unit || 'unit1_numbers';
+            const menuTabs = [
+                ['unit1_numbers', 'かず', 'bg-sky-500 text-white shadow-sm', 'text-sky-700 hover:bg-sky-50'],
+                ['unit2_addition', 'たしざん', 'bg-orange-500 text-white shadow-sm', 'text-orange-700 hover:bg-orange-50'],
+                ['unit3_subtraction', 'ひきざん', 'bg-teal-600 text-white shadow-sm', 'text-teal-700 hover:bg-teal-50']
+            ];
             const showColorInMenu = (store.session.unit === 'unit2_addition' && store.app.prefs.unit2Level >= 3) || (store.session.unit === 'unit3_subtraction' && store.app.prefs.unit3Level >= 3);
             const menuColorToggle = showColorInMenu
                 ? renderColorHintToggle({
@@ -4285,34 +4317,8 @@
                     alwaysShow: true
                 })
                 : '';
-            card.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <h2 class="text-lg sm:text-xl font-black">${t('menuTitle')}</h2>
-                    <button data-action="close-menu" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-black text-lg">✕</button>
-                </div>
 
-                <!-- 補助・設定（ノート / 音 / Lv.3・4 色ヒント） -->
-                <div class="p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col gap-2.5">
-                    <button data-action="open-records" class="game-btn w-full py-2.5 px-3.5 rounded-xl bg-white hover:bg-amber-50 border-2 border-slate-300 text-slate-800 text-xs sm:text-sm font-black flex items-center justify-between gap-2">
-                        <span class="flex items-center gap-2"><span>📖</span><span>${isKids ? 'きろく・はっけんノート' : 'きろく ＆ 構造メモ'}</span></span>
-                        <span class="px-2 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[11px] font-black leading-none">${store.progress.unlockedCards.length}/9</span>
-                    </button>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button data-action="toggle-sfx" class="game-btn py-2 px-2.5 rounded-xl border-2 text-xs font-black transition ${store.app.sfxEnabled ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-white border-slate-300 text-slate-500'}">
-                            ${store.app.sfxEnabled ? (isKids ? '🔊 こうかおん：オン' : '🔊 効果音：ON') : (isKids ? '🔇 こうかおん：オフ' : '🔇 効果音：OFF')}
-                        </button>
-                        <button data-action="toggle-speech" class="game-btn py-2 px-2.5 rounded-xl border-2 text-xs font-black transition ${store.app.speechEnabled ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-white border-slate-300 text-slate-500'}">
-                            ${store.app.speechEnabled ? (isKids ? '🗣️ よみあげ：オン' : '🗣️ 音声：ON') : (isKids ? '🤫 よみあげ：オフ' : '🤫 音声：OFF')}
-                        </button>
-                    </div>
-                    ${showColorInMenu ? `
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <span class="text-xs font-black text-slate-700">🎨 ${isKids ? 'いろヒント' : '色ヒント'}</span>
-                            ${menuColorToggle}
-                        </div>
-                    ` : ''}
-                </div>
-
+            const unit1Section = `
                 <!-- Unit 1 Section -->
                 <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 flex flex-col gap-3">
                     <div class="text-sm font-black text-sky-900">${t('u1')}（1〜10）</div>
@@ -4327,7 +4333,9 @@
                         `).join('')}
                     </div>
                 </div>
+            `;
 
+            const unit2Section = `
                 <!-- Unit 2 Section -->
                 <div class="p-4 rounded-2xl bg-orange-50 border-2 border-orange-200 flex flex-col gap-3">
                     <div class="text-sm font-black text-orange-900">${t('u2')}（10まで）</div>
@@ -4349,7 +4357,9 @@
                         `).join('')}
                     </div>
                 </div>
+            `;
 
+            const unit3Section = `
                 <!-- Unit 3 Section -->
                 <div class="p-4 rounded-2xl bg-teal-50 border-2 border-teal-200 flex flex-col gap-3">
                     <div class="text-sm font-black text-teal-900">${t('u3')}（10まで）</div>
@@ -4370,6 +4380,53 @@
                             <button data-action="choose-menu-u3-level" data-level="${lv}" class="py-2.5 px-2 rounded-xl text-xs font-black border-2 transition ${store.session.unit === 'unit3_subtraction' && store.app.prefs.unit3Level === lv ? 'bg-teal-600 border-teal-700 text-white' : (lv === 4 ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-teal-200 text-slate-700')}">${label}</button>
                         `).join('')}
                     </div>
+                </div>
+            `;
+
+            const activeSectionHTML = activeMenuTab === 'unit1_numbers'
+                ? unit1Section
+                : (activeMenuTab === 'unit2_addition' ? unit2Section : unit3Section);
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg sm:text-xl font-black">${t('menuTitle')}</h2>
+                    <button data-action="close-menu" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-black text-lg">✕</button>
+                </div>
+
+                <!-- Unit Tabs -->
+                <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border-2 border-slate-200" role="tablist" aria-label="単元切替">
+                    ${menuTabs.map(([tabId, label, activeCls, idleCls]) => {
+                const isSelected = activeMenuTab === tabId;
+                return `
+                            <button data-action="set-menu-tab" data-tab="${tabId}" role="tab" aria-selected="${isSelected ? 'true' : 'false'}" class="game-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-black transition whitespace-nowrap ${isSelected ? activeCls : idleCls}">
+                                ${label}
+                            </button>
+                        `;
+            }).join('')}
+                </div>
+
+                ${activeSectionHTML}
+
+                <!-- 補助・設定（ノート / 音 / Lv.3・4 色ヒント） -->
+                <div class="p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col gap-2.5">
+                    <button data-action="open-records" class="game-btn w-full py-2.5 px-3.5 rounded-xl bg-white hover:bg-amber-50 border-2 border-slate-300 text-slate-800 text-xs sm:text-sm font-black flex items-center justify-between gap-2">
+                        <span class="flex items-center gap-2"><span>📖</span><span>${isKids ? 'きろく・はっけんノート' : 'きろく ＆ 構造メモ'}</span></span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[11px] font-black leading-none">${store.progress.unlockedCards.length}/9</span>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-action="toggle-sfx" class="game-btn py-2 px-2.5 rounded-xl border-2 text-xs font-black transition ${store.app.sfxEnabled ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-white border-slate-300 text-slate-500'}">
+                            ${store.app.sfxEnabled ? (isKids ? '🔊 こうかおん：オン' : '🔊 効果音：ON') : (isKids ? '🔇 こうかおん：オフ' : '🔇 効果音：OFF')}
+                        </button>
+                        <button data-action="toggle-speech" class="game-btn py-2 px-2.5 rounded-xl border-2 text-xs font-black transition ${store.app.speechEnabled ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-white border-slate-300 text-slate-500'}">
+                            ${store.app.speechEnabled ? (isKids ? '🗣️ よみあげ：オン' : '🗣️ 音声：ON') : (isKids ? '🤫 よみあげ：オフ' : '🤫 音声：OFF')}
+                        </button>
+                    </div>
+                    ${showColorInMenu ? `
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="text-xs font-black text-slate-700">🎨 ${isKids ? 'いろヒント' : '色ヒント'}</span>
+                            ${menuColorToggle}
+                        </div>
+                    ` : ''}
                 </div>
             `;
         }
@@ -4483,6 +4540,12 @@
         // ============================================================
         // 9.5 HOME & LEVEL PROGRESSION / CLEAR OVERLAY
         // ============================================================
+        function setHomeTab(tab) {
+            store.app.homeTab = tab;
+            AudioService.playSnap();
+            render();
+        }
+
         function setHomeUnit1Range(r) {
             store.app.prefs.unit1Range = r;
             AudioService.playSnap();
@@ -4521,6 +4584,7 @@
 
         function goHomeScreen() {
             leaveStage();
+            store.app.homeTab = store.session.unit;
             store.app.screen = 'home';
             store.session = createEmptySession(store.session.unit);
             AudioService.playSnap();
@@ -5554,6 +5618,8 @@
             'choose-menu-u2-level': (el) => chooseMenuUnit2Level(Number(el.dataset.level)),
             'choose-menu-u3-level': (el) => chooseMenuUnit3Level(Number(el.dataset.level)),
             'jump-practice': (el) => jumpToPractice(Number(el.dataset.num), el.dataset.step),
+            'set-home-tab': (el) => setHomeTab(el.dataset.tab),
+            'set-menu-tab': (el) => setMenuTab(el.dataset.tab),
             'set-home-u1-range': (el) => setHomeUnit1Range(el.dataset.range),
             'set-u1-rep': (el) => setUnit1Rep(el.dataset.rep),
             'toggle-bus-cover': () => toggleBusCover(),
