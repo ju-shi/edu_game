@@ -612,13 +612,13 @@
         <!-- Top-Left: Home Button + Hamburger Menu + Current Mode Pill + Progress Dots -->
         <div class="flex items-center gap-2 sm:gap-2.5">
             <button data-action="go-home" id="hudHomeBtn"
-                class="game-btn w-11 h-11 rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center justify-center text-lg hover:bg-white"
+                class="game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center justify-center text-base sm:text-lg hover:bg-white"
                 title="レベル選択へ" aria-label="レベル選択へ">
                 🏠
             </button>
             <button data-action="open-menu" id="menuOpenBtn"
-                class="game-btn px-3 py-2 min-h-[44px] rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center gap-2 hover:bg-white">
-                <span class="text-lg font-black leading-none">☰</span>
+                class="game-btn px-2.5 py-1.5 min-h-[38px] sm:px-3 sm:py-2 sm:min-h-[44px] rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center gap-1.5 sm:gap-2 hover:bg-white">
+                <span class="text-base sm:text-lg font-black leading-none">☰</span>
                 <span id="hudModeLabel" class="text-xs sm:text-sm font-black whitespace-nowrap"></span>
             </button>
             <div id="hudBrandPill"
@@ -652,10 +652,10 @@
                     class="px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[11px] font-black leading-none">0/9</span>
             </button>
             <button data-action="toggle-sfx" id="sfxBtn"
-                class="game-btn w-11 h-11 rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center justify-center text-base"
+                class="game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center justify-center text-sm sm:text-base"
                 title="効果音" aria-label="効果音切替">🔊</button>
             <button data-action="toggle-speech" id="speechBtn"
-                class="game-btn w-11 h-11 rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center justify-center text-base"
+                class="game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center justify-center text-sm sm:text-base"
                 title="音声読み上げ" aria-label="音声読み上げ切替">🤫</button>
         </div>
     </header>
@@ -670,16 +670,16 @@
     <!-- ========================================================== -->
     <!-- FULL-FIELD GAME CANVAS (100dvh, No Web Cards/Banners)      -->
     <!-- ========================================================== -->
-    <main id="playCanvas" class="flex-1 w-full flex flex-col justify-between relative min-h-0">
+    <main id="playCanvas" class="flex-1 w-full flex flex-col justify-start sm:justify-between relative min-h-0">
 
         <!-- 1. TOP FIELD: BIG NUMBER / FORMULA DISPLAY + MINI CONTEXT -->
         <section id="numberBoardArea"
-            class="w-full max-w-4xl mx-auto px-3 pt-1 pb-2 flex flex-col items-center justify-center gap-2 z-20 shrink-0">
+            class="w-full max-w-4xl mx-auto px-3 pt-1 pb-1.5 sm:pb-2 flex flex-col items-center justify-center gap-1.5 sm:gap-2 z-20 shrink-0">
         </section>
 
         <!-- 2. MIDDLE ROAD LANE: 3D BUS STAGE -->
         <section id="roadStageArea"
-            class="w-full py-4 sm:py-5 px-3 relative flex flex-col items-center justify-center shrink-0">
+            class="w-full py-2 sm:py-5 px-3 relative flex flex-col items-center justify-center shrink-0">
             <!-- Road dashed center line -->
             <div id="roadCenterLine"
                 class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 opacity-45 pointer-events-none flex justify-around px-4"
@@ -697,11 +697,11 @@
 
         <!-- 2.5 BELOW BUS: LARGE INSTRUCTION SPEECH BUBBLE -->
         <section id="instructionSpeechArea"
-            class="w-full max-w-4xl mx-auto px-4 pt-2 pb-0.5 flex items-center justify-center z-20 shrink-0"></section>
+            class="w-full max-w-4xl mx-auto px-3 pt-1 pb-0.5 sm:px-4 sm:pt-2 flex items-center justify-center z-20 shrink-0"></section>
 
         <!-- 3. BOTTOM PLATFORM: WAITING LANE / GAME KEYPAD -->
         <section id="bottomPlatformArea"
-            class="flex-1 w-full max-w-3xl mx-auto px-3 py-2 sm:py-3 flex flex-col items-center justify-center gap-2.5 z-20 min-h-0">
+            class="sm:flex-1 w-full max-w-3xl mx-auto px-3 py-1.5 sm:py-3 flex flex-col items-center justify-center gap-2 sm:gap-2.5 z-20 min-h-0">
         </section>
 
     </main>
@@ -1719,9 +1719,9 @@
                         ? 'border-orange-400'
                         : (accent === 'teal' ? 'border-teal-400' : 'border-sky-400'));
                 return `
-                    <div class="flex items-center justify-center gap-3.5 max-w-3xl">
-                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border-[3px] ${avatarCls} flex items-center justify-center text-2xl shadow-sm shrink-0" aria-hidden="true">🧑‍✈️</div>
-                        <div class="speech-bubble-box bg-white border-[3px] ${bubbleBorder} rounded-2xl px-5 py-2 sm:px-6 sm:py-2.5 shadow-md text-slate-900 text-lg sm:text-xl font-black leading-snug">
+                    <div class="flex items-center justify-center gap-2.5 sm:gap-3.5 max-w-3xl">
+                        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-full border-[3px] ${avatarCls} flex items-center justify-center text-xl sm:text-2xl shadow-sm shrink-0" aria-hidden="true">🧑‍✈️</div>
+                        <div class="speech-bubble-box bg-white border-[3px] ${bubbleBorder} rounded-2xl px-3.5 py-1.5 sm:px-6 sm:py-2.5 shadow-md text-slate-900 text-sm sm:text-xl font-black leading-snug">
                             ${text}
                         </div>
                     </div>
@@ -1731,9 +1731,9 @@
             const tagLabel = tutorial ? 'GUIDE' : '手順';
             const bubbleBorder = tutorial ? 'border-indigo-500' : 'border-slate-400';
             return `
-                <div class="flex items-center justify-center gap-3 max-w-3xl">
-                    <span class="px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm tracking-wider shrink-0 shadow-sm ${tagCls}">${tagLabel}</span>
-                    <div class="speech-bubble-box bg-white border-[2.5px] ${bubbleBorder} rounded-2xl px-5 py-2 sm:px-6 sm:py-2.5 shadow-md text-slate-900 text-lg sm:text-xl font-black leading-snug">
+                <div class="flex items-center justify-center gap-2 sm:gap-3 max-w-3xl">
+                    <span class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl font-black text-xs sm:text-sm tracking-wider shrink-0 shadow-sm ${tagCls}">${tagLabel}</span>
+                    <div class="speech-bubble-box bg-white border-[2.5px] ${bubbleBorder} rounded-2xl px-3.5 py-1.5 sm:px-6 sm:py-2.5 shadow-md text-slate-900 text-sm sm:text-xl font-black leading-snug">
                         ${text}
                     </div>
                 </div>
@@ -2062,14 +2062,14 @@
                 body.classList.remove('theme-concept');
                 body.classList.add('theme-kids');
                 road.className = tut
-                    ? 'w-full py-3 sm:py-4 px-3 relative flex flex-col items-center justify-center shrink-0 tutorial-lane-kids'
-                    : 'w-full py-4 sm:py-5 px-3 relative flex flex-col items-center justify-center shrink-0 road-lane-kids shadow-inner';
+                    ? 'w-full py-2 sm:py-4 px-3 relative flex flex-col items-center justify-center shrink-0 tutorial-lane-kids'
+                    : 'w-full py-2 sm:py-5 px-3 relative flex flex-col items-center justify-center shrink-0 road-lane-kids shadow-inner';
             } else {
                 body.classList.remove('theme-kids');
                 body.classList.add('theme-concept');
                 road.className = tut
-                    ? 'w-full py-3 sm:py-4 px-3 relative flex flex-col items-center justify-center shrink-0 tutorial-lane-concept'
-                    : 'w-full py-4 sm:py-5 px-3 relative flex flex-col items-center justify-center shrink-0 road-lane-concept shadow-inner';
+                    ? 'w-full py-2 sm:py-4 px-3 relative flex flex-col items-center justify-center shrink-0 tutorial-lane-concept'
+                    : 'w-full py-2 sm:py-5 px-3 relative flex flex-col items-center justify-center shrink-0 road-lane-concept shadow-inner';
             }
         }
 
@@ -2082,6 +2082,7 @@
             const dotsEl = document.getElementById('hudProgressDots');
             const tutBadge = document.getElementById('hudTutorialBadge');
             const themeGroup = document.getElementById('themeToggleGroup');
+            const recordsBtn = document.getElementById('recordsBtn');
             const creditsBtn = document.getElementById('creditsBtn');
 
             if (store.app.screen === 'home') {
@@ -2095,6 +2096,10 @@
                 brandPill.classList.remove('flex');
                 themeGroup.classList.remove('hidden');
                 themeGroup.classList.add('flex');
+                if (recordsBtn) {
+                    recordsBtn.classList.remove('hidden', 'sm:flex');
+                    recordsBtn.classList.add('flex');
+                }
                 if (creditsBtn) {
                     creditsBtn.classList.remove('hidden');
                     creditsBtn.classList.add('flex');
@@ -2107,6 +2112,10 @@
                 brandPill.classList.remove('flex', 'sm:flex');
                 themeGroup.classList.add('hidden');
                 themeGroup.classList.remove('flex');
+                if (recordsBtn) {
+                    recordsBtn.classList.add('hidden', 'sm:flex');
+                    recordsBtn.classList.remove('flex');
+                }
                 if (creditsBtn) {
                     creditsBtn.classList.add('hidden');
                     creditsBtn.classList.remove('flex');
@@ -2209,13 +2218,14 @@
             `;
         }
 
-        function renderColorHintToggle({ activeMode, actionName }) {
+        function renderColorHintToggle({ activeMode, actionName, alwaysShow = false }) {
             const isKids = store.app.themeMode === 'kids';
             const colorOpts = isKids
                 ? [['std', 'いろ あり'], ['dim', 'うすめ'], ['off', 'なし']]
                 : [['std', '色あり'], ['dim', '薄め'], ['off', '色なし']];
+            const visCls = alwaysShow ? 'flex' : 'hidden sm:flex';
             return `
-                <div class="flex items-center bg-white/90 p-1 rounded-2xl border-2 border-slate-300 gap-1">
+                <div class="${visCls} items-center bg-white/90 p-1 rounded-2xl border-2 border-slate-300 gap-1">
                     ${colorOpts.map(([m, label]) => `
                         <button data-action="${actionName}" data-mode="${m}" class="px-2.5 py-1 rounded-xl text-[11px] font-black ${activeMode === m ? 'bg-amber-400 text-amber-950' : 'text-slate-600'}">${label}</button>
                     `).join('')}
@@ -2229,7 +2239,7 @@
                 ? 'bg-amber-100 border-amber-500 text-amber-950 ring-4 ring-amber-300'
                 : 'bg-white/90 hover:bg-white border-slate-300 text-slate-700';
             return `
-                <button data-action="${actionName}" ${!canReset ? 'disabled tabindex="-1" aria-hidden="true"' : ''} class="game-btn px-3.5 py-2 rounded-2xl border-2 font-black text-xs sm:text-sm shadow-sm transition ${resetBtnCls} ${!canReset ? 'invisible pointer-events-none' : ''}">
+                <button data-action="${actionName}" ${!canReset ? 'disabled tabindex="-1" aria-hidden="true"' : ''} class="game-btn px-3.5 py-2 rounded-2xl border-2 font-black text-xs sm:text-sm shadow-sm transition ${resetBtnCls} ${!canReset ? 'hidden sm:inline-flex sm:invisible pointer-events-none' : ''}">
                     ↺ ${isKids ? 'はじめに もどす' : '最初から'}
                 </button>
             `;
@@ -2280,9 +2290,9 @@
                     ? 'ring-4 ring-amber-300 border-amber-500 bg-amber-50'
                     : 'border-slate-300 bg-white/95 hover:bg-white';
                 return `
-                    <div class="relative w-full max-w-2xl mx-auto h-[296px] sm:h-[320px] flex flex-col items-center justify-center">
+                    <div class="relative w-full max-w-2xl mx-auto min-h-[72px] py-1.5 sm:h-[320px] sm:py-0 ${store.session.feedback ? 'pt-9 sm:pt-0' : ''} flex flex-col items-center justify-center">
                         ${renderFeedbackToast(store.session.feedback, 'top-1')}
-                        <button data-action="toggle-bus-cover" class="game-btn px-7 py-4 rounded-3xl border-[3px] border-b-[5px] ${warnRing} shadow-xl flex items-center gap-3 text-lg sm:text-xl font-black text-slate-800 animate-pop">
+                        <button data-action="toggle-bus-cover" class="game-btn px-5 py-2.5 sm:px-7 sm:py-4 rounded-3xl border-[3px] border-b-[5px] ${warnRing} shadow-xl flex items-center gap-2.5 sm:gap-3 text-base sm:text-xl font-black text-slate-800 animate-pop">
                             <span class="px-2.5 py-1 rounded-xl bg-amber-300 text-amber-950 text-xs font-black">💡 ヒント</span>
                             <span>🚌 ${t('busHintOpen')}</span>
                         </button>
@@ -2295,7 +2305,7 @@
                 </button>
             ` : '';
             return `
-                <div class="relative w-full max-w-2xl mx-auto h-[296px] sm:h-[320px] flex flex-col items-center justify-center">
+                <div class="relative w-full max-w-2xl mx-auto min-h-[240px] sm:h-[320px] flex flex-col items-center justify-center">
                     ${busHTML}
                     <div class="h-[52px] flex items-center justify-center shrink-0">
                         ${hintCloseBtn}
@@ -2321,18 +2331,18 @@
                 const isDisabled = lockAllOnPadLocked ? padLocked : (padLocked && selectedValue !== n);
                 const cls = lockAllOnPadLocked ? idleCls : (isSelected ? pickedCls : idleCls);
                 return `
-                    <button data-action="${numberAction}" data-value="${n}" ${isDisabled ? 'disabled' : ''} class="game-btn w-12 h-13 sm:w-14 sm:h-14 rounded-2xl border-2 border-b-4 font-black text-2xl transition shadow ${cls}">
+                    <button data-action="${numberAction}" data-value="${n}" ${isDisabled ? 'disabled' : ''} class="game-btn w-full h-11 sm:w-14 sm:h-14 rounded-2xl border-2 border-b-4 font-black text-xl sm:text-2xl transition shadow ${cls}">
                         ${n}
                     </button>
                 `;
             }).join('');
             return `
                 ${extraTopHTML}
-                <div class="flex flex-wrap justify-center gap-2">
+                <div class="grid grid-cols-5 sm:flex sm:flex-wrap justify-center gap-1.5 sm:gap-2 w-full max-w-[330px] sm:max-w-none">
                     ${buttonsHTML}
                 </div>
                 <div class="flex items-center justify-center">
-                    <button data-action="${departAction}" ${departDisabled ? 'disabled' : ''} class="game-btn px-10 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 border-b-[5px] border-emerald-700 text-white font-black text-xl shadow-lg ${departDisabledOpacity}">
+                    <button data-action="${departAction}" ${departDisabled ? 'disabled' : ''} class="game-btn px-8 py-2.5 sm:px-10 sm:py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 border-b-[5px] border-emerald-700 text-white font-black text-lg sm:text-xl shadow-lg ${departDisabledOpacity}">
                         ✨ ${t('depart')}
                     </button>
                 </div>
@@ -4265,10 +4275,32 @@
         function renderMenuModal() {
             const isKids = store.app.themeMode === 'kids';
             const card = document.getElementById('menuModalCard');
+            const showColorInMenu = (store.session.unit === 'unit2_addition' && store.app.prefs.unit2Level >= 3) || (store.session.unit === 'unit3_subtraction' && store.app.prefs.unit3Level >= 3);
+            const menuColorToggle = showColorInMenu
+                ? renderColorHintToggle({
+                    activeMode: store.session.unit === 'unit2_addition' ? store.app.prefs.unit2ColorMode : store.app.prefs.unit3ColorMode,
+                    actionName: store.session.unit === 'unit2_addition' ? 'set-u2-color-mode' : 'set-u3-color-mode',
+                    alwaysShow: true
+                })
+                : '';
             card.innerHTML = `
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg sm:text-xl font-black">${t('menuTitle')}</h2>
                     <button data-action="close-menu" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-black text-lg">✕</button>
+                </div>
+
+                <!-- 補助・設定（ノート / Lv.3・4 色ヒント） -->
+                <div class="p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col gap-2.5">
+                    <button data-action="open-records" class="game-btn w-full py-2.5 px-3.5 rounded-xl bg-white hover:bg-amber-50 border-2 border-slate-300 text-slate-800 text-xs sm:text-sm font-black flex items-center justify-between gap-2">
+                        <span class="flex items-center gap-2"><span>📖</span><span>${isKids ? 'きろく・はっけんノート' : 'きろく ＆ 構造メモ'}</span></span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[11px] font-black leading-none">${store.progress.unlockedCards.length}/9</span>
+                    </button>
+                    ${showColorInMenu ? `
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="text-xs font-black text-slate-700">🎨 ${isKids ? 'いろヒント' : '色ヒント'}</span>
+                            ${menuColorToggle}
+                        </div>
+                    ` : ''}
                 </div>
 
                 <!-- Unit 1 Section -->
