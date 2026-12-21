@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>5・10シート バス 〜かず・たしざん・ひきざん〜</title>
+    <title>たしざんバス 〜かず・たしざん・ひきざん〜</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -624,7 +624,7 @@
             <div id="hudBrandPill"
                 class="hidden items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm">
                 <span class="text-lg">🚌</span>
-                <span id="hudBrandTitle" class="text-xs sm:text-sm font-black whitespace-nowrap">5・10シート バス</span>
+                <span id="hudBrandTitle" class="text-xs sm:text-sm font-black whitespace-nowrap">たしざんバス/ひきざんバス</span>
             </div>
             <div id="hudProgressDots"
                 class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/80 border border-slate-200">
@@ -754,17 +754,20 @@
                 <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
                     <span>ⓘ</span><span>制作情報</span>
                 </h2>
-                <button data-action="close-credits" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-black text-base text-slate-700" aria-label="閉じる">✕</button>
+                <button data-action="close-credits"
+                    class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-black text-base text-slate-700"
+                    aria-label="閉じる">✕</button>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col gap-1.5 text-xs sm:text-sm">
+            <div
+                class="p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col gap-1.5 text-xs sm:text-sm">
                 <div class="flex items-center justify-between gap-2">
                     <span class="font-bold text-slate-500">制作者</span>
                     <span class="font-black text-slate-900">ju-shi</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                     <span class="font-bold text-slate-500">アプリ名</span>
-                    <span class="font-black text-slate-800 text-right">5・10シート バス</span>
+                    <span class="font-black text-slate-800 text-right">たしざんバス/ひきざんバス</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                     <span class="font-bold text-slate-500">対象範囲</span>
@@ -774,20 +777,28 @@
 
             <div class="flex flex-col gap-2">
                 <h3 class="text-xs font-black text-slate-500 uppercase tracking-wider">制作環境・技術構成</h3>
-                <div class="p-3.5 rounded-2xl bg-white border-2 border-slate-200 flex flex-col gap-2 text-xs font-bold text-slate-700 leading-relaxed">
-                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">開発環境</span><span class="text-right">Google Antigravity（AI協調設計・実装）</span></div>
-                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">構成形式</span><span class="text-right">単一HTMLプロトタイプ（ビルド不要）</span></div>
-                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">技術基盤</span><span class="text-right">HTML5 / Vanilla JS / Tailwind CSS (CDN)</span></div>
-                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">音声・効果音</span><span class="text-right">Web Audio API / Web Speech API</span></div>
-                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">操作・保存</span><span class="text-right">Pointer Events / localStorage</span></div>
-                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">フォント</span><span class="text-right">M PLUS Rounded 1c / Noto Sans JP</span></div>
+                <div
+                    class="p-3.5 rounded-2xl bg-white border-2 border-slate-200 flex flex-col gap-2 text-xs font-bold text-slate-700 leading-relaxed">
+                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">開発環境</span><span
+                            class="text-right">Google Antigravity（AI協調設計・実装）</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">構成形式</span><span
+                            class="text-right">単一HTMLプロトタイプ（ビルド不要）</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">技術基盤</span><span
+                            class="text-right">HTML5 / Vanilla JS / Tailwind CSS (CDN)</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">音声・効果音</span><span
+                            class="text-right">Web Audio API / Web Speech API</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">操作・保存</span><span
+                            class="text-right">Pointer Events / localStorage</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">フォント</span><span
+                            class="text-right">M PLUS Rounded 1c / Noto Sans JP</span></div>
                 </div>
                 <p class="text-[11px] font-bold text-slate-500 leading-snug px-1">
                     CRAモデル・段階的足場解除・ユニバーサルデザイン（学習設計ガイドライン＆共通UIデザインシステム）に基づき制作。
                 </p>
             </div>
 
-            <button data-action="close-credits" class="game-btn w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-700 font-black text-sm">
+            <button data-action="close-credits"
+                class="game-btn w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-700 font-black text-sm">
                 閉じる
             </button>
         </div>
@@ -888,7 +899,7 @@
                 scA: 'A 並び',
                 scB: 'B 順不同',
                 scC: 'C 量のみ',
-                lv0: '仕組みガイド',
+                lv0: 'しくみガイド',
                 lv1: 'Lv.1 全部数え',
                 lv2: 'Lv.2 数えたし',
                 lv3: 'Lv.3 暗算',
@@ -969,12 +980,12 @@
             { unit: 'unit1_numbers', range: '6_to_10', step: '1_2_select_digit', labelConcept: '単元1 (6〜10) 1-2 数字選択', labelKids: 'かず (6〜10) 1-2 すうじえらび' },
             { unit: 'unit1_numbers', range: '1_to_5', step: '1_3_build_amount', labelConcept: '単元1 (1〜5) 1-3 指定乗車', labelKids: 'かず (1〜5) 1-3 すうじどおり' },
             { unit: 'unit1_numbers', range: '6_to_10', step: '1_3_build_amount', labelConcept: '単元1 (6〜10) 1-3 指定乗車', labelKids: 'かず (6〜10) 1-3 すうじどおり' },
-            { unit: 'unit2_addition', level: 0, labelConcept: '単元2 仕組みガイド', labelKids: 'たしざんの しくみ（せつめい）' },
+            { unit: 'unit2_addition', level: 0, labelConcept: '単元2 しくみガイド', labelKids: 'たしざんの しくみ（せつめい）' },
             { unit: 'unit2_addition', level: 1, labelConcept: '単元2 Lv.1 全部数え', labelKids: 'たしざん Lv.1 みならい' },
             { unit: 'unit2_addition', level: 2, labelConcept: '単元2 Lv.2 数えたし', labelKids: 'たしざん Lv.2 ひとりだち' },
             { unit: 'unit2_addition', level: 3, labelConcept: '単元2 Lv.3 暗算・応用', labelKids: 'たしざん Lv.3 マスター' },
             { unit: 'unit2_addition', level: 4, labelConcept: '単元2 Lv.4 暗算ノーミスチャレンジ', labelKids: 'たしざん Lv.4 あんざん ノーミスチャレンジ' },
-            { unit: 'unit3_subtraction', level: 0, labelConcept: '単元3 仕組みガイド', labelKids: 'ひきざんの しくみ（せつめい）' },
+            { unit: 'unit3_subtraction', level: 0, labelConcept: '単元3 しくみガイド', labelKids: 'ひきざんの しくみ（せつめい）' },
             { unit: 'unit3_subtraction', level: 1, labelConcept: '単元3 Lv.1 全部数え', labelKids: 'ひきざん Lv.1 みならい' },
             { unit: 'unit3_subtraction', level: 2, labelConcept: '単元3 Lv.2 数え引き', labelKids: 'ひきざん Lv.2 ひとりだち' },
             { unit: 'unit3_subtraction', level: 3, labelConcept: '単元3 Lv.3 暗算・応用', labelKids: 'ひきざん Lv.3 マスター' },
@@ -1871,7 +1882,7 @@
                 <div class="text-center">
                     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border-2 border-slate-200 text-xs font-black text-slate-600 mb-2 shadow-sm">
                         <span>🚌</span>
-                        <span>${isKids ? '5にん・10にん シート バス' : '5・10シート バス'}</span>
+                        <span>${isKids ? 'たしざんバス/ひきざんバス' : '足し算バス/引き算バス'}</span>
                     </div>
                     <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
                         ${isKids ? 'どこから あそぶ？' : 'レベルを選んでスタート'}
@@ -1932,7 +1943,7 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 mb-0.5 flex-wrap">
                                     <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[10px] font-black leading-none">${isKids ? '📖 まずは せつめい' : '📖 ガイド'}</span>
-                                    <span class="text-sm sm:text-base font-black text-indigo-950">${isKids ? 'たしざんの しくみを みる' : '足し算の仕組みを見る'}</span>
+                                    <span class="text-sm sm:text-base font-black text-indigo-950">${isKids ? 'たしざんの しくみを みる' : '足し算のしくみを見る'}</span>
                                 </div>
                                 <div class="text-[11px] font-bold text-indigo-700">${isKids ? 'バスで やりかたを いっしょに みよう' : '合流・数字変換・立式の流れを確認'}</div>
                             </div>
@@ -1986,7 +1997,7 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 mb-0.5 flex-wrap">
                                     <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[10px] font-black leading-none">${isKids ? '📖 まずは せつめい' : '📖 ガイド'}</span>
-                                    <span class="text-sm sm:text-base font-black text-indigo-950">${isKids ? 'ひきざんの しくみを みる' : '引き算の仕組みを見る'}</span>
+                                    <span class="text-sm sm:text-base font-black text-indigo-950">${isKids ? 'ひきざんの しくみを みる' : '引き算のしくみを見る'}</span>
                                 </div>
                                 <div class="text-[11px] font-bold text-indigo-700">${isKids ? 'バスから おろして のこりを みよう' : '降車・数字変換・立式の流れを確認'}</div>
                             </div>
@@ -2088,7 +2099,7 @@
                     creditsBtn.classList.remove('hidden');
                     creditsBtn.classList.add('flex');
                 }
-                document.getElementById('hudBrandTitle').textContent = '5・10シート バス';
+                document.getElementById('hudBrandTitle').textContent = 'たしざんバス/ひきざんバス';
             } else {
                 homeBtn.classList.remove('hidden');
                 menuBtn.classList.remove('hidden');
@@ -2105,7 +2116,7 @@
                     dotsEl.classList.remove('flex', 'sm:flex');
                     tutBadge.classList.remove('hidden');
                     tutBadge.classList.add('inline-flex');
-                    tutBadge.textContent = isKids ? '📖 せつめい・おてほん' : '📖 GUIDE（仕組み）';
+                    tutBadge.textContent = isKids ? '📖 せつめい・おてほん' : '📖 GUIDE（しくみ）';
                 } else {
                     tutBadge.classList.add('hidden');
                     tutBadge.classList.remove('inline-flex');
@@ -4264,7 +4275,7 @@
                 <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 flex flex-col gap-3">
                     <div class="text-sm font-black text-sky-900">${t('u1')}（1〜10）</div>
                     <div class="flex gap-2">
-                        ${[['1_to_5', '1〜5（5席バス）'], ['6_to_10', '6〜10（10席バス）']].map(([r, label]) => `
+                        ${[['1_to_5', '1〜5'], ['6_to_10', '6〜10']].map(([r, label]) => `
                             <button data-action="choose-menu-u1-range" data-range="${r}" class="flex-1 py-2 px-3 rounded-xl text-xs font-black border-2 transition ${store.session.unit === 'unit1_numbers' && store.app.prefs.unit1Range === r ? 'bg-sky-500 border-sky-700 text-white' : 'bg-white border-sky-200 text-slate-700'}">${label}</button>
                         `).join('')}
                     </div>
@@ -4281,7 +4292,7 @@
 
                     <!-- 説明・チュートリアル入口 (案1) -->
                     <button data-action="choose-menu-u2-level" data-level="0" class="w-full py-2.5 px-3 rounded-xl text-xs font-black border-2 border-dashed text-left flex items-center justify-between gap-2 transition ${store.session.unit === 'unit2_addition' && store.app.prefs.unit2Level === 0 ? 'bg-indigo-600 border-indigo-700 text-white' : 'bg-indigo-50 hover:bg-indigo-100 border-indigo-300 text-indigo-950'}">
-                        <span>📖 ${isKids ? 'しくみを みる（せつめい）' : '仕組みを見る（ガイド）'}</span>
+                        <span>📖 ${isKids ? 'しくみを みる（せつめい）' : 'しくみを見る（ガイド）'}</span>
                         <span>▶</span>
                     </button>
 
@@ -4303,7 +4314,7 @@
 
                     <!-- 説明・チュートリアル入口 -->
                     <button data-action="choose-menu-u3-level" data-level="0" class="w-full py-2.5 px-3 rounded-xl text-xs font-black border-2 border-dashed text-left flex items-center justify-between gap-2 transition ${store.session.unit === 'unit3_subtraction' && store.app.prefs.unit3Level === 0 ? 'bg-indigo-600 border-indigo-700 text-white' : 'bg-indigo-50 hover:bg-indigo-100 border-indigo-300 text-indigo-950'}">
-                        <span>📖 ${isKids ? 'しくみを みる（せつめい）' : '仕組みを見る（ガイド）'}</span>
+                        <span>📖 ${isKids ? 'しくみを みる（せつめい）' : 'しくみを見る（ガイド）'}</span>
                         <span>▶</span>
                     </button>
 
@@ -4630,7 +4641,7 @@
                 : `<div class="w-16 h-16 rounded-full bg-emerald-100 border-4 border-emerald-400 flex items-center justify-center text-4xl shadow-sm">🎉</div>`;
 
             const titleHtml = isTutClear
-                ? (isKids ? 'やりかたが わかったね！' : '仕組みの確認が完了しました')
+                ? (isKids ? 'やりかたが わかったね！' : 'しくみの確認が完了しました')
                 : (isKids ? 'やったね！ クリア！' : 'レベル クリア！');
 
             const nextBtnHtml = next
