@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>たしざんバス v2（問題スタイル試遊版）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        body.theme-concept {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 46%, #E2E8F0 46%, #F1F5F9 100%);
+            color: #0F172A;
+        }
+
+        body.theme-kids {
+            font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 28%, #86EFAC 28%, #BBF7D0 100%);
+            color: #1E293B;
+        }
+
+        /* Tactile game buttons */
+        .game-btn {
+            transition: transform 0.08s ease, box-shadow 0.1s ease, filter 0.12s ease;
+        }
+
+        .game-btn:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% {
+                transform: scale(0.45);
+                opacity: 0;
+            }
+
+            70% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes seatLand {
+            0% {
+                transform: scale(0.55) translateY(-14px);
+                opacity: 0;
+            }
+
+            60% {
+                transform: scale(1.14, 0.9) translateY(3px);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1, 1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .animate-seat-land {
+            animation: seatLand 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes busBounce {
+            0% {
+                transform: translateY(0);
+            }
+
+            35% {
+                transform: translateY(4px) scaleY(0.985);
+            }
+
+            100% {
+                transform: translateY(0) scaleY(1);
+            }
+        }
+
+        .animate-bus-bounce {
+            animation: busBounce 0.26s ease-out;
+        }
+
+        @keyframes numBump {
+            0% {
+                transform: scale(0.82);
+            }
+
+            55% {
+                transform: scale(1.22);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .animate-num-bump {
+            animation: numBump 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes floatNumUp {
+            0% {
+                transform: translate(-50%, 6px) scale(0.6);
+                opacity: 0;
+            }
+
+            28% {
+                transform: translate(-50%, -18px) scale(1.22);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -44px) scale(0.95);
+                opacity: 0;
+            }
+        }
+
+        .animate-float-num {
+            animation: floatNumUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes fiveWave {
+
+            0%,
+            100% {
+                transform: translateY(0);
+                box-shadow: none;
+            }
+
+            45% {
+                transform: translateY(-6px) scale(1.06);
+                box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.65);
+            }
+        }
+
+        .animate-five-wave {
+            animation: fiveWave 0.55s ease-in-out;
+        }
+
+        @keyframes gentleShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-8px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(8px);
+            }
+        }
+
+        .animate-shake {
+            animation: gentleShake 0.4s ease-in-out;
+        }
+
+        @keyframes bounceOverflow {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-9px);
+            }
+        }
+
+        .animate-overflow {
+            animation: bounceOverflow 0.68s ease-in-out infinite;
+        }
+
+        @keyframes busDepart {
+            0% {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+
+            18% {
+                transform: translateX(0) translateY(-3px) scale(1.02);
+                opacity: 1;
+            }
+
+            36% {
+                transform: translateX(-12px) scale(1.02);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateX(220px) scale(0.95);
+                opacity: 0;
+            }
+        }
+
+        .animate-depart {
+            animation: busDepart 0.68s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes busArrive {
+            0% {
+                transform: translateX(-140px);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .animate-arrive {
+            animation: busArrive 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes chevronUp {
+
+            0%,
+            100% {
+                transform: translateY(2px);
+                opacity: 0.65;
+            }
+
+            50% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+
+        .animate-chevron {
+            animation: chevronUp 1.1s ease-in-out infinite;
+        }
+
+        @keyframes pulseSoft {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45);
+            }
+
+            50% {
+                box-shadow: 0 0 0 7px rgba(244, 63, 94, 0);
+            }
+        }
+
+        .seat-warn-pulse {
+            animation: pulseSoft 1s ease-in-out infinite;
+        }
+
+        @keyframes slotPulseBlue {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.55);
+            }
+
+            50% {
+                transform: scale(1.06);
+                box-shadow: 0 0 0 7px rgba(14, 165, 233, 0);
+            }
+        }
+
+        .slot-target-blue {
+            animation: slotPulseBlue 1.15s ease-in-out infinite;
+        }
+
+        @keyframes slotPulseOrange {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55);
+            }
+
+            50% {
+                transform: scale(1.06);
+                box-shadow: 0 0 0 7px rgba(249, 115, 22, 0);
+            }
+        }
+
+        .slot-target-orange {
+            animation: slotPulseOrange 1.15s ease-in-out infinite;
+        }
+
+        @keyframes slotPulseGreen {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+            }
+
+            50% {
+                transform: scale(1.06);
+                box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+            }
+        }
+
+        .slot-target-green {
+            animation: slotPulseGreen 1.15s ease-in-out infinite;
+        }
+
+        /* Drag & Drop */
+        .drag-token {
+            touch-action: none;
+            cursor: grab;
+        }
+
+        .drag-token:active {
+            cursor: grabbing;
+        }
+
+        .drag-ghost-float {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(1.22);
+            filter: drop-shadow(0 14px 20px rgba(15, 23, 42, 0.28));
+            transition: transform 0.06s ease;
+        }
+
+        .bus-drop-active-blue {
+            box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.55), 0 18px 30px rgba(14, 165, 233, 0.22) !important;
+        }
+
+        .bus-drop-active-orange {
+            box-shadow: 0 0 0 6px rgba(249, 115, 22, 0.55), 0 18px 30px rgba(249, 115, 22, 0.22) !important;
+        }
+
+        .bus-drop-active-neutral {
+            box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.45), 0 18px 30px rgba(16, 185, 129, 0.18) !important;
+        }
+
+        .seat-snap-target {
+            border-color: #0284C7 !important;
+            background-color: #BAE6FD !important;
+            transform: scale(1.06);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.42);
+        }
+
+        .seat-snap-target-orange {
+            border-color: #EA580C !important;
+            background-color: #FED7AA !important;
+            transform: scale(1.06);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.42);
+        }
+
+        .seat-snap-target-neutral {
+            border-color: #10B981 !important;
+            background-color: #D1FAE5 !important;
+            transform: scale(1.06);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.38);
+        }
+
+        .wait-drop-active {
+            box-shadow: 0 0 0 5px rgba(100, 116, 139, 0.42);
+            background-color: rgba(241, 245, 249, 0.92) !important;
+        }
+
+        /* Road lane */
+        .road-lane-concept {
+            background: #475569;
+            border-top: 4px solid #334155;
+            border-bottom: 4px solid #334155;
+        }
+
+        .road-lane-kids {
+            background: #64748B;
+            border-top: 4px solid #94A3B8;
+            border-bottom: 4px solid #475569;
+        }
+
+        /* Large speech bubble below bus */
+        .speech-bubble-box {
+            position: relative;
+        }
+
+        .speech-bubble-box::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            transform: translateY(-50%) rotate(45deg);
+            background: inherit;
+            border-left: inherit;
+            border-bottom: inherit;
+            border-bottom-left-radius: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Global +2px font-size scale */
+        .text-\[10px\] {
+            font-size: 12px !important;
+        }
+
+        .text-\[11px\] {
+            font-size: 13px !important;
+        }
+
+        .text-xs {
+            font-size: 14px !important;
+            line-height: 1.4 !important;
+        }
+
+        .text-sm {
+            font-size: 16px !important;
+            line-height: 1.45 !important;
+        }
+
+        .text-base {
+            font-size: 18px !important;
+            line-height: 1.5 !important;
+        }
+
+        .text-lg {
+            font-size: 20px !important;
+            line-height: 1.45 !important;
+        }
+
+        .text-xl {
+            font-size: 22px !important;
+            line-height: 1.4 !important;
+        }
+
+        .text-2xl {
+            font-size: 26px !important;
+            line-height: 1.3 !important;
+        }
+
+        .text-3xl {
+            font-size: 32px !important;
+            line-height: 1.2 !important;
+        }
+
+        .text-4xl {
+            font-size: 38px !important;
+            line-height: 1.15 !important;
+        }
+
+        .text-5xl {
+            font-size: 50px !important;
+            line-height: 1.05 !important;
+        }
+
+        .text-6xl {
+            font-size: 62px !important;
+            line-height: 1.05 !important;
+        }
+
+        @media (min-width: 640px) {
+            .sm\:text-sm {
+                font-size: 16px !important;
+                line-height: 1.45 !important;
+            }
+
+            .sm\:text-base {
+                font-size: 18px !important;
+                line-height: 1.5 !important;
+            }
+
+            .sm\:text-lg {
+                font-size: 20px !important;
+                line-height: 1.45 !important;
+            }
+
+            .sm\:text-xl {
+                font-size: 22px !important;
+                line-height: 1.4 !important;
+            }
+
+            .sm\:text-3xl {
+                font-size: 32px !important;
+                line-height: 1.2 !important;
+            }
+
+            .sm\:text-4xl {
+                font-size: 38px !important;
+                line-height: 1.15 !important;
+            }
+
+            .sm\:text-5xl {
+                font-size: 50px !important;
+                line-height: 1.05 !important;
+            }
+
+            .sm\:text-\[44px\] {
+                font-size: 46px !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="theme-kids h-[100dvh] flex flex-col overflow-y-auto lg:overflow-hidden relative">
+
+    <!-- ========================================================== -->
+    <!-- FLOATING MINIMAL GAME HUD (Top Corners Only)               -->
+    <!-- ========================================================== -->
+    <header
+        class="w-full max-w-5xl mx-auto px-3 sm:px-5 pt-2.5 pb-1 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0">
+        <!-- Top-Left: Home + Menu + Current Style Badge + Progress / Streak -->
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+            <button data-action="go-home" id="hudHomeBtn"
+                class="hidden game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm items-center justify-center text-base sm:text-lg hover:bg-white"
+                title="ホームへ" aria-label="ホームへ">
+                🏠
+            </button>
+            <button data-action="open-menu" id="menuOpenBtn"
+                class="hidden game-btn px-2.5 py-1.5 min-h-[38px] sm:px-3 sm:py-2 sm:min-h-[44px] rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm items-center gap-1.5 sm:gap-2 hover:bg-white">
+                <span class="text-base sm:text-lg font-black leading-none">☰</span>
+                <span id="hudModeLabel" class="text-xs sm:text-sm font-black whitespace-nowrap"></span>
+            </button>
+            <div id="hudBrandPill"
+                class="flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm">
+                <span class="text-lg">🚌</span>
+                <span id="hudBrandTitle" class="text-xs sm:text-sm font-black whitespace-nowrap">たしざんバス v2</span>
+            </div>
+            <div id="hudStylePill"
+                class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border-2 border-slate-300 text-xs sm:text-sm font-black text-slate-700 shadow-sm whitespace-nowrap">
+            </div>
+            <div id="hudProgressDots"
+                class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/85 border border-slate-200">
+            </div>
+        </div>
+
+        <!-- Top-Right: Theme Switch (Home only) + Audio -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <div id="themeToggleGroup"
+                class="flex items-center bg-white/90 p-1 rounded-2xl border-2 border-slate-300 shadow-sm" role="group"
+                aria-label="表示モード">
+                <button data-action="set-theme" data-theme="concept" id="themeBtn-concept"
+                    class="px-2.5 py-1 min-h-[34px] rounded-xl text-xs font-black transition whitespace-nowrap">概念</button>
+                <button data-action="set-theme" data-theme="kids" id="themeBtn-kids"
+                    class="px-2.5 py-1 min-h-[34px] rounded-xl text-xs font-black transition whitespace-nowrap">こども</button>
+            </div>
+            <button data-action="toggle-sfx" id="sfxBtn"
+                class="game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center justify-center text-sm sm:text-base"
+                title="効果音" aria-label="効果音切替">🔊</button>
+            <button data-action="toggle-speech" id="speechBtn"
+                class="game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white/95 border-2 border-slate-300 shadow-sm flex items-center justify-center text-sm sm:text-base"
+                title="音声読み上げ" aria-label="音声読み上げ切替">🗣️</button>
+        </div>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- HOME SCREEN: STYLE SELECT & MIX LAUNCHER                   -->
+    <!-- ========================================================== -->
+    <main id="homeScreen"
+        class="flex-1 w-full max-w-5xl mx-auto px-4 py-2 sm:py-3 pb-6 flex flex-col items-center justify-start lg:justify-center overflow-y-auto gap-3 sm:gap-4 z-20 min-h-0">
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- FULL-FIELD GAME CANVAS (100dvh, 0px Layout Shift)          -->
+    <!-- ========================================================== -->
+    <main id="playCanvas" class="hidden flex-1 w-full flex-col justify-start sm:justify-between relative min-h-0">
+
+        <!-- 1. TOP FIELD: BIG FORMULA / TARGET BOARD -->
+        <section id="numberBoardArea"
+            class="w-full max-w-4xl mx-auto px-3 pt-1 pb-1 sm:pb-2 flex flex-col items-center justify-center gap-1.5 sm:gap-2 z-20 shrink-0 min-h-[68px] sm:min-h-[82px]">
+        </section>
+
+        <!-- 2. MIDDLE ROAD LANE: 3D BUS STAGE (Fixed height for 0px shift) -->
+        <section id="roadStageArea"
+            class="w-full pt-4 pb-2 sm:py-3 px-3 relative z-30 flex flex-col items-center justify-center shrink-0">
+            <div id="roadCenterLine"
+                class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 opacity-45 pointer-events-none flex justify-around px-4"
+                aria-hidden="true">
+                <div class="w-14 h-full bg-white rounded-full"></div>
+                <div class="w-14 h-full bg-white rounded-full"></div>
+                <div class="w-14 h-full bg-white rounded-full"></div>
+                <div class="w-14 h-full bg-white rounded-full hidden sm:block"></div>
+                <div class="w-14 h-full bg-white rounded-full hidden md:block"></div>
+            </div>
+
+            <div id="busStageMount" class="relative z-10 w-full max-w-2xl flex flex-col items-center"></div>
+        </section>
+
+        <!-- 2.5 BELOW BUS: LARGE INSTRUCTION SPEECH BUBBLE -->
+        <section id="instructionSpeechArea"
+            class="w-full max-w-4xl mx-auto px-3 pt-1 pb-0.5 sm:px-4 sm:pt-1.5 flex items-center justify-center z-20 shrink-0 min-h-[54px] sm:min-h-[62px]"></section>
+
+        <!-- 3. BOTTOM PLATFORM: WAITING LANE / NUMBER KEYPAD -->
+        <section id="bottomPlatformArea"
+            class="sm:flex-1 w-full max-w-3xl mx-auto px-3 py-1.5 sm:py-2 flex flex-col items-center justify-center gap-2 sm:gap-2.5 z-20 min-h-0">
+        </section>
+
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- OVERLAY MODAL: QUICK STYLE & MIX MENU (☰)                  -->
+    <!-- ========================================================== -->
+    <div id="menuModal" data-backdrop-close="menu"
+        class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm items-center justify-center p-4">
+        <div id="menuModalCard"
+            class="bg-white rounded-3xl border-4 border-slate-300 shadow-2xl w-full max-w-lg max-h-[88dvh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-4 animate-pop">
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- OVERLAY MODAL: SET CLEAR (Repeat / Next Style / Home)      -->
+    <!-- ========================================================== -->
+    <div id="levelClearModal"
+        class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm items-center justify-center p-4">
+        <div id="levelClearCard"
+            class="bg-white rounded-3xl border-4 border-emerald-400 shadow-2xl w-full max-w-md p-6 flex flex-col items-center gap-4 text-center animate-pop">
+        </div>
+    </div>
+
+    <div id="confettiLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <script>
+        // ============================================================
+        // 1. CONSTANTS, SPECIES CATALOG & DATA-DRIVEN STYLE DEFINITIONS
+        // ============================================================
+        const NUMBER_WORDS = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう', 'じゅう'];
+        const KIDS_ANIMALS = ['🐰', '🐻', '🐱', '🐶', '🐼', '🦊', '🐨', '🐸', '🦁', '🐥'];
+        const SET_LENGTH = 5;
+
+        // 動物（こども）／図形（概念）の共通カタログ
+        const SPECIES_CATALOG = [
+            { id: 'rabbit', emoji: '🐰', nameKids: 'うさぎ', nameConcept: 'まる', shape: 'circle', unitKids: 'わ' },
+            { id: 'bear', emoji: '🐻', nameKids: 'くま', nameConcept: 'さんかく', shape: 'triangle', unitKids: 'とう' },
+            { id: 'cat', emoji: '🐱', nameKids: 'ねこ', nameConcept: 'しかく', shape: 'square', unitKids: 'ひき' },
+            { id: 'dog', emoji: '🐶', nameKids: 'いぬ', nameConcept: 'ほし', shape: 'star', unitKids: 'ひき' },
+            { id: 'panda', emoji: '🐼', nameKids: 'パンダ', nameConcept: 'ひしがた', shape: 'diamond', unitKids: 'とう' },
+            { id: 'fox', emoji: '🦊', nameKids: 'きつね', nameConcept: 'ろっかく', shape: 'hexagon', unitKids: 'ひき' },
+            { id: 'frog', emoji: '🐸', nameKids: 'かえる', nameConcept: 'じゅうじ', shape: 'cross', unitKids: 'ぴき' },
+            { id: 'chick', emoji: '🐥', nameKids: 'ひよこ', nameConcept: 'ぎゃくさんかく', shape: 'triDown', unitKids: 'わ' }
+        ];
+        const SPECIES_MAP = Object.fromEntries(SPECIES_CATALOG.map(s => [s.id, s]));
+
+        // 動物に合わせて自然な助数詞を返す（こどもモード用）
+        function getCounterLabel(num) {
+            return store.app.themeMode === 'kids' ? `${num}ひき` : `${num}`;
+        }
+
+        const COPY = {
+            concept: {
+                brandTitle: 'たしざんバス v2（試遊版）',
+                homeHeading: '試遊する問題スタイルを選択',
+                homeSub: '単体で連続プレイ、またはチェックしたスタイルをランダムに切り替えられます。',
+                depart: '出発！',
+                confirmBoard: '乗車を確認',
+                busHintOpen: 'バスの中を見る',
+                busHintClose: 'バスを隠す',
+                fullFive: '5席 満席！',
+                fullTen: '10席 満席！',
+                unboardOne: '1つ降ろす',
+                resetInput: '最初から',
+                playSingle: 'このスタイルだけ',
+                presetAll: 'すべてON',
+                presetNumbers: '数字のみ (①②④)',
+                lengthSet: '5問セット',
+                lengthEndless: 'ずっと続く',
+                startMix: '選んだスタイルをランダムで開始',
+                needOneStyle: '1つ以上選択してください',
+                menuTitle: 'スタイル・出題切替',
+                close: '閉じる',
+                repeatSet: 'もう一度くりかえす',
+                nextStyle: '次のスタイルへ',
+                backHome: 'ホームへ戻る'
+            },
+            kids: {
+                brandTitle: 'たしざんバス v2（しゆうばん）',
+                homeHeading: 'どの もんだいで あそぶ？',
+                homeSub: '1つだけ れんぞくで あそんだり、チェックを いれて ランダムで まぜたり できるよ！',
+                depart: 'しゅっぱつ！',
+                confirmBoard: 'のせおわった！',
+                busHintOpen: 'バスの なかを みる',
+                busHintClose: 'バスを かくす',
+                fullFive: '5にん まんいん！',
+                fullTen: '10にん まんいん！',
+                unboardOne: '1ぴき おろす',
+                resetInput: 'はじめに もどす',
+                playSingle: 'これだけ あそぶ',
+                presetAll: 'ぜんぶ ON',
+                presetNumbers: 'すうじのみ (①②④)',
+                lengthSet: '5もん セット',
+                lengthEndless: 'ずっと つづく',
+                startMix: 'えらんだ スタイルを ランダムで あそぶ！',
+                needOneStyle: '1つ いじょう えらんでね',
+                menuTitle: 'スタイル・まぜかた きりかえ',
+                close: 'とじる',
+                repeatSet: 'もういちど あそぶ',
+                nextStyle: 'つぎの スタイルへ',
+                backHome: 'ホームへ もどる'
+            }
+        };
+
+        // ユーティリティ：シャッフル＆ランダム選択
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+        function randInt(min, max) {
+            return min + Math.floor(Math.random() * (max - min + 1));
+        }
+
+        // データ駆動の4問題スタイル定義（並び替え・ひきざん追加を見据えた共通構造）
+        const STYLE_DEFS = [
+            {
+                id: 'make_five',
+                numBadge: '①',
+                titleKids: '5になる かず',
+                titleConcept: '5になるための数字',
+                shortKids: '5になる',
+                shortConcept: '5の補数',
+                descKids: 'まえ と うしろ、どっちの「？」でも 5にん まんいんに しよう（すうじのみ）',
+                descConcept: 'a ＋ ？ ＝ 5 と ？ ＋ b ＝ 5 の両パターンを数字のみで解答（ヒントで5席バス）',
+                exampleHTML: (isKids) => isKids
+                    ? `<span class="text-sky-600">3</span>＋<span class="text-orange-500">？</span>＝<span class="text-amber-600">5</span> <span class="text-slate-300 mx-1">/</span> <span class="text-sky-600">？</span>＋<span class="text-orange-500">2</span>＝<span class="text-amber-600">5</span>`
+                    : `<span class="text-sky-600">a</span>＋<span class="text-orange-500">？</span>＝5 <span class="text-slate-300 mx-1">/</span> <span class="text-sky-600">？</span>＋<span class="text-orange-500">b</span>＝5`,
+                isMental: true,
+                busSize: 5,
+                generate(prev = null, idx = 0, forcedSide = null) {
+                    for (let attempt = 0; attempt < 20; attempt++) {
+                        const missingSide = forcedSide || (Math.random() < 0.5 ? 'right' : 'left');
+                        const a = randInt(1, 4);
+                        const b = 5 - a;
+                        if (!prev || prev.styleId !== 'make_five' || prev.a !== a || prev.missingSide !== missingSide) {
+                            return { styleId: 'make_five', target: 5, a, b, missingSide, total: 5 };
+                        }
+                    }
+                    const fallbackSide = forcedSide || 'right';
+                    return { styleId: 'make_five', target: 5, a: 2, b: 3, missingSide: fallbackSide, total: 5 };
+                }
+            },
+            {
+                id: 'make_ten',
+                numBadge: '②',
+                titleKids: '10になる かず',
+                titleConcept: '10になるための数字',
+                shortKids: '10になる',
+                shortConcept: '10の補数',
+                descKids: 'まえ と うしろ、どっちの「？」でも 10にん まんいんに しよう（すうじのみ）',
+                descConcept: 'a ＋ ？ ＝ 10 と ？ ＋ b ＝ 10 の両パターンを数字のみで解答（ヒントで10席バス）',
+                exampleHTML: (isKids) => isKids
+                    ? `<span class="text-sky-600">6</span>＋<span class="text-orange-500">？</span>＝<span class="text-amber-600">10</span> <span class="text-slate-300 mx-1">/</span> <span class="text-sky-600">？</span>＋<span class="text-orange-500">4</span>＝<span class="text-amber-600">10</span>`
+                    : `<span class="text-sky-600">a</span>＋<span class="text-orange-500">？</span>＝10 <span class="text-slate-300 mx-1">/</span> <span class="text-sky-600">？</span>＋<span class="text-orange-500">b</span>＝10`,
+                isMental: true,
+                busSize: 10,
+                generate(prev = null, idx = 0, forcedSide = null) {
+                    for (let attempt = 0; attempt < 20; attempt++) {
+                        const missingSide = forcedSide || (Math.random() < 0.5 ? 'right' : 'left');
+                        const a = randInt(1, 9);
+                        const b = 10 - a;
+                        if (!prev || prev.styleId !== 'make_ten' || prev.a !== a || prev.missingSide !== missingSide) {
+                            return { styleId: 'make_ten', target: 10, a, b, missingSide, total: 10 };
+                        }
+                    }
+                    const fallbackSide = forcedSide || 'left';
+                    return { styleId: 'make_ten', target: 10, a: 6, b: 4, missingSide: fallbackSide, total: 10 };
+                }
+            },
+            {
+                id: 'pick_animals',
+                numBadge: '③',
+                titleKids: 'えらんで のせる',
+                titleConcept: '2種類を選んで乗せる',
+                shortKids: 'えらんでのせる',
+                shortConcept: '2種選択加算',
+                descKids: 'どうぶつAを◯びき、Bを◯びき えらんで のせて、ぜんぶで なんびきか こたえよう',
+                descConcept: '図形Aをa個・図形Bをb個（ダミー2種あり）選んで乗車させ、合計を解答',
+                exampleHTML: (isKids) => isKids
+                    ? `🐰3 ＋ 🐻2 ＝ <span class="text-emerald-600">？</span>`
+                    : `<span class="inline-flex items-center gap-1 align-middle">${renderMiniShapeIcon('circle')}<span>3</span>＋${renderMiniShapeIcon('triangle')}<span>2</span>＝<span class="text-emerald-600">？</span></span>`,
+                isMental: false,
+                busSize: 10,
+                generate(prev = null) {
+                    const candidates = [];
+                    for (let a = 1; a <= 7; a++) {
+                        for (let b = 1; b <= 7; b++) {
+                            const sum = a + b;
+                            if (sum >= 3 && sum <= 9) {
+                                // a !== b を優先（同じペアも低確率で含めず見分けやすくする）
+                                if (a !== b) candidates.push({ a, b, total: sum });
+                            }
+                        }
+                    }
+                    let pair = candidates[0];
+                    for (let attempt = 0; attempt < 20; attempt++) {
+                        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+                        if (!prev || prev.styleId !== 'pick_animals' || prev.a !== pick.a || prev.b !== pick.b) {
+                            pair = pick;
+                            break;
+                        }
+                    }
+                    const pickedSpecies = shuffle(SPECIES_CATALOG).slice(0, 4);
+                    const speciesA = pickedSpecies[0].id;
+                    const speciesB = pickedSpecies[1].id;
+                    const decoys = [pickedSpecies[2].id, pickedSpecies[3].id];
+                    const trayOrder = shuffle([speciesA, speciesB, ...decoys]);
+                    return {
+                        styleId: 'pick_animals',
+                        a: pair.a,
+                        b: pair.b,
+                        total: pair.total,
+                        speciesA,
+                        speciesB,
+                        decoys,
+                        trayOrder
+                    };
+                }
+            },
+            {
+                id: 'reverse_add',
+                numBadge: '④',
+                titleKids: 'うしろが おおきい',
+                titleConcept: '後ろの数が大きい足し算',
+                shortKids: 'うしろ大(a<b)',
+                shortConcept: '後ろ大 (a<b)',
+                descKids: 'たす かず（うしろ）の ほうが おおきい たしざん！ すうじだけで といてみよう',
+                descConcept: 'a < b（例：2＋7）の足し算を数字のみで解答（ヒントで10席バスを表示）',
+                exampleHTML: (isKids) => isKids
+                    ? `<span class="text-sky-600">2</span>＋<span class="text-orange-500">7</span>＝<span class="text-emerald-600">？</span> <span class="text-slate-300 mx-1">/</span> <span class="text-sky-600">1</span>＋<span class="text-orange-500">8</span>＝<span class="text-emerald-600">？</span>`
+                    : `<span class="text-sky-600">a</span>＋<span class="text-orange-500">b</span>＝<span class="text-emerald-600">？</span> <span class="text-slate-500 text-xs">(a&lt;b)</span>`,
+                isMental: true,
+                busSize: 10,
+                generate(prev = null) {
+                    const candidates = [];
+                    for (let a = 1; a <= 4; a++) {
+                        for (let b = a + 1; b <= 9; b++) {
+                            if (a + b <= 10) candidates.push({ styleId: 'reverse_add', a, b, total: a + b });
+                        }
+                    }
+                    for (let attempt = 0; attempt < 20; attempt++) {
+                        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+                        if (!prev || prev.styleId !== 'reverse_add' || prev.a !== pick.a || prev.b !== pick.b) {
+                            return pick;
+                        }
+                    }
+                    return { styleId: 'reverse_add', a: 2, b: 7, total: 9 };
+                }
+            }
+        ];
+        const STYLE_MAP = Object.fromEntries(STYLE_DEFS.map(s => [s.id, s]));
+
+        // ============================================================
+        // 2. TIMER MANAGER & APP STORE
+        // ============================================================
+        const TimerManager = (() => {
+            const namedTimers = new Map();
+            function setNamed(key, fn, delay) {
+                clearNamed(key);
+                const id = setTimeout(() => {
+                    namedTimers.delete(key);
+                    fn();
+                }, delay);
+                namedTimers.set(key, id);
+                return id;
+            }
+            function clearNamed(key) {
+                if (!namedTimers.has(key)) return;
+                clearTimeout(namedTimers.get(key));
+                namedTimers.delete(key);
+            }
+            function clearSession() {
+                clearNamed('depart');
+                clearNamed('arrive');
+                clearNamed('autoNext');
+                clearNamed('landingFx');
+                clearNamed('stepAdvance');
+            }
+            return { setNamed, clearNamed, clearSession };
+        })();
+
+        const store = {
+            app: {
+                screen: 'home',            // 'home' | 'play'
+                themeMode: 'kids',         // 'kids' (default) | 'concept'
+                colorMode: 'std',          // 'std' | 'dim' | 'off'
+                sfxEnabled: true,
+                speechEnabled: true,       // kids初期ON / concept初期OFF
+                mixSelection: STYLE_DEFS.map(s => s.id), // 初期は全4種ON
+                playLength: 'set5',        // 'set5' | 'endless'
+                menuOpen: false,
+                clearOpen: false
+            },
+            session: {
+                playMode: 'single',        // 'single' | 'mix'
+                activePool: ['make_five'],
+                queue: [],
+                index: 0,
+                solvedCount: 0,
+                streak: 0,
+                recentStyleIds: [],
+                busAnim: 'idle',           // 'idle' | 'departing' | 'arriving' | 'bouncing'
+                hintBusOpen: false,
+                revealedAnswerScene: false,
+                stageComplete: false,
+                feedback: null,            // { type: 'ok' | 'warn', text, seatWarnSlots?, overflowCount? }
+                selectedNumber: null,
+                // pick_animals 用状態
+                pickPhase: 'boarding',     // 'boarding' | 'answering'
+                seatedList: [],            // [{ speciesId, role }]
+                landingFx: { seat: null, num: null, waveFive: false }
+            }
+        };
+
+        function getCurrentProblem() {
+            return store.session.queue[store.session.index] || null;
+        }
+        function t(key) {
+            return COPY[store.app.themeMode][key] || key;
+        }
+
+        // ============================================================
+        // 3. AUDIO SERVICE (Web Audio API + Web Speech API)
+        // ============================================================
+        const AudioService = (() => {
+            let audioCtx = null;
+            const SCALE_FREQS = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25];
+
+            function ensureAudio() {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(e => console.warn('[AudioService]', e));
+                }
+            }
+
+            function playTone(freq, dur = 0.14, type = 'sine', gainVal = 0.14) {
+                if (!store.app.sfxEnabled) return;
+                ensureAudio();
+                if (!audioCtx) return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + dur);
+                } catch (e) {
+                    console.warn('[AudioService]', e);
+                }
+            }
+
+            function playCountNote(countIdx) {
+                const idx = Math.max(0, Math.min(9, countIdx - 1));
+                playTone(SCALE_FREQS[idx], 0.18, store.app.themeMode === 'kids' ? 'triangle' : 'sine', 0.16);
+            }
+
+            function playSnap() {
+                playTone(store.app.themeMode === 'kids' ? 587.33 : 480, 0.08, 'sine', 0.1);
+            }
+
+            function playPickup() {
+                playTone(store.app.themeMode === 'kids' ? 440 : 392, 0.06, 'sine', 0.09);
+            }
+
+            function playGentleWarn() {
+                playTone(196, 0.14, 'sine', 0.12);
+                setTimeout(() => playTone(174.6, 0.18, 'sine', 0.1), 110);
+            }
+
+            function playStageStepChime() {
+                const isKids = store.app.themeMode === 'kids';
+                const notes = isKids ? [440, 554.37, 659.25] : [392, 493.88];
+                notes.forEach((f, i) => setTimeout(() => playTone(f, 0.18, isKids ? 'triangle' : 'sine', 0.12), i * 80));
+            }
+
+            function playSuccessChime() {
+                const isKids = store.app.themeMode === 'kids';
+                const notes = isKids ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+                notes.forEach((f, i) => setTimeout(() => playTone(f, 0.22, isKids ? 'triangle' : 'sine', 0.13), i * 85));
+            }
+
+            function playBusDepartSound() {
+                if (!store.app.sfxEnabled) return;
+                ensureAudio();
+                if (!audioCtx) return;
+                try {
+                    const now = audioCtx.currentTime;
+                    const isKids = store.app.themeMode === 'kids';
+
+                    const hornFreqs = isKids ? [392.0, 493.88] : [329.63, 415.30];
+                    const hornCutoff = isKids ? 1550 : 1150;
+                    const hornGainPeak = isKids ? 0.095 : 0.065;
+                    [{ start: 0.00, end: 0.11 }, { start: 0.15, end: 0.35 }].forEach(({ start, end }) => {
+                        const s = now + start;
+                        const e = now + end;
+                        const filter = audioCtx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(hornCutoff, s);
+                        filter.Q.setValueAtTime(1.8, s);
+
+                        const g = audioCtx.createGain();
+                        g.gain.setValueAtTime(0.0001, s);
+                        g.gain.linearRampToValueAtTime(hornGainPeak, s + 0.015);
+                        g.gain.setValueAtTime(hornGainPeak, Math.max(s + 0.016, e - 0.025));
+                        g.gain.exponentialRampToValueAtTime(0.0001, e);
+
+                        filter.connect(g);
+                        g.connect(audioCtx.destination);
+
+                        hornFreqs.forEach(freq => {
+                            const osc = audioCtx.createOscillator();
+                            osc.type = 'sawtooth';
+                            osc.frequency.setValueAtTime(freq, s);
+                            osc.connect(filter);
+                            osc.start(s);
+                            osc.stop(e + 0.01);
+                        });
+                    });
+
+                    const engStart = now + 0.24;
+                    const engEnd = now + 0.78;
+                    const engPeak = isKids ? 0.11 : 0.075;
+
+                    const engFilter = audioCtx.createBiquadFilter();
+                    engFilter.type = 'lowpass';
+                    engFilter.frequency.setValueAtTime(240, engStart);
+                    engFilter.frequency.exponentialRampToValueAtTime(620, engStart + 0.28);
+                    engFilter.frequency.exponentialRampToValueAtTime(300, engEnd);
+
+                    const engGain = audioCtx.createGain();
+                    engGain.gain.setValueAtTime(0.0001, engStart);
+                    engGain.gain.linearRampToValueAtTime(engPeak, engStart + 0.07);
+                    engGain.gain.setValueAtTime(engPeak * 0.85, engStart + 0.28);
+                    engGain.gain.exponentialRampToValueAtTime(0.0001, engEnd);
+
+                    engFilter.connect(engGain);
+                    engGain.connect(audioCtx.destination);
+
+                    const oscBase = audioCtx.createOscillator();
+                    oscBase.type = 'sawtooth';
+                    oscBase.frequency.setValueAtTime(72, engStart);
+                    oscBase.frequency.exponentialRampToValueAtTime(138, engStart + 0.28);
+                    oscBase.frequency.exponentialRampToValueAtTime(112, engEnd);
+                    oscBase.connect(engFilter);
+                    oscBase.start(engStart);
+                    oscBase.stop(engEnd + 0.01);
+
+                    const oscHarm = audioCtx.createOscillator();
+                    oscHarm.type = 'triangle';
+                    oscHarm.frequency.setValueAtTime(144, engStart);
+                    oscHarm.frequency.exponentialRampToValueAtTime(276, engStart + 0.28);
+                    oscHarm.frequency.exponentialRampToValueAtTime(224, engEnd);
+                    const harmGain = audioCtx.createGain();
+                    harmGain.gain.setValueAtTime(0.55, engStart);
+                    oscHarm.connect(harmGain);
+                    harmGain.connect(engFilter);
+                    oscHarm.start(engStart);
+                    oscHarm.stop(engEnd + 0.01);
+
+                    const noiseDur = 0.52;
+                    const bufSize = Math.max(1, Math.floor(audioCtx.sampleRate * noiseDur));
+                    const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+                    const data = noiseBuf.getChannelData(0);
+                    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+                    const noiseSrc = audioCtx.createBufferSource();
+                    noiseSrc.buffer = noiseBuf;
+
+                    const noiseFilter = audioCtx.createBiquadFilter();
+                    noiseFilter.type = 'bandpass';
+                    noiseFilter.frequency.setValueAtTime(350, engStart);
+                    noiseFilter.frequency.exponentialRampToValueAtTime(950, engStart + 0.26);
+                    noiseFilter.frequency.exponentialRampToValueAtTime(420, engEnd);
+                    noiseFilter.Q.setValueAtTime(1.2, engStart);
+
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.0001, engStart);
+                    noiseGain.gain.linearRampToValueAtTime(isKids ? 0.04 : 0.025, engStart + 0.12);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.0001, engEnd);
+
+                    noiseSrc.connect(noiseFilter);
+                    noiseFilter.connect(noiseGain);
+                    noiseGain.connect(audioCtx.destination);
+                    noiseSrc.start(engStart);
+                    noiseSrc.stop(engEnd);
+                } catch (e) {
+                    console.warn('[AudioService]', e);
+                }
+            }
+
+            function stopSpeech() {
+                if (!('speechSynthesis' in window)) return;
+                try { window.speechSynthesis.cancel(); } catch (e) { }
+            }
+
+            function speakText(text, force = false) {
+                if (!force && !store.app.speechEnabled) return;
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const ut = new SpeechSynthesisUtterance(text);
+                    ut.lang = 'ja-JP';
+                    ut.rate = store.app.themeMode === 'kids' ? 0.95 : 1.05;
+                    ut.pitch = store.app.themeMode === 'kids' ? 1.15 : 1.0;
+                    window.speechSynthesis.speak(ut);
+                } catch (e) { }
+            }
+
+            function speakNumber(n, force = false) {
+                if (n >= 1 && n <= 10) speakText(NUMBER_WORDS[n], force);
+            }
+
+            return {
+                playCountNote,
+                playSnap,
+                playPickup,
+                playGentleWarn,
+                playStageStepChime,
+                playSuccessChime,
+                playBusDepartSound,
+                stopSpeech,
+                speakText,
+                speakNumber
+            };
+        })();
+
+        function launchConfetti() {
+            if (store.app.themeMode !== 'kids') return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const layer = document.getElementById('confettiLayer');
+            const colors = ['#38BDF8', '#FB923C', '#34D399', '#FBBF24', '#F472B6'];
+            for (let i = 0; i < 22; i++) {
+                const dot = document.createElement('div');
+                dot.style.position = 'absolute';
+                dot.style.left = (15 + Math.random() * 70) + '%';
+                dot.style.top = '32%';
+                dot.style.width = (8 + Math.random() * 6) + 'px';
+                dot.style.height = (8 + Math.random() * 6) + 'px';
+                dot.style.borderRadius = Math.random() > 0.5 ? '9999px' : '3px';
+                dot.style.backgroundColor = colors[i % colors.length];
+                dot.style.transition = 'transform 0.9s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.9s ease';
+                layer.appendChild(dot);
+                requestAnimationFrame(() => {
+                    const dx = (Math.random() - 0.5) * 280;
+                    const dy = -100 - Math.random() * 150;
+                    dot.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.random() * 360}deg)`;
+                    dot.style.opacity = '0';
+                });
+                setTimeout(() => dot.remove(), 950);
+            }
+        }
+
+        function triggerLandingFX(seatIdx, displayNum, forceWaveFive = false) {
+            store.session.landingFx.seat = seatIdx;
+            store.session.landingFx.num = displayNum;
+            store.session.busAnim = 'bouncing';
+            store.session.landingFx.waveFive = forceWaveFive || (seatIdx === 5);
+            TimerManager.setNamed('landingFx', () => {
+                if (store.session.busAnim === 'bouncing') store.session.busAnim = 'idle';
+                store.session.landingFx.seat = null;
+                store.session.landingFx.num = null;
+                store.session.landingFx.waveFive = false;
+            }, 860);
+        }
+
+        // ============================================================
+        // 4. VISUAL RENDERERS (Passenger & Species Animal/Shape)
+        // ============================================================
+        function getShapeSVGMarkup(shape, fill, stroke, strokeDash = '') {
+            const dashAttr = strokeDash ? `stroke-dasharray="${strokeDash}"` : '';
+            switch (shape) {
+                case 'circle':
+                    return `<circle cx="24" cy="24" r="17" fill="${fill}" stroke="${stroke}" stroke-width="3.2" ${dashAttr}/>`;
+                case 'triangle':
+                    return `<polygon points="24,6 42,39 6,39" stroke-linejoin="round" fill="${fill}" stroke="${stroke}" stroke-width="3.2" ${dashAttr}/>`;
+                case 'square':
+                    return `<rect x="8" y="8" width="32" height="32" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="3.2" ${dashAttr}/>`;
+                case 'star':
+                    return `<polygon points="24,5 29.6,16.8 42.6,18.6 33.1,27.8 35.4,40.8 24,34.6 12.6,40.8 14.9,27.8 5.4,18.6 18.4,16.8" stroke-linejoin="round" fill="${fill}" stroke="${stroke}" stroke-width="2.8" ${dashAttr}/>`;
+                case 'diamond':
+                    return `<polygon points="24,5 42,24 24,43 6,24" stroke-linejoin="round" fill="${fill}" stroke="${stroke}" stroke-width="3.2" ${dashAttr}/>`;
+                case 'hexagon':
+                    return `<polygon points="24,5 40.5,14.5 40.5,33.5 24,43 7.5,33.5 7.5,14.5" stroke-linejoin="round" fill="${fill}" stroke="${stroke}" stroke-width="3.2" ${dashAttr}/>`;
+                case 'cross':
+                    return `<path d="M18 6 H30 V18 H42 V30 H30 V42 H18 V30 H6 V18 H18 Z" stroke-linejoin="round" fill="${fill}" stroke="${stroke}" stroke-width="3" ${dashAttr}/>`;
+                case 'triDown':
+                default:
+                    return `<polygon points="6,9 42,9 24,41" stroke-linejoin="round" fill="${fill}" stroke="${stroke}" stroke-width="3.2" ${dashAttr}/>`;
+            }
+        }
+
+        function renderMiniShapeIcon(shape, fill = '#475569', stroke = '#1E293B') {
+            return `<svg viewBox="0 0 48 48" class="w-5 h-5 inline-block align-middle shrink-0">${getShapeSVGMarkup(shape, fill, stroke)}</svg>`;
+        }
+
+        function renderSpeciesVisual(speciesId, { role = 'blue', neutral = false, compact = false, overflow = false, sizeClass = '' } = {}) {
+            const sp = SPECIES_MAP[speciesId] || SPECIES_CATALOG[0];
+            const isKids = store.app.themeMode === 'kids';
+            const colorMode = store.app.colorMode;
+
+            if (isKids) {
+                const emojiSize = sizeClass || (compact ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-[44px]');
+                const showPlus = !neutral && role === 'orange' && !compact && colorMode !== 'off';
+                const plusBadge = showPlus
+                    ? `<span class="absolute -bottom-0.5 -right-1.5 w-5 h-5 rounded-full bg-orange-500 border-2 border-white text-white text-[10px] font-black flex items-center justify-center shadow-sm">＋</span>`
+                    : '';
+                return `
+                    <div class="inline-flex items-center justify-center leading-none relative select-none ${emojiSize} ${overflow ? 'animate-overflow' : ''} drop-shadow-[0_3px_2px_rgba(15,23,42,0.16)]">
+                        <span>${sp.emoji}</span>
+                        ${plusBadge}
+                    </div>
+                `;
+            }
+
+            // Concept Mode: geometric SVG shapes
+            let fill = '#475569';
+            let stroke = '#1E293B';
+            let dash = '';
+            if (!neutral) {
+                if (colorMode === 'off') {
+                    fill = '#94A3B8';
+                    stroke = '#475569';
+                    dash = role === 'orange' ? '4 2.5' : '';
+                } else if (colorMode === 'dim') {
+                    fill = role === 'orange' ? '#FDBA74' : '#7DD3FC';
+                    stroke = '#64748B';
+                    dash = role === 'orange' ? '4 2.5' : '';
+                } else {
+                    fill = role === 'orange' ? '#F97316' : '#0EA5E9';
+                    stroke = role === 'orange' ? '#C2410C' : '#0369A1';
+                    dash = role === 'orange' ? '4 2.5' : '';
+                }
+            }
+            const sz = sizeClass || (compact ? 'w-7 h-7 sm:w-8 sm:h-8' : 'w-11 h-11 sm:w-12 sm:h-12');
+            return `
+                <svg viewBox="0 0 48 48" class="${sz} ${overflow ? 'animate-overflow' : ''} inline-block shrink-0" role="img" aria-label="${sp.nameConcept}">
+                    ${getShapeSVGMarkup(sp.shape, fill, stroke, dash)}
+                </svg>
+            `;
+        }
+
+        function renderPassengerSVG(role, idx, { compact = false, overflow = false } = {}) {
+            const colorMode = store.app.colorMode;
+            let fill = '#0EA5E9';
+            let stroke = '#0369A1';
+            if (role === 'orange') {
+                fill = '#F97316';
+                stroke = '#C2410C';
+            }
+            if (colorMode === 'dim') {
+                fill = role === 'orange' ? '#FDBA74' : '#7DD3FC';
+                stroke = '#64748B';
+            } else if (colorMode === 'off') {
+                fill = '#94A3B8';
+                stroke = '#475569';
+            }
+
+            if (store.app.themeMode === 'concept') {
+                const sz = compact ? 'w-8 h-9' : 'w-11 h-12 sm:w-12 sm:h-[52px]';
+                const bodyMark = role === 'orange'
+                    ? `<polygon points="22,29 26.5,37 17.5,37" fill="rgba(255,255,255,0.88)"/>`
+                    : `<circle cx="22" cy="33.5" r="3.4" fill="rgba(255,255,255,0.86)"/>`;
+                return `
+                    <svg viewBox="0 0 44 48" class="${sz} ${overflow ? 'animate-overflow' : ''}">
+                        <ellipse cx="22" cy="43" rx="12" ry="3.2" fill="rgba(15,23,42,0.16)"/>
+                        <path d="M11 40 C11 28, 13.5 23.5, 22 23.5 C30.5 23.5, 33 28, 33 40 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.4" ${role === 'orange' ? 'stroke-dasharray="4 2"' : ''}/>
+                        <circle cx="22" cy="13.5" r="8.8" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+                        ${bodyMark}
+                    </svg>
+                `;
+            }
+
+            const animal = KIDS_ANIMALS[idx % KIDS_ANIMALS.length];
+            const emojiSize = compact ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-[44px]';
+            const plusBadge = (role === 'orange' && !compact && colorMode !== 'off')
+                ? `<span class="absolute -bottom-0.5 -right-1.5 w-5 h-5 rounded-full bg-orange-500 border-2 border-white text-white text-[10px] font-black flex items-center justify-center shadow-sm">＋</span>`
+                : '';
+            return `
+                <div class="inline-flex items-center justify-center leading-none relative select-none ${emojiSize} ${overflow ? 'animate-overflow' : ''} drop-shadow-[0_3px_2px_rgba(15,23,42,0.16)]">
+                    <span>${animal}</span>
+                    ${plusBadge}
+                </div>
+            `;
+        }
+
+        function renderSpeciesBadgeLabel(speciesId, role) {
+            const isKids = store.app.themeMode === 'kids';
+            const sp = SPECIES_MAP[speciesId] || SPECIES_CATALOG[0];
+            if (isKids) {
+                return `<span class="inline-flex items-center gap-1">${sp.emoji}<span>${sp.nameKids}</span></span>`;
+            }
+            const fill = role === 'orange' ? '#F97316' : '#0EA5E9';
+            const stroke = role === 'orange' ? '#C2410C' : '#0369A1';
+            return `<span class="inline-flex items-center gap-1">${renderMiniShapeIcon(sp.shape, fill, stroke)}<span>${sp.nameConcept}</span></span>`;
+        }
+
+        function renderRoleBadgeClasses(role) {
+            const cm = store.app.colorMode;
+            if (cm === 'off') return 'bg-slate-600 text-white';
+            if (cm === 'dim') return role === 'orange' ? 'bg-orange-300 text-slate-900' : 'bg-sky-300 text-slate-900';
+            return role === 'orange' ? 'bg-orange-500 text-white' : 'bg-sky-500 text-white';
+        }
+
+        // ============================================================
+        // 5. PROBLEM QUEUE GENERATION (Single & Mix)
+        // ============================================================
+        function pickNextStyleId(pool, recent) {
+            if (pool.length <= 1) return pool[0];
+            // 同じスタイルが3回連続しないように避ける
+            const last = recent[recent.length - 1];
+            const secondLast = recent[recent.length - 2];
+            let candidates = pool;
+            if (last && last === secondLast) {
+                const filtered = pool.filter(id => id !== last);
+                if (filtered.length > 0) candidates = filtered;
+            } else if (pool.length >= 3 && last) {
+                // 3種以上なら直前と違うスタイルを優先
+                const filtered = pool.filter(id => id !== last);
+                if (filtered.length > 0) candidates = filtered;
+            }
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+
+        function buildSessionQueue() {
+            const pool = store.session.activePool;
+            const isSet = store.app.playLength === 'set5';
+            store.session.recentStyleIds = [];
+
+            if (!isSet) {
+                const styleId = pickNextStyleId(pool, []);
+                store.session.recentStyleIds.push(styleId);
+                store.session.queue = [STYLE_MAP[styleId].generate(null, 0)];
+                return;
+            }
+
+            const q = [];
+            let prev = null;
+            if (store.session.playMode === 'single') {
+                const styleId = pool[0];
+                const def = STYLE_MAP[styleId];
+                // make_five / make_ten の5問セットは left / right 両方を必ず含める
+                let sidePlan = null;
+                if (styleId === 'make_five' || styleId === 'make_ten') {
+                    sidePlan = shuffle(['right', 'left', 'right', 'left', Math.random() < 0.5 ? 'right' : 'left']);
+                }
+                for (let i = 0; i < SET_LENGTH; i++) {
+                    const p = def.generate(prev, i, sidePlan ? sidePlan[i] : null);
+                    q.push(p);
+                    prev = p;
+                }
+            } else {
+                // ミックス5問：選択スタイルをできるだけ満遍なく混ぜつつシャッフル
+                const styleOrder = [];
+                const shuffledPool = shuffle(pool);
+                for (let i = 0; i < SET_LENGTH; i++) {
+                    if (i < shuffledPool.length) styleOrder.push(shuffledPool[i]);
+                    else styleOrder.push(pickNextStyleId(pool, styleOrder));
+                }
+                const finalOrder = shuffle(styleOrder);
+                // 補数系が出るたびに left/right を交互に割り当てて両パターンに触れやすくする
+                let compCounter = 0;
+                for (let i = 0; i < SET_LENGTH; i++) {
+                    const sId = finalOrder[i];
+                    let forcedSide = null;
+                    if (sId === 'make_five' || sId === 'make_ten') {
+                        forcedSide = (compCounter % 2 === 0) ? 'right' : 'left';
+                        compCounter++;
+                    }
+                    const p = STYLE_MAP[sId].generate(prev, i, forcedSide);
+                    q.push(p);
+                    prev = p;
+                }
+            }
+            store.session.queue = q;
+        }
+
+        function resetProblemState() {
+            store.session.hintBusOpen = false;
+            store.session.revealedAnswerScene = false;
+            store.session.stageComplete = false;
+            store.session.feedback = null;
+            store.session.selectedNumber = null;
+            store.session.pickPhase = 'boarding';
+            store.session.seatedList = [];
+            store.session.landingFx = { seat: null, num: null, waveFive: false };
+        }
+
+        function startPlaySession({ mode, styleIds }) {
+            TimerManager.clearSession();
+            AudioService.stopSpeech();
+            const validIds = styleIds.filter(id => STYLE_MAP[id]);
+            if (validIds.length === 0) return;
+
+            store.app.screen = 'play';
+            store.app.menuOpen = false;
+            store.app.clearOpen = false;
+            store.session.playMode = mode;
+            store.session.activePool = [...validIds];
+            store.session.index = 0;
+            store.session.solvedCount = 0;
+            store.session.streak = 0;
+            store.session.busAnim = 'idle';
+            buildSessionQueue();
+            resetProblemState();
+            AudioService.playSnap();
+            render();
+        }
+
+        // ============================================================
+        // 6. SHARED UI COMPONENTS (0px Shift, Button Color Separation)
+        // ============================================================
+        function renderFeedbackToast(feedback, posClass = '-top-9') {
+            if (!feedback) return '';
+            const toneCls = feedback.type === 'ok'
+                ? 'bg-emerald-500 border-emerald-700 text-white'
+                : 'bg-rose-500 border-rose-700 text-white';
+            return `
+                <div class="absolute ${posClass} left-1/2 -translate-x-1/2 z-30 animate-pop whitespace-nowrap px-4 py-1.5 rounded-full border-2 text-sm sm:text-base font-black shadow-lg flex items-center gap-2 ${toneCls}">
+                    <span>${feedback.text}</span>
+                </div>
+            `;
+        }
+
+        function renderInstructionBubble(text, { accent = 'orange' } = {}) {
+            const isKids = store.app.themeMode === 'kids';
+            const borderCls = accent === 'sky' ? 'border-sky-400' : (accent === 'emerald' ? 'border-emerald-400' : 'border-orange-400');
+            if (isKids) {
+                const avCls = accent === 'sky' ? 'bg-sky-100 border-sky-400' : (accent === 'emerald' ? 'bg-emerald-100 border-emerald-400' : 'bg-orange-100 border-orange-400');
+                return `
+                    <div class="flex items-center justify-center gap-2.5 sm:gap-3.5 max-w-3xl">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full border-[3px] ${avCls} flex items-center justify-center text-xl sm:text-2xl shadow-sm shrink-0" aria-hidden="true">🧑‍✈️</div>
+                        <div class="speech-bubble-box px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl bg-white/95 border-[3px] ${borderCls} shadow-md text-slate-800 text-base sm:text-lg font-black leading-snug text-center">
+                            ${text}
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="flex items-center justify-center gap-2.5 max-w-3xl">
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[11px] font-black tracking-wide shrink-0">手順</span>
+                    <div class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl bg-white/95 border-2 border-slate-400 shadow-sm text-slate-800 text-base sm:text-lg font-black leading-snug text-center">
+                        ${text}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderColorHintToggle() {
+            const isKids = store.app.themeMode === 'kids';
+            const colorOpts = isKids
+                ? [['std', 'いろ あり'], ['dim', 'うすめ'], ['off', 'なし']]
+                : [['std', '色あり'], ['dim', '薄め'], ['off', '色なし']];
+            return `
+                <div class="hidden sm:flex items-center bg-white/90 p-1 rounded-2xl border-2 border-slate-300 gap-1">
+                    ${colorOpts.map(([m, label]) => `
+                        <button data-action="set-color-mode" data-mode="${m}" class="px-2.5 py-1 rounded-xl text-[11px] font-black ${store.app.colorMode === m ? 'bg-amber-400 text-amber-950' : 'text-slate-600'}">${label}</button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderMentalBusStage({ showBus, busHTML = '', showCloseBtn = false }) {
+            if (!showBus) {
+                const warnRing = store.session.feedback?.type === 'warn'
+                    ? 'ring-4 ring-amber-300 border-amber-500 bg-amber-50'
+                    : 'border-slate-300 bg-white/95 hover:bg-white';
+                return `
+                    <div class="relative w-full max-w-2xl mx-auto h-[238px] sm:h-[296px] flex flex-col items-center justify-center">
+                        ${renderFeedbackToast(store.session.feedback, 'top-3 sm:top-6')}
+                        <button data-action="toggle-hint-bus" class="game-btn px-6 py-3 sm:px-8 sm:py-4 rounded-3xl border-[3px] border-b-[5px] ${warnRing} shadow-xl flex items-center gap-2.5 sm:gap-3 text-base sm:text-xl font-black text-slate-800 animate-pop">
+                            <span class="px-2.5 py-1 rounded-xl bg-amber-300 text-amber-950 text-xs font-black">💡 ヒント</span>
+                            <span>🚌 ${t('busHintOpen')}</span>
+                        </button>
+                    </div>
+                `;
+            }
+            const hintCloseBtn = showCloseBtn ? `
+                <button data-action="toggle-hint-bus" class="game-btn px-5 py-2 rounded-2xl bg-white/95 hover:bg-slate-50 border-2 border-slate-400 text-slate-700 text-xs sm:text-sm font-black shadow flex items-center gap-1.5">
+                    <span>🙈</span><span>${t('busHintClose')}</span>
+                </button>
+            ` : '';
+            return `
+                <div class="relative w-full max-w-2xl mx-auto h-[238px] sm:h-[296px] flex flex-col items-center justify-center">
+                    ${busHTML}
+                    <div class="h-[46px] flex items-center justify-center shrink-0 mt-1">
+                        ${hintCloseBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBusVehicle({
+            busSize = 10,
+            slotsHTML = [],
+            fullHighlight = false,
+            shakeBus = false
+        }) {
+            const isKids = store.app.themeMode === 'kids';
+            let animCls = '';
+            if (store.session.busAnim === 'departing') animCls = 'animate-depart';
+            else if (store.session.busAnim === 'arriving') animCls = 'animate-arrive';
+            else if (store.session.busAnim === 'bouncing') animCls = 'animate-bus-bounce';
+            const shakeCls = shakeBus ? 'animate-shake' : '';
+
+            const bodyStyle = isKids
+                ? 'bg-gradient-to-b from-amber-300 via-amber-200 to-amber-300 border-4 border-amber-500 rounded-[32px] shadow-[0_10px_0_#D97706,0_18px_28px_rgba(15,23,42,0.28)]'
+                : 'bg-gradient-to-b from-slate-100 to-slate-200 border-[3px] border-slate-400 rounded-[26px] shadow-[0_10px_0_#64748B,0_18px_28px_rgba(15,23,42,0.3)]';
+
+            const row1 = slotsHTML.slice(0, 5).join('');
+            const row2 = busSize === 10 ? slotsHTML.slice(5, 10).join('') : '';
+
+            const fullBadge = fullHighlight ? `
+                <div class="absolute -top-3.5 sm:-top-8 right-3 sm:right-2 z-30 animate-pop px-3.5 py-1 rounded-full bg-amber-300 border-2 border-amber-500 text-amber-950 text-xs sm:text-sm font-black shadow-md">
+                    ✨ ${fullHighlight === 'five' ? t('fullFive') : t('fullTen')}
+                </div>
+            ` : '';
+
+            return `
+                <div class="relative w-full max-w-2xl mx-auto ${animCls} ${shakeCls}">
+                    ${renderFeedbackToast(store.session.feedback, '-top-3.5 sm:-top-9')}
+                    ${fullBadge}
+
+                    <div id="busDropZone" class="${bodyStyle} p-3 sm:p-3.5 relative transition-shadow duration-150">
+                        <div class="flex items-stretch gap-2.5 sm:gap-3.5">
+                            <div class="flex-1 bg-white/75 rounded-2xl p-2 sm:p-2.5 border-2 ${isKids ? 'border-amber-400/70' : 'border-slate-300'} flex flex-col gap-2 relative">
+                                <div class="grid grid-cols-5 gap-2 sm:gap-2.5">
+                                    ${row1}
+                                </div>
+                                ${busSize === 10 ? `
+                                    <div class="grid grid-cols-5 gap-2 sm:gap-2.5 pt-2 border-t-2 border-dashed ${isKids ? 'border-amber-400' : 'border-slate-400'}">
+                                        ${row2}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="hidden sm:flex flex-col items-center justify-between w-9 py-2 rounded-2xl ${isKids ? 'bg-sky-400 border-2 border-sky-600' : 'bg-slate-600 border-2 border-slate-700'} shadow-inner" aria-hidden="true">
+                                <div class="w-3 h-3 rounded-full bg-amber-300 shadow"></div>
+                                <div class="w-1.5 h-12 rounded-full bg-white/40"></div>
+                                <div class="w-3 h-3 rounded-full bg-amber-300 shadow"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between px-12 -mt-1.5 pointer-events-none" aria-hidden="true">
+                        <div class="w-12 h-3.5 rounded-b-full bg-slate-800 border-b-2 border-slate-950 shadow"></div>
+                        <div class="w-12 h-3.5 rounded-b-full bg-slate-800 border-b-2 border-slate-950 shadow"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function makeSeatSlot({
+            occupied = false,
+            role = 'blue',
+            seatNumber = 1,
+            speciesId = null,
+            busSize = 10,
+            warn = false,
+            dashedTarget = null, // 'blue' | 'orange' | null
+            isNextSeat = false,
+            dragConfig = null,
+            animClass = '',
+            customContent = null
+        }) {
+            const isKids = store.app.themeMode === 'kids';
+            const colorMode = store.app.colorMode;
+            const heightCls = busSize === 5 ? 'h-[86px] sm:h-[98px]' : 'h-[70px] sm:h-[80px]';
+
+            let baseBorder = isKids ? 'border-amber-400/70 bg-white' : 'border-slate-300 bg-slate-50';
+            if (occupied) {
+                if (colorMode === 'off') baseBorder = 'border-slate-500 bg-slate-100';
+                else if (role === 'orange') baseBorder = 'border-orange-500 border-dashed bg-orange-50';
+                else baseBorder = 'border-sky-500 bg-sky-50';
+            } else if (dashedTarget === 'blue') {
+                baseBorder = colorMode === 'off' ? 'border-slate-400 border-dashed bg-slate-100' : 'border-sky-500 border-dashed bg-sky-50/80';
+            } else if (dashedTarget === 'orange') {
+                baseBorder = colorMode === 'off' ? 'border-slate-400 border-dashed bg-slate-100' : 'border-orange-500 border-dashed bg-orange-50/80';
+            }
+            if (warn) baseBorder = 'border-rose-500 bg-rose-100 seat-warn-pulse';
+
+            const waveCls = (store.session.landingFx.waveFive && seatNumber <= 5) ? 'animate-five-wave' : '';
+            const waveDelay = (store.session.landingFx.waveFive && seatNumber <= 5) ? `style="animation-delay: ${(seatNumber - 1) * 55}ms;"` : '';
+
+            const isMilestone = (seatNumber === 5 || seatNumber === 10);
+            const badgeBg = isMilestone
+                ? 'bg-amber-400 text-amber-950 border-amber-500'
+                : (occupied
+                    ? (role === 'orange' ? 'bg-orange-500 text-white border-orange-600' : 'bg-sky-600 text-white border-sky-700')
+                    : 'bg-slate-200 text-slate-700 border-slate-300');
+
+            const topBadge = occupied ? `
+                <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full border text-xs font-black leading-none shadow-sm z-10 ${badgeBg}">
+                    ${seatNumber}
+                </span>
+            ` : '';
+
+            const emptyLabel = dashedTarget
+                ? `<span class="text-xl sm:text-2xl font-black ${colorMode === 'off' ? 'text-slate-500' : (dashedTarget === 'blue' ? 'text-sky-500' : 'text-orange-500')}">？</span>`
+                : `<span class="text-2xl sm:text-3xl font-black ${warn ? 'text-rose-600' : (isMilestone ? 'text-amber-500' : 'text-slate-400')}">${seatNumber}</span>`;
+
+            const landingPop = (store.session.landingFx.seat === seatNumber && store.session.landingFx.num) ? `
+                <span class="absolute -top-7 left-1/2 pointer-events-none z-40 text-3xl sm:text-4xl font-black text-amber-500 drop-shadow-[0_2px_0_#fff] animate-float-num">
+                    ${store.session.landingFx.num}!
+                </span>
+            ` : '';
+
+            const dragAttr = dragConfig
+                ? `data-drag-action="${dragConfig.action}" data-drag-role="${dragConfig.role}" data-drag-species="${dragConfig.speciesId || ''}" data-drag-seat-idx="${dragConfig.seatIdx}" data-key-action="${dragConfig.keyAction || ''}" role="button" tabindex="0" aria-label="座席 ${seatNumber} から降ろす"`
+                : '';
+            const nextAttr = isNextSeat ? 'data-next-seat="true"' : '';
+            const cursorCls = dragConfig ? 'drag-token hover:scale-[1.03]' : '';
+
+            let innerHTML = emptyLabel;
+            if (occupied) {
+                innerHTML = customContent || (speciesId
+                    ? `<div class="${animClass}">${renderSpeciesVisual(speciesId, { role })}</div>`
+                    : `<div class="${animClass}">${renderPassengerSVG(role, seatNumber - 1)}</div>`);
+            }
+
+            return `
+                <div ${dragAttr} ${nextAttr} ${waveDelay} class="${heightCls} ${waveCls} rounded-2xl border-[2.5px] ${baseBorder} ${cursorCls} flex flex-col items-center justify-center relative select-none transition-all duration-150">
+                    ${topBadge}
+                    ${landingPop}
+                    ${innerHTML}
+                </div>
+            `;
+        }
+
+        function renderNumberPadWithDepart({
+            selectedValue = null,
+            padLocked = false,
+            departDisabled = false,
+            accent = 'emerald', // 'emerald' | 'sky' | 'orange'
+            extraTopHTML = ''
+        }) {
+            const colorMode = store.app.colorMode;
+            let pickedCls = 'bg-emerald-500 border-emerald-700 text-white scale-110';
+            let hoverCls = 'hover:border-emerald-400';
+            if (colorMode !== 'off') {
+                if (accent === 'sky') {
+                    pickedCls = 'bg-sky-500 border-sky-700 text-white scale-110';
+                    hoverCls = 'hover:border-sky-400';
+                } else if (accent === 'orange') {
+                    pickedCls = 'bg-orange-500 border-orange-700 text-white scale-110';
+                    hoverCls = 'hover:border-orange-400';
+                }
+            }
+            const idleCls = `bg-white border-slate-300 text-slate-800 ${hoverCls} disabled:opacity-40 disabled:cursor-not-allowed`;
+
+            const buttonsHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => {
+                const isSelected = selectedValue === n;
+                const isDisabled = padLocked && !isSelected;
+                const cls = isSelected ? pickedCls : idleCls;
+                return `
+                    <button data-action="select-number" data-value="${n}" ${isDisabled ? 'disabled' : ''} class="game-btn w-full h-11 sm:w-14 sm:h-14 rounded-2xl border-2 border-b-4 font-black text-xl sm:text-2xl transition shadow ${cls}">
+                        ${n}
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="h-10 flex items-center justify-center shrink-0">
+                    ${extraTopHTML}
+                </div>
+                <div class="grid grid-cols-5 sm:flex sm:flex-wrap justify-center gap-1.5 sm:gap-2 w-full max-w-[340px] sm:max-w-none">
+                    ${buttonsHTML}
+                </div>
+                <div class="flex items-center justify-center">
+                    <button data-action="check-answer" ${departDisabled ? 'disabled' : ''} class="game-btn px-8 py-2.5 sm:px-10 sm:py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 border-b-[5px] border-emerald-700 text-white font-black text-lg sm:text-xl shadow-lg disabled:opacity-40 disabled:cursor-not-allowed">
+                        ✨ ${t('depart')}
+                    </button>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 7. MAIN RENDER PIPELINE & HOME SCREEN
+        // ============================================================
+        function applyThemeBackground() {
+            document.body.classList.toggle('theme-kids', store.app.themeMode === 'kids');
+            document.body.classList.toggle('theme-concept', store.app.themeMode === 'concept');
+        }
+
+        function render() {
+            applyThemeBackground();
+            renderHUD();
+
+            const homeEl = document.getElementById('homeScreen');
+            const playEl = document.getElementById('playCanvas');
+            if (store.app.screen === 'home') {
+                homeEl.classList.remove('hidden');
+                homeEl.classList.add('flex');
+                playEl.classList.add('hidden');
+                playEl.classList.remove('flex');
+                renderHomeScreen();
+            } else {
+                homeEl.classList.add('hidden');
+                homeEl.classList.remove('flex');
+                playEl.classList.remove('hidden');
+                playEl.classList.add('flex');
+                renderPlayCanvas();
+            }
+
+            renderMenuModal();
+            renderClearModal();
+        }
+
+        function renderHUD() {
+            const isKids = store.app.themeMode === 'kids';
+            const isHome = store.app.screen === 'home';
+
+            const homeBtn = document.getElementById('hudHomeBtn');
+            const menuBtn = document.getElementById('menuOpenBtn');
+            const brandPill = document.getElementById('hudBrandPill');
+            const stylePill = document.getElementById('hudStylePill');
+            const dotsEl = document.getElementById('hudProgressDots');
+            const themeGroup = document.getElementById('themeToggleGroup');
+
+            homeBtn.classList.toggle('hidden', isHome);
+            homeBtn.classList.toggle('flex', !isHome);
+            menuBtn.classList.toggle('hidden', isHome);
+            menuBtn.classList.toggle('flex', !isHome);
+            brandPill.classList.toggle('hidden', !isHome);
+            brandPill.classList.toggle('flex', isHome);
+            themeGroup.classList.toggle('hidden', !isHome);
+            themeGroup.classList.toggle('flex', isHome);
+
+            document.getElementById('hudBrandTitle').textContent = t('brandTitle');
+
+            if (!isHome) {
+                const modeText = store.session.playMode === 'mix'
+                    ? (isKids ? `ランダム (${store.session.activePool.length}しゅ)` : `ミックス (${store.session.activePool.length}種)`)
+                    : `${STYLE_MAP[store.session.activePool[0]].numBadge} ${isKids ? STYLE_MAP[store.session.activePool[0]].shortKids : STYLE_MAP[store.session.activePool[0]].shortConcept}`;
+                document.getElementById('hudModeLabel').textContent = modeText;
+
+                const cur = getCurrentProblem();
+                if (cur && store.session.playMode === 'mix') {
+                    const def = STYLE_MAP[cur.styleId];
+                    stylePill.textContent = `${def.numBadge} ${isKids ? def.shortKids : def.shortConcept}`;
+                    stylePill.classList.remove('hidden');
+                    stylePill.classList.add('flex');
+                } else {
+                    stylePill.classList.add('hidden');
+                    stylePill.classList.remove('flex');
+                }
+
+                dotsEl.classList.remove('hidden');
+                if (store.app.playLength === 'endless') {
+                    dotsEl.innerHTML = `<span class="text-xs font-black text-amber-900 px-1">🔥 ${isKids ? `いま ${store.session.streak}もん` : `連続 ${store.session.streak}問`}</span>`;
+                } else {
+                    dotsEl.innerHTML = Array.from({ length: SET_LENGTH }, (_, i) => {
+                        const active = i === store.session.index && !store.session.stageComplete;
+                        const past = i < store.session.solvedCount;
+                        return `<span class="w-2.5 h-2.5 rounded-full transition-all ${past ? 'bg-emerald-400' : (active ? 'bg-slate-600 scale-125' : 'bg-slate-300')}"></span>`;
+                    }).join('');
+                }
+            } else {
+                stylePill.classList.add('hidden');
+                stylePill.classList.remove('flex');
+                dotsEl.classList.add('hidden');
+            }
+
+            // Theme toggle highlight
+            const tCon = document.getElementById('themeBtn-concept');
+            const tKid = document.getElementById('themeBtn-kids');
+            tCon.className = `px-2.5 py-1 min-h-[34px] rounded-xl text-xs font-black transition whitespace-nowrap ${!isKids ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500'}`;
+            tKid.className = `px-2.5 py-1 min-h-[34px] rounded-xl text-xs font-black transition whitespace-nowrap ${isKids ? 'bg-amber-400 text-amber-950 shadow-sm' : 'text-slate-500'}`;
+
+            // Audio buttons
+            const sfxBtn = document.getElementById('sfxBtn');
+            sfxBtn.textContent = store.app.sfxEnabled ? '🔊' : '🔇';
+            sfxBtn.className = `game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border-2 shadow-sm flex items-center justify-center text-sm sm:text-base ${store.app.sfxEnabled ? 'bg-white border-slate-400 text-slate-800' : 'bg-white/75 border-slate-300 text-slate-400'}`;
+
+            const spBtn = document.getElementById('speechBtn');
+            spBtn.textContent = store.app.speechEnabled ? '🗣️' : '🤫';
+            spBtn.className = `game-btn w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border-2 shadow-sm flex items-center justify-center text-sm sm:text-base ${store.app.speechEnabled ? 'bg-emerald-50 border-emerald-400 text-emerald-700' : 'bg-white/75 border-slate-300 text-slate-400'}`;
+        }
+
+        function renderHomeScreen() {
+            const isKids = store.app.themeMode === 'kids';
+            const sel = store.app.mixSelection;
+            const homeEl = document.getElementById('homeScreen');
+
+            const cardsHTML = STYLE_DEFS.map(def => {
+                const checked = sel.includes(def.id);
+                const borderCls = checked
+                    ? 'border-emerald-500 bg-white/95 shadow-[0_6px_0_#A7F3D0]'
+                    : 'border-slate-300 bg-white/80 shadow-[0_4px_0_#CBD5E1]';
+                const checkCls = checked
+                    ? 'bg-emerald-500 border-emerald-600 text-white'
+                    : 'bg-white border-slate-300 text-transparent';
+                const badgeType = def.isMental
+                    ? (isKids ? 'すうじのみ' : '数字のみ')
+                    : (isKids ? 'えらんでそうさ' : '操作＋加算');
+                const badgeCls = def.isMental
+                    ? 'bg-slate-100 text-slate-700 border-slate-300'
+                    : 'bg-amber-100 text-amber-900 border-amber-300';
+
+                return `
+                    <div class="rounded-3xl border-[3px] ${borderCls} p-4 sm:p-5 flex flex-col justify-between gap-3 transition">
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <button data-action="toggle-mix-style" data-style-id="${def.id}"
+                                    aria-pressed="${checked}"
+                                    class="flex items-center gap-2.5 text-left group flex-1 min-w-0">
+                                    <span class="w-7 h-7 rounded-xl border-2 flex items-center justify-center text-sm font-black shrink-0 transition ${checkCls}">✓</span>
+                                    <span class="text-base sm:text-lg font-black text-slate-900 leading-tight truncate">
+                                        ${def.numBadge} ${isKids ? def.titleKids : def.titleConcept}
+                                    </span>
+                                </button>
+                                <span class="px-2 py-0.5 rounded-full border text-[11px] font-black whitespace-nowrap shrink-0 ${badgeCls}">${badgeType}</span>
+                            </div>
+
+                            <div class="px-3 py-1.5 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-lg font-black text-slate-800 text-center">
+                                ${def.exampleHTML(isKids)}
+                            </div>
+
+                            <p class="text-xs font-bold text-slate-600 leading-snug">
+                                ${isKids ? def.descKids : def.descConcept}
+                            </p>
+                        </div>
+
+                        <button data-action="play-single-style" data-style-id="${def.id}"
+                            class="game-btn w-full py-2 px-3 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-800 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                            <span>▶</span><span>${t('playSingle')}</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const isSet5 = store.app.playLength === 'set5';
+            const canMixStart = sel.length > 0;
+
+            homeEl.innerHTML = `
+                <div class="text-center flex flex-col items-center gap-1">
+                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">${t('homeHeading')}</h1>
+                    <p class="text-xs sm:text-sm font-bold text-slate-700 max-w-2xl">${t('homeSub')}</p>
+                </div>
+
+                <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                    ${cardsHTML}
+                </div>
+
+                <div class="w-full rounded-3xl bg-white/95 border-[3px] border-slate-300 shadow-lg p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button data-action="preset-mix" data-preset="all" class="game-btn px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-xs font-black text-slate-700">${t('presetAll')}</button>
+                            <button data-action="preset-mix" data-preset="numbers" class="game-btn px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-xs font-black text-slate-700">${t('presetNumbers')}</button>
+                        </div>
+                        <div class="flex items-center bg-slate-100 p-1 rounded-2xl border-2 border-slate-200" role="group" aria-label="出題数">
+                            <button data-action="set-play-length" data-length="set5" class="px-3 py-1 rounded-xl text-xs font-black transition ${isSet5 ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${t('lengthSet')}</button>
+                            <button data-action="set-play-length" data-length="endless" class="px-3 py-1 rounded-xl text-xs font-black transition ${!isSet5 ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${t('lengthEndless')}</button>
+                        </div>
+                    </div>
+
+                    <button data-action="start-mix" ${!canMixStart ? 'disabled' : ''}
+                        class="game-btn w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 border-b-[5px] border-emerald-700 text-white font-black text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <span>🔀</span>
+                        <span>${canMixStart ? `${t('startMix')} (${sel.length})` : t('needOneStyle')}</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 8. PLAY CANVAS RENDERERS (All 4 Styles)
+        // ============================================================
+        function renderPlayCanvas() {
+            const roadArea = document.getElementById('roadStageArea');
+            roadArea.className = `w-full pt-4 pb-2 sm:py-3 px-3 relative z-30 flex flex-col items-center justify-center shrink-0 ${store.app.themeMode === 'kids' ? 'road-lane-kids' : 'road-lane-concept'}`;
+
+            const p = getCurrentProblem();
+            if (!p) return;
+
+            if (p.styleId === 'make_five' || p.styleId === 'make_ten') {
+                renderComplementStyleCanvas(p);
+            } else if (p.styleId === 'pick_animals') {
+                renderPickAnimalsCanvas(p);
+            } else if (p.styleId === 'reverse_add') {
+                renderReverseAddCanvas(p);
+            }
+        }
+
+        // ① make_five / ② make_ten
+        function renderComplementStyleCanvas(p) {
+            const isKids = store.app.themeMode === 'kids';
+            const boardArea = document.getElementById('numberBoardArea');
+            const busMount = document.getElementById('busStageMount');
+            const speechArea = document.getElementById('instructionSpeechArea');
+            const bottomArea = document.getElementById('bottomPlatformArea');
+
+            const target = p.target; // 5 or 10
+            const isLeftMissing = p.missingSide === 'left';
+            const missingRole = isLeftMissing ? 'blue' : 'orange';
+            const expected = isLeftMissing ? p.a : p.b;
+            const picked = store.session.selectedNumber;
+            const colorMode = store.app.colorMode;
+
+            const blueBadge = renderRoleBadgeClasses('blue');
+            const orangeBadge = renderRoleBadgeClasses('orange');
+
+            const slotBlankCls = (role) => {
+                if (picked !== null) {
+                    return colorMode === 'off'
+                        ? 'bg-slate-600 text-white border-transparent animate-num-bump'
+                        : (role === 'blue' ? 'bg-sky-500 text-white border-transparent animate-num-bump' : 'bg-orange-500 text-white border-transparent animate-num-bump');
+                }
+                if (colorMode === 'off') {
+                    return 'bg-slate-100 border-dashed border-slate-500 text-slate-700';
+                }
+                return role === 'blue'
+                    ? 'bg-sky-100 border-dashed border-sky-500 text-sky-600 slot-target-blue'
+                    : 'bg-orange-100 border-dashed border-orange-500 text-orange-600 slot-target-orange';
+            };
+
+            const leftEl = isLeftMissing
+                ? `<span class="inline-flex items-center justify-center px-3.5 py-0.5 rounded-2xl min-w-[54px] border-[2.5px] ${slotBlankCls('blue')}">${picked ?? '？'}</span>`
+                : `<span class="inline-flex items-center justify-center px-3.5 py-0.5 rounded-2xl min-w-[54px] ${blueBadge}">${p.a}</span>`;
+            const rightEl = isLeftMissing
+                ? `<span class="inline-flex items-center justify-center px-3.5 py-0.5 rounded-2xl min-w-[54px] ${orangeBadge}">${p.b}</span>`
+                : `<span class="inline-flex items-center justify-center px-3.5 py-0.5 rounded-2xl min-w-[54px] border-[2.5px] ${slotBlankCls('orange')}">${picked ?? '？'}</span>`;
+
+            boardArea.innerHTML = `
+                <div class="flex items-center justify-center gap-3 flex-wrap">
+                    <div class="px-5 py-1.5 rounded-3xl bg-white/95 border-[3px] border-slate-300 shadow-md flex items-center gap-2.5 text-3xl sm:text-5xl font-black">
+                        ${leftEl}
+                        <span class="text-slate-400">＋</span>
+                        ${rightEl}
+                        <span class="text-slate-400">＝</span>
+                        <span class="px-3.5 py-0.5 rounded-2xl bg-amber-300 text-amber-950">${target}</span>
+                    </div>
+                    ${renderColorHintToggle()}
+                </div>
+            `;
+
+            const inst = isLeftMissing
+                ? (isKids ? `「？」と ${p.b} で ${target}！ はじめは なんにん だったかな？` : `「？」＋ ${p.b} ＝ ${target} になる最初の数を答えてください`)
+                : (isKids ? `いま ${p.a}にん。${target}にん まんいんに するには あと なんにん？` : `${p.a} ＋「？」＝ ${target} になる数を答えてください`);
+            speechArea.innerHTML = renderInstructionBubble(inst, { accent: missingRole === 'blue' ? 'sky' : 'orange' });
+
+            // Bus stage (mental default: hidden until hint or solved)
+            const showBus = store.session.hintBusOpen || store.session.revealedAnswerScene;
+            if (!showBus) {
+                busMount.innerHTML = renderMentalBusStage({ showBus: false });
+            } else {
+                const warnSlots = store.session.feedback?.seatWarnSlots || [];
+                const slots = [];
+                for (let i = 1; i <= target; i++) {
+                    const isBlueZone = i <= p.a;
+                    const isOccupied = store.session.revealedAnswerScene
+                        ? true
+                        : (isLeftMissing ? !isBlueZone : isBlueZone);
+                    const dashedTarget = (!isOccupied && !store.session.revealedAnswerScene) ? missingRole : null;
+                    slots.push(makeSeatSlot({
+                        occupied: isOccupied,
+                        role: isBlueZone ? 'blue' : 'orange',
+                        seatNumber: i,
+                        busSize: target,
+                        warn: warnSlots.includes(i),
+                        dashedTarget,
+                        animClass: (store.session.revealedAnswerScene && ((isLeftMissing && isBlueZone) || (!isLeftMissing && !isBlueZone))) ? 'animate-seat-land' : ''
+                    }));
+                }
+                busMount.innerHTML = renderMentalBusStage({
+                    showBus: true,
+                    showCloseBtn: !store.session.revealedAnswerScene,
+                    busHTML: renderBusVehicle({
+                        busSize: target,
+                        slotsHTML: slots,
+                        fullHighlight: store.session.stageComplete ? (target === 5 ? 'five' : 'ten') : false,
+                        shakeBus: store.session.feedback?.type === 'warn'
+                    })
+                });
+            }
+
+            const overflowCount = store.session.feedback?.overflowCount || 0;
+            const overflowHTML = overflowCount > 0
+                ? `<div class="flex gap-1.5">${Array.from({ length: Math.min(overflowCount, 6) }, (_, i) => renderPassengerSVG(missingRole, i, { overflow: true, compact: true })).join('')}</div>`
+                : '';
+
+            bottomArea.innerHTML = renderNumberPadWithDepart({
+                selectedValue: picked,
+                padLocked: store.session.stageComplete,
+                departDisabled: picked === null || store.session.stageComplete,
+                accent: missingRole === 'blue' ? 'sky' : 'orange',
+                extraTopHTML: overflowHTML
+            });
+        }
+
+        // ④ reverse_add (a < b, mental default)
+        function renderReverseAddCanvas(p) {
+            const isKids = store.app.themeMode === 'kids';
+            const boardArea = document.getElementById('numberBoardArea');
+            const busMount = document.getElementById('busStageMount');
+            const speechArea = document.getElementById('instructionSpeechArea');
+            const bottomArea = document.getElementById('bottomPlatformArea');
+
+            const picked = store.session.selectedNumber;
+            const blueBadge = renderRoleBadgeClasses('blue');
+            const orangeBadge = renderRoleBadgeClasses('orange');
+
+            boardArea.innerHTML = `
+                <div class="flex items-center justify-center gap-3 flex-wrap">
+                    <div class="px-5 py-1.5 rounded-3xl bg-white/95 border-[3px] border-slate-300 shadow-md flex items-center gap-2.5 text-3xl sm:text-5xl font-black">
+                        <span class="px-3.5 py-0.5 rounded-2xl ${blueBadge}">${p.a}</span>
+                        <span class="text-slate-400">＋</span>
+                        <span class="px-3.5 py-0.5 rounded-2xl ${orangeBadge}">${p.b}</span>
+                        <span class="text-slate-400">＝</span>
+                        <span class="px-3.5 py-0.5 rounded-2xl min-w-[54px] text-center ${picked !== null ? 'bg-emerald-500 text-white animate-num-bump' : 'bg-emerald-100 text-emerald-700'}">${picked ?? '？'}</span>
+                    </div>
+                    ${renderColorHintToggle()}
+                </div>
+            `;
+
+            const inst = isKids
+                ? `うしろの「${p.b}」のほうが おおきいよ！ あわせて なんにんかな？`
+                : `後ろの数（${p.b}）が大きい足し算です。合計を選んでください`;
+            speechArea.innerHTML = renderInstructionBubble(inst, { accent: 'emerald' });
+
+            const showBus = store.session.hintBusOpen || store.session.revealedAnswerScene;
+            if (!showBus) {
+                busMount.innerHTML = renderMentalBusStage({ showBus: false });
+            } else {
+                const warnSlots = store.session.feedback?.seatWarnSlots || [];
+                const slots = [];
+                for (let i = 1; i <= 10; i++) {
+                    const isBlue = i <= p.a;
+                    const isOrange = !isBlue && i <= p.total;
+                    slots.push(makeSeatSlot({
+                        occupied: isBlue || isOrange,
+                        role: isOrange ? 'orange' : 'blue',
+                        seatNumber: i,
+                        busSize: 10,
+                        warn: warnSlots.includes(i),
+                        animClass: store.session.revealedAnswerScene && isOrange ? 'animate-seat-land' : ''
+                    }));
+                }
+                busMount.innerHTML = renderMentalBusStage({
+                    showBus: true,
+                    showCloseBtn: !store.session.revealedAnswerScene,
+                    busHTML: renderBusVehicle({
+                        busSize: 10,
+                        slotsHTML: slots,
+                        fullHighlight: (store.session.stageComplete && p.total === 10) ? 'ten' : (store.session.landingFx.waveFive ? 'five' : false),
+                        shakeBus: store.session.feedback?.type === 'warn'
+                    })
+                });
+            }
+
+            const overflowCount = store.session.feedback?.overflowCount || 0;
+            const overflowHTML = overflowCount > 0
+                ? `<div class="flex gap-1.5">${Array.from({ length: Math.min(overflowCount, 6) }, (_, i) => renderPassengerSVG('orange', i, { overflow: true, compact: true })).join('')}</div>`
+                : '';
+
+            bottomArea.innerHTML = renderNumberPadWithDepart({
+                selectedValue: picked,
+                padLocked: store.session.stageComplete,
+                departDisabled: picked === null || store.session.stageComplete,
+                accent: 'emerald',
+                extraTopHTML: overflowHTML
+            });
+        }
+
+        // ③ pick_animals (choose species A & B, board, then answer total)
+        function renderPickAnimalsCanvas(p) {
+            const isKids = store.app.themeMode === 'kids';
+            const boardArea = document.getElementById('numberBoardArea');
+            const busMount = document.getElementById('busStageMount');
+            const speechArea = document.getElementById('instructionSpeechArea');
+            const bottomArea = document.getElementById('bottomPlatformArea');
+
+            const isBoarding = store.session.pickPhase === 'boarding';
+            const seated = store.session.seatedList;
+            const picked = store.session.selectedNumber;
+            const colorMode = store.app.colorMode;
+
+            const spA = SPECIES_MAP[p.speciesA];
+            const spB = SPECIES_MAP[p.speciesB];
+
+            const blueChipCls = colorMode === 'off' ? 'bg-slate-100 border-slate-400 text-slate-800' : 'bg-sky-50 border-sky-400 text-sky-950';
+            const orangeChipCls = colorMode === 'off' ? 'bg-slate-100 border-slate-400 border-dashed text-slate-800' : 'bg-orange-50 border-orange-400 border-dashed text-orange-950';
+
+            const iconA = isKids
+                ? `<span class="text-2xl sm:text-3xl leading-none">${spA.emoji}</span>`
+                : renderMiniShapeIcon(spA.shape, colorMode === 'off' ? '#64748B' : '#0EA5E9', colorMode === 'off' ? '#334155' : '#0369A1');
+            const iconB = isKids
+                ? `<span class="text-2xl sm:text-3xl leading-none">${spB.emoji}</span>`
+                : renderMiniShapeIcon(spB.shape, colorMode === 'off' ? '#64748B' : '#F97316', colorMode === 'off' ? '#334155' : '#C2410C');
+
+            boardArea.innerHTML = `
+                <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+                    <div class="px-4 py-1.5 rounded-3xl bg-white/95 border-[3px] border-slate-300 shadow-md flex items-center gap-2 sm:gap-2.5 text-2xl sm:text-4xl font-black">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-2xl border-2 ${blueChipCls}">
+                            ${iconA}<span>${p.a}</span>
+                        </span>
+                        <span class="text-slate-400">＋</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-2xl border-2 ${orangeChipCls}">
+                            ${iconB}<span>${p.b}</span>
+                        </span>
+                        <span class="text-slate-400">＝</span>
+                        <span class="px-3 py-0.5 rounded-2xl min-w-[48px] text-center ${picked !== null ? 'bg-emerald-500 text-white animate-num-bump' : 'bg-emerald-100 text-emerald-700'}">${picked ?? '？'}</span>
+                    </div>
+                    ${renderColorHintToggle()}
+                </div>
+            `;
+
+            const nameA = isKids ? `${spA.emoji}${spA.nameKids}` : spA.nameConcept;
+            const nameB = isKids ? `${spB.emoji}${spB.nameKids}` : spB.nameConcept;
+            const inst = isBoarding
+                ? (isKids
+                    ? `${nameA}を ${p.a}、${nameB}を ${p.b} えらんで バスに のせよう！`
+                    : `${nameA}を ${p.a}つ、${nameB}を ${p.b}つ 選んでバスに乗せてください`)
+                : (isKids
+                    ? `ぴったり のったね！ ぜんぶで なんびき？ すうじを えらんで「しゅっぱつ！」`
+                    : `指定どおり乗りました。合計を選んで「出発！」を押してください`);
+            speechArea.innerHTML = renderInstructionBubble(inst, { accent: isBoarding ? 'sky' : 'emerald' });
+
+            // Bus slots
+            const warnSlots = store.session.feedback?.seatWarnSlots || [];
+            const slots = [];
+            for (let i = 1; i <= 10; i++) {
+                const entry = seated[i - 1];
+                const isNextSeat = isBoarding && i === seated.length + 1;
+                const dragCfg = (isBoarding && entry)
+                    ? { action: 'pick_unboard', role: entry.role, speciesId: entry.speciesId, seatIdx: i - 1, keyAction: 'unboard-pick-last' }
+                    : null;
+                slots.push(makeSeatSlot({
+                    occupied: !!entry,
+                    role: entry ? entry.role : 'blue',
+                    speciesId: entry ? entry.speciesId : null,
+                    seatNumber: i,
+                    busSize: 10,
+                    warn: warnSlots.includes(i),
+                    isNextSeat,
+                    dragConfig: dragCfg,
+                    animClass: store.session.landingFx.seat === i ? 'animate-seat-land' : ''
+                }));
+            }
+
+            const canAdjust = isBoarding && seated.length > 0 && !store.session.stageComplete;
+            const hasWarn = store.session.feedback?.type === 'warn';
+            const adjustCls = hasWarn
+                ? 'bg-amber-100 border-amber-500 text-amber-950 ring-2 ring-amber-300'
+                : 'bg-white/95 hover:bg-white border-slate-300 text-slate-700';
+
+            busMount.innerHTML = `
+                <div class="relative w-full max-w-2xl mx-auto h-[238px] sm:h-[296px] flex flex-col items-center justify-center">
+                    ${renderBusVehicle({
+                        busSize: 10,
+                        slotsHTML: slots,
+                        fullHighlight: (store.session.stageComplete && p.total === 10) ? 'ten' : (store.session.landingFx.waveFive ? 'five' : false),
+                        shakeBus: store.session.feedback?.type === 'warn'
+                    })}
+                    <div class="h-[46px] flex items-center justify-center gap-2 shrink-0 mt-1">
+                        <button data-action="unboard-pick-last" ${!canAdjust ? 'disabled tabindex="-1" aria-hidden="true"' : ''}
+                            class="game-btn px-3.5 py-1.5 rounded-xl border-2 font-black text-xs sm:text-sm shadow-sm transition ${adjustCls} ${!canAdjust ? 'invisible pointer-events-none' : ''}">
+                            ▼ ${t('unboardOne')}
+                        </button>
+                        <button data-action="reset-pick-board" ${!canAdjust ? 'disabled tabindex="-1" aria-hidden="true"' : ''}
+                            class="game-btn px-3.5 py-1.5 rounded-xl border-2 font-black text-xs sm:text-sm shadow-sm transition ${adjustCls} ${!canAdjust ? 'invisible pointer-events-none' : ''}">
+                            ↺ ${t('resetInput')}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            if (isBoarding) {
+                const isBusFull = seated.length >= 10;
+                bottomArea.innerHTML = `
+                    <div class="animate-chevron text-emerald-500 text-xl font-black leading-none" aria-hidden="true">▲</div>
+                    <div id="waitingDropZone" class="w-full py-2.5 px-3 sm:px-5 rounded-3xl bg-white/70 border-2 border-white/85 flex justify-center gap-2.5 sm:gap-4 flex-wrap">
+                        ${p.trayOrder.map(speciesId => {
+                            const sp = SPECIES_MAP[speciesId];
+                            const label = isKids ? sp.nameKids : sp.nameConcept;
+                            return `
+                                <button ${isBusFull ? 'disabled' : `data-drag-action="pick_board" data-drag-species="${speciesId}" data-drag-role="blue" data-key-action="board-pick-species"`}
+                                    data-species-id="${speciesId}"
+                                    aria-label="${label}をバスへ乗せる"
+                                    class="${isBusFull ? 'opacity-35 cursor-not-allowed' : 'drag-token hover:scale-105'} w-[74px] h-[78px] sm:w-[86px] sm:h-[90px] rounded-2xl bg-white border-2 border-slate-300 shadow-[0_5px_0_#CBD5E1] transition flex flex-col items-center justify-center gap-0.5">
+                                    ${renderSpeciesVisual(speciesId, { neutral: true, sizeClass: isKids ? 'text-4xl sm:text-[42px]' : 'w-11 h-11 sm:w-12 sm:h-12' })}
+                                    <span class="text-[11px] font-black text-slate-600 leading-none">${label}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="flex items-center justify-center pt-0.5">
+                        <button data-action="confirm-pick-board" ${seated.length === 0 ? 'disabled' : ''}
+                            class="game-btn px-8 py-2.5 sm:px-10 sm:py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 border-b-[5px] border-emerald-700 text-white font-black text-lg sm:text-xl shadow-lg disabled:opacity-40 disabled:cursor-not-allowed">
+                            ✅ ${t('confirmBoard')}
+                        </button>
+                    </div>
+                `;
+            } else {
+                const overflowCount = store.session.feedback?.overflowCount || 0;
+                const overflowHTML = overflowCount > 0
+                    ? `<div class="flex gap-1.5">${Array.from({ length: Math.min(overflowCount, 6) }, (_, i) => renderPassengerSVG('orange', i, { overflow: true, compact: true })).join('')}</div>`
+                    : '';
+                bottomArea.innerHTML = renderNumberPadWithDepart({
+                    selectedValue: picked,
+                    padLocked: store.session.stageComplete,
+                    departDisabled: picked === null || store.session.stageComplete,
+                    accent: 'emerald',
+                    extraTopHTML: overflowHTML
+                });
+            }
+        }
+
+        // ============================================================
+        // 9. GAMEPLAY HANDLERS
+        // ============================================================
+        function toggleMixStyle(styleId) {
+            const idx = store.app.mixSelection.indexOf(styleId);
+            if (idx >= 0) store.app.mixSelection.splice(idx, 1);
+            else store.app.mixSelection.push(styleId);
+            AudioService.playSnap();
+            render();
+        }
+
+        function applyMixPreset(preset) {
+            if (preset === 'all') {
+                store.app.mixSelection = STYLE_DEFS.map(s => s.id);
+            } else if (preset === 'numbers') {
+                store.app.mixSelection = STYLE_DEFS.filter(s => s.isMental).map(s => s.id);
+            }
+            AudioService.playSnap();
+            render();
+        }
+
+        function setPlayLength(len) {
+            store.app.playLength = len;
+            AudioService.playSnap();
+            if (store.app.screen === 'play') {
+                startPlaySession({ mode: store.session.playMode, styleIds: store.session.activePool });
+            } else {
+                render();
+            }
+        }
+
+        function setColorMode(mode) {
+            store.app.colorMode = mode;
+            AudioService.playSnap();
+            render();
+        }
+
+        function toggleHintBus() {
+            if (store.session.revealedAnswerScene) return;
+            store.session.hintBusOpen = !store.session.hintBusOpen;
+            AudioService.playSnap();
+            render();
+        }
+
+        function selectNumber(n) {
+            if (store.session.stageComplete) return;
+            store.session.selectedNumber = n;
+            store.session.feedback = null;
+            AudioService.playSnap();
+            render();
+        }
+
+        // ③ pick_animals 操作
+        function boardPickSpecies(speciesId) {
+            const p = getCurrentProblem();
+            if (!p || p.styleId !== 'pick_animals' || store.session.pickPhase !== 'boarding' || store.session.stageComplete) return;
+            if (store.session.seatedList.length >= 10) return;
+
+            const isKids = store.app.themeMode === 'kids';
+            const sp = SPECIES_MAP[speciesId];
+            if (speciesId !== p.speciesA && speciesId !== p.speciesB) {
+                AudioService.playGentleWarn();
+                const spA = SPECIES_MAP[p.speciesA];
+                const spB = SPECIES_MAP[p.speciesB];
+                store.session.feedback = {
+                    type: 'warn',
+                    text: isKids
+                        ? `${sp.emoji}は ちがうよ！ ${spA.emoji}と ${spB.emoji}を えらぼう`
+                        : `${sp.nameConcept}は対象外です（${spA.nameConcept}・${spB.nameConcept}）`
+                };
+                render();
+                return;
+            }
+
+            const role = speciesId === p.speciesA ? 'blue' : 'orange';
+            store.session.seatedList.push({ speciesId, role });
+            store.session.feedback = null;
+            const seatIdx = store.session.seatedList.length;
+            triggerLandingFX(seatIdx, seatIdx);
+            AudioService.playCountNote(seatIdx);
+            AudioService.speakNumber(seatIdx);
+            render();
+        }
+
+        function unboardPickAt(seatIdx) {
+            const p = getCurrentProblem();
+            if (!p || p.styleId !== 'pick_animals' || store.session.pickPhase !== 'boarding' || store.session.stageComplete) return;
+            if (store.session.seatedList.length === 0) return;
+            if (Number.isInteger(seatIdx) && seatIdx >= 0 && seatIdx < store.session.seatedList.length) {
+                store.session.seatedList.splice(seatIdx, 1);
+            } else {
+                store.session.seatedList.pop();
+            }
+            store.session.feedback = null;
+            AudioService.playSnap();
+            render();
+        }
+
+        function resetPickBoard() {
+            const p = getCurrentProblem();
+            if (!p || p.styleId !== 'pick_animals' || store.session.pickPhase !== 'boarding' || store.session.stageComplete) return;
+            store.session.seatedList = [];
+            store.session.feedback = null;
+            AudioService.playSnap();
+            render();
+        }
+
+        function confirmPickBoard() {
+            const p = getCurrentProblem();
+            if (!p || p.styleId !== 'pick_animals' || store.session.pickPhase !== 'boarding') return;
+            const isKids = store.app.themeMode === 'kids';
+            const seated = store.session.seatedList;
+            const spA = SPECIES_MAP[p.speciesA];
+            const spB = SPECIES_MAP[p.speciesB];
+
+            const aIndices = [];
+            const bIndices = [];
+            seated.forEach((entry, i) => {
+                if (entry.speciesId === p.speciesA) aIndices.push(i + 1);
+                else if (entry.speciesId === p.speciesB) bIndices.push(i + 1);
+            });
+            const countA = aIndices.length;
+            const countB = bIndices.length;
+
+            if (countA !== p.a) {
+                AudioService.playGentleWarn();
+                if (countA < p.a) {
+                    const diff = p.a - countA;
+                    const warnSlots = [];
+                    for (let i = seated.length + 1; i <= Math.min(10, seated.length + diff); i++) warnSlots.push(i);
+                    store.session.feedback = {
+                        type: 'warn',
+                        seatWarnSlots: warnSlots,
+                        text: isKids ? `${spA.emoji}が あと ${diff} たりないよ！` : `${spA.nameConcept}が あと ${diff}つ 足りません`
+                    };
+                } else {
+                    const diff = countA - p.a;
+                    store.session.feedback = {
+                        type: 'warn',
+                        seatWarnSlots: aIndices.slice(p.a),
+                        text: isKids ? `${spA.emoji}が ${diff} おおいよ！` : `${spA.nameConcept}が ${diff}つ 多いです`
+                    };
+                }
+                render();
+                return;
+            }
+
+            if (countB !== p.b) {
+                AudioService.playGentleWarn();
+                if (countB < p.b) {
+                    const diff = p.b - countB;
+                    const warnSlots = [];
+                    for (let i = seated.length + 1; i <= Math.min(10, seated.length + diff); i++) warnSlots.push(i);
+                    store.session.feedback = {
+                        type: 'warn',
+                        seatWarnSlots: warnSlots,
+                        text: isKids ? `${spB.emoji}が あと ${diff} たりないよ！` : `${spB.nameConcept}が あと ${diff}つ 足りません`
+                    };
+                } else {
+                    const diff = countB - p.b;
+                    store.session.feedback = {
+                        type: 'warn',
+                        seatWarnSlots: bIndices.slice(p.b),
+                        text: isKids ? `${spB.emoji}が ${diff} おおいよ！` : `${spB.nameConcept}が ${diff}つ 多いです`
+                    };
+                }
+                render();
+                return;
+            }
+
+            // AもBもぴったり！整理してフェーズ2（合計解答）へ
+            const grouped = [
+                ...Array.from({ length: p.a }, () => ({ speciesId: p.speciesA, role: 'blue' })),
+                ...Array.from({ length: p.b }, () => ({ speciesId: p.speciesB, role: 'orange' }))
+            ];
+            store.session.seatedList = grouped;
+            store.session.pickPhase = 'answering';
+            store.session.feedback = {
+                type: 'ok',
+                text: isKids ? `ぴったり！ ぜんぶで なんびきかな？` : `乗車OK！ 合計を数えてください`
+            };
+            AudioService.playStageStepChime();
+            render();
+        }
+
+        function checkAnswer() {
+            const p = getCurrentProblem();
+            if (!p || store.session.stageComplete) return;
+            const chosen = store.session.selectedNumber;
+            if (chosen === null) return;
+            const isKids = store.app.themeMode === 'kids';
+
+            if (p.styleId === 'make_five' || p.styleId === 'make_ten') {
+                const expected = p.missingSide === 'left' ? p.a : p.b;
+                const target = p.target;
+                if (chosen !== expected) {
+                    const actualSelectedTotal = p.missingSide === 'left' ? (chosen + p.b) : (p.a + chosen);
+                    AudioService.playGentleWarn();
+                    if (actualSelectedTotal > target) {
+                        const extra = actualSelectedTotal - target;
+                        store.session.feedback = {
+                            type: 'warn',
+                            overflowCount: extra,
+                            text: isKids
+                                ? `${extra}にん おおいよ！（${target}にん バスに のりきれない）`
+                                : `${extra}人 多いです（${target}席に収まりません）`
+                        };
+                    } else {
+                        const short = target - actualSelectedTotal;
+                        const warnSlots = [];
+                        for (let i = actualSelectedTotal + 1; i <= target; i++) warnSlots.push(i);
+                        store.session.feedback = {
+                            type: 'warn',
+                            seatWarnSlots: warnSlots,
+                            text: isKids
+                                ? `せきが ${short}つ あいているよ！`
+                                : `${short}席 空いています`
+                        };
+                    }
+                    render();
+                    return;
+                }
+                store.session.revealedAnswerScene = true;
+                if (target === 5) store.session.landingFx.waveFive = true;
+                completeCurrentProblem(
+                    isKids ? `ぴったり ${target}にん まんいん！` : `${target}席 満席！`
+                );
+                return;
+            }
+
+            // reverse_add または pick_animals (answering phase)
+            if (chosen !== p.total) {
+                showTotalMismatch(chosen, p.total);
+                return;
+            }
+            store.session.revealedAnswerScene = true;
+            if (p.total === 5) store.session.landingFx.waveFive = true;
+            completeCurrentProblem(
+                isKids ? `せいかい！ ${p.total}！` : `正解！ 合計 ${p.total}`
+            );
+        }
+
+        function showTotalMismatch(chosenTotal, actualTotal) {
+            AudioService.playGentleWarn();
+            const isKids = store.app.themeMode === 'kids';
+            if (chosenTotal > actualTotal) {
+                const extra = chosenTotal - actualTotal;
+                const warnSlots = [];
+                for (let i = actualTotal + 1; i <= Math.min(10, chosenTotal); i++) warnSlots.push(i);
+                store.session.feedback = {
+                    type: 'warn',
+                    seatWarnSlots: warnSlots,
+                    text: isKids ? `せきが ${extra}つ あまっているよ！` : `${extra}席 余っています`
+                };
+            } else {
+                const short = actualTotal - chosenTotal;
+                store.session.feedback = {
+                    type: 'warn',
+                    overflowCount: short,
+                    text: isKids ? `あと ${short}にん のれないよ！` : `${short}人 乗れていません`
+                };
+            }
+            render();
+        }
+
+        function completeCurrentProblem(okText) {
+            store.session.stageComplete = true;
+            store.session.solvedCount++;
+            store.session.streak++;
+            store.session.feedback = { type: 'ok', text: okText };
+            AudioService.playSuccessChime();
+            launchConfetti();
+            render();
+            TimerManager.setNamed('autoNext', () => advanceProblem(), 1050);
+        }
+
+        function advanceProblem() {
+            if (store.session.busAnim === 'departing') return;
+            TimerManager.clearNamed('autoNext');
+
+            const isEndless = store.app.playLength === 'endless';
+            const hasNext = isEndless || (store.session.index + 1 < store.session.queue.length);
+
+            store.session.busAnim = 'departing';
+            AudioService.playBusDepartSound();
+            render();
+
+            TimerManager.setNamed('depart', () => {
+                if (hasNext) {
+                    if (isEndless) {
+                        const prev = getCurrentProblem();
+                        const nextStyleId = pickNextStyleId(store.session.activePool, store.session.recentStyleIds);
+                        store.session.recentStyleIds.push(nextStyleId);
+                        if (store.session.recentStyleIds.length > 6) store.session.recentStyleIds.shift();
+                        store.session.queue = [STYLE_MAP[nextStyleId].generate(prev, store.session.solvedCount)];
+                        store.session.index = 0;
+                    } else {
+                        store.session.index++;
+                    }
+                    resetProblemState();
+                    store.session.busAnim = 'arriving';
+                    render();
+                    TimerManager.setNamed('arrive', () => {
+                        if (store.session.busAnim === 'arriving') store.session.busAnim = 'idle';
+                        render();
+                    }, 380);
+                } else {
+                    store.session.busAnim = 'idle';
+                    store.app.clearOpen = true;
+                    render();
+                }
+            }, 640);
+        }
+
+        // ============================================================
+        // 10. MODALS (Quick Menu & Set Clear)
+        // ============================================================
+        function renderMenuModal() {
+            const modal = document.getElementById('menuModal');
+            const card = document.getElementById('menuModalCard');
+            if (!store.app.menuOpen) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                return;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const isKids = store.app.themeMode === 'kids';
+            const isSet5 = store.app.playLength === 'set5';
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-black text-slate-900 flex items-center gap-2"><span>☰</span><span>${t('menuTitle')}</span></h2>
+                    <button data-action="close-menu" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-black text-slate-700" aria-label="${t('close')}">✕</button>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <div class="text-xs font-black text-slate-500">${isKids ? 'もんだいのかず' : '出題数'}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-action="set-play-length" data-length="set5" class="game-btn py-2 px-3 rounded-2xl border-2 text-xs sm:text-sm font-black ${isSet5 ? 'bg-amber-100 border-amber-500 text-amber-950' : 'bg-white border-slate-300 text-slate-700'}">${t('lengthSet')}</button>
+                        <button data-action="set-play-length" data-length="endless" class="game-btn py-2 px-3 rounded-2xl border-2 text-xs sm:text-sm font-black ${!isSet5 ? 'bg-amber-100 border-amber-500 text-amber-950' : 'bg-white border-slate-300 text-slate-700'}">${t('lengthEndless')}</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <div class="text-xs font-black text-slate-500">${isKids ? '1つだけ あそぶ' : '単体で連続プレイ'}</div>
+                    <div class="grid grid-cols-1 gap-2">
+                        ${STYLE_DEFS.map(def => {
+                            const active = store.session.playMode === 'single' && store.session.activePool[0] === def.id;
+                            return `
+                                <button data-action="play-single-style" data-style-id="${def.id}"
+                                    class="game-btn py-2.5 px-4 rounded-2xl border-2 text-left text-sm font-black flex items-center justify-between ${active ? 'bg-emerald-50 border-emerald-500 text-emerald-900' : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800'}">
+                                    <span>${def.numBadge} ${isKids ? def.titleKids : def.titleConcept}</span>
+                                    <span class="text-xs">${active ? '✓' : '▶'}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t-2 border-slate-200 flex flex-col gap-2">
+                    <button data-action="start-mix" ${store.app.mixSelection.length === 0 ? 'disabled' : ''}
+                        class="game-btn w-full py-2.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 border-b-4 border-emerald-700 text-white font-black text-sm disabled:opacity-40">
+                        🔀 ${isKids ? `えらんだ ${store.app.mixSelection.length}しゅを ランダムで` : `選択中 ${store.app.mixSelection.length}種をミックス`}
+                    </button>
+                    <button data-action="go-home"
+                        class="game-btn w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-700 font-black text-sm">
+                        🏠 ${t('backHome')}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderClearModal() {
+            const modal = document.getElementById('levelClearModal');
+            const card = document.getElementById('levelClearCard');
+            if (!store.app.clearOpen) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                return;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const isKids = store.app.themeMode === 'kids';
+            let nextStyleId = null;
+            if (store.session.playMode === 'single') {
+                const curIdx = STYLE_DEFS.findIndex(d => d.id === store.session.activePool[0]);
+                if (curIdx >= 0 && curIdx + 1 < STYLE_DEFS.length) {
+                    nextStyleId = STYLE_DEFS[curIdx + 1].id;
+                }
+            }
+            const nextDef = nextStyleId ? STYLE_MAP[nextStyleId] : null;
+            const titleText = store.session.playMode === 'mix'
+                ? (isKids ? 'ランダム 5もん クリア！' : 'ミックス 5問 クリア！')
+                : `${STYLE_MAP[store.session.activePool[0]].numBadge} ${isKids ? STYLE_MAP[store.session.activePool[0]].titleKids : STYLE_MAP[store.session.activePool[0]].titleConcept}`;
+
+            card.innerHTML = `
+                <div class="text-5xl">🎉</div>
+                <div class="flex flex-col gap-1">
+                    <h2 class="text-2xl font-black text-slate-900">${isKids ? 'やったね！ クリア！' : '5問セット 完了'}</h2>
+                    <p class="text-sm font-bold text-slate-600">${titleText}</p>
+                </div>
+                <div class="w-full flex flex-col gap-2.5 pt-1">
+                    ${nextDef ? `
+                        <button data-action="play-single-style" data-style-id="${nextDef.id}"
+                            class="game-btn w-full py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 border-b-[5px] border-emerald-700 text-white font-black text-base shadow-lg">
+                            ▶ ${t('nextStyle')}：${nextDef.numBadge} ${isKids ? nextDef.shortKids : nextDef.shortConcept}
+                        </button>
+                    ` : ''}
+                    <button data-action="repeat-session"
+                        class="game-btn w-full py-3 px-4 rounded-2xl ${nextDef ? 'bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-800' : 'bg-emerald-500 hover:bg-emerald-600 border-b-[5px] border-emerald-700 text-white shadow-lg'} font-black text-base">
+                        🔁 ${t('repeatSet')}
+                    </button>
+                    <button data-action="go-home"
+                        class="game-btn w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-300 border-b-4 text-slate-700 font-black text-sm">
+                        🏠 ${t('backHome')}
+                    </button>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 11. MAGNETIC DRAG & DROP ENGINE (DragController)
+        // ============================================================
+        const DRAG_ACTIONS = {
+            pick_board: { direction: 'board', onCommit: (meta) => boardPickSpecies(meta.speciesId) },
+            pick_unboard: { direction: 'unboard', onCommit: (meta) => unboardPickAt(meta.seatIdx) }
+        };
+
+        const DragController = (() => {
+            let dragSession = null;
+
+            function evaluateDragSnap(clientX, clientY) {
+                if (!dragSession) return { inTarget: false };
+                const dx = clientX - dragSession.startX;
+                const dy = clientY - dragSession.startY;
+                const dist = Math.hypot(dx, dy);
+                if (dist > dragSession.movedMax) dragSession.movedMax = dist;
+
+                const busEl = document.getElementById('busDropZone');
+                const waitEl = document.getElementById('waitingDropZone');
+
+                if (dragSession.config.direction === 'unboard') {
+                    let belowBus = false;
+                    if (busEl) belowBus = clientY > busEl.getBoundingClientRect().bottom - 10;
+                    return { inTarget: belowBus || dy >= 40, waitEl, busEl };
+                }
+
+                let inBusZone = false;
+                if (busEl) {
+                    const rect = busEl.getBoundingClientRect();
+                    const pad = 72;
+                    inBusZone = clientX >= rect.left - pad && clientX <= rect.right + pad &&
+                        clientY >= rect.top - pad && clientY <= rect.bottom + pad;
+                }
+                return { inTarget: inBusZone || (-dy) >= 45, busEl, waitEl };
+            }
+
+            function clearSnapVisuals() {
+                const busEl = document.getElementById('busDropZone');
+                const waitEl = document.getElementById('waitingDropZone');
+                if (busEl) busEl.classList.remove('bus-drop-active-blue', 'bus-drop-active-orange', 'bus-drop-active-neutral');
+                if (waitEl) waitEl.classList.remove('wait-drop-active');
+                document.querySelectorAll('[data-next-seat="true"]').forEach(el => {
+                    el.classList.remove('seat-snap-target', 'seat-snap-target-orange', 'seat-snap-target-neutral');
+                });
+            }
+
+            function onMove(e) {
+                if (!dragSession) return;
+                dragSession.ghostEl.style.left = e.clientX + 'px';
+                dragSession.ghostEl.style.top = e.clientY + 'px';
+
+                clearSnapVisuals();
+                const { inTarget, busEl, waitEl } = evaluateDragSnap(e.clientX, e.clientY);
+                if (!inTarget) return;
+
+                if (dragSession.config.direction === 'unboard') {
+                    if (waitEl) waitEl.classList.add('wait-drop-active');
+                } else {
+                    if (busEl) busEl.classList.add('bus-drop-active-neutral');
+                    const nextSeat = document.querySelector('[data-next-seat="true"]');
+                    if (nextSeat) nextSeat.classList.add('seat-snap-target-neutral');
+                }
+            }
+
+            function cancel() {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onEnd);
+                window.removeEventListener('pointercancel', cancel);
+                clearSnapVisuals();
+                if (dragSession) {
+                    if (dragSession.sourceEl) dragSession.sourceEl.classList.remove('opacity-30');
+                    if (dragSession.ghostEl) dragSession.ghostEl.remove();
+                    dragSession = null;
+                }
+            }
+
+            function onEnd(e) {
+                if (!dragSession) return;
+                const session = dragSession;
+                const { inTarget } = evaluateDragSnap(e.clientX, e.clientY);
+                const isShortTap = session.movedMax < 12;
+                cancel();
+                if (inTarget || isShortTap) {
+                    session.config.onCommit(session.meta);
+                }
+            }
+
+            function start(e, actionType, meta, explicitSourceEl = null) {
+                const config = DRAG_ACTIONS[actionType];
+                if (!config) return;
+                if (e.button !== undefined && e.button !== 0) return;
+                if (store.session.stageComplete) return;
+                e.preventDefault();
+                if (dragSession) cancel();
+
+                const sourceEl = explicitSourceEl || e.currentTarget;
+                if (sourceEl && sourceEl.classList) sourceEl.classList.add('opacity-30');
+                AudioService.playPickup();
+
+                const ghostEl = document.createElement('div');
+                ghostEl.className = 'drag-ghost-float';
+                ghostEl.style.left = e.clientX + 'px';
+                ghostEl.style.top = e.clientY + 'px';
+                ghostEl.innerHTML = renderSpeciesVisual(meta.speciesId, {
+                    role: meta.role || 'blue',
+                    neutral: actionType === 'pick_board'
+                });
+                document.body.appendChild(ghostEl);
+
+                dragSession = {
+                    actionType, config, meta, sourceEl, ghostEl,
+                    startX: e.clientX, startY: e.clientY, movedMax: 0
+                };
+
+                window.addEventListener('pointermove', onMove);
+                window.addEventListener('pointerup', onEnd);
+                window.addEventListener('pointercancel', cancel);
+            }
+
+            return { start, cancel };
+        })();
+
+        // ============================================================
+        // 12. EVENT ROUTER, THEME/AUDIO TOGGLES & INIT
+        // ============================================================
+        const ACTION_HANDLERS = {
+            'go-home': () => {
+                TimerManager.clearSession();
+                AudioService.stopSpeech();
+                store.app.screen = 'home';
+                store.app.menuOpen = false;
+                store.app.clearOpen = false;
+                render();
+            },
+            'open-menu': () => { store.app.menuOpen = true; AudioService.playSnap(); render(); },
+            'close-menu': () => { store.app.menuOpen = false; render(); },
+            'set-theme': (el) => {
+                const mode = el.dataset.theme;
+                if (store.app.themeMode === mode) return;
+                store.app.themeMode = mode;
+                store.app.speechEnabled = (mode === 'kids');
+                AudioService.playSnap();
+                render();
+            },
+            'toggle-sfx': () => {
+                store.app.sfxEnabled = !store.app.sfxEnabled;
+                if (store.app.sfxEnabled) AudioService.playSnap();
+                render();
+            },
+            'toggle-speech': () => {
+                store.app.speechEnabled = !store.app.speechEnabled;
+                if (store.app.speechEnabled) {
+                    AudioService.speakText(store.app.themeMode === 'kids' ? 'おとを オンに したよ' : '音声読み上げを有効にしました', true);
+                }
+                render();
+            },
+            'toggle-mix-style': (el) => toggleMixStyle(el.dataset.styleId),
+            'preset-mix': (el) => applyMixPreset(el.dataset.preset),
+            'set-play-length': (el) => setPlayLength(el.dataset.length),
+            'play-single-style': (el) => startPlaySession({ mode: 'single', styleIds: [el.dataset.styleId] }),
+            'start-mix': () => startPlaySession({ mode: 'mix', styleIds: store.app.mixSelection }),
+            'repeat-session': () => startPlaySession({ mode: store.session.playMode, styleIds: store.session.activePool }),
+            'set-color-mode': (el) => setColorMode(el.dataset.mode),
+            'toggle-hint-bus': () => toggleHintBus(),
+            'select-number': (el) => selectNumber(Number(el.dataset.value)),
+            'check-answer': () => checkAnswer(),
+            'board-pick-species': (el) => boardPickSpecies(el.dataset.speciesId || el.dataset.dragSpecies),
+            'unboard-pick-last': (el) => unboardPickAt(el?.dataset?.dragSeatIdx !== undefined ? Number(el.dataset.dragSeatIdx) : undefined),
+            'reset-pick-board': () => resetPickBoard(),
+            'confirm-pick-board': () => confirmPickBoard()
+        };
+
+        document.addEventListener('click', (e) => {
+            const target = e.target;
+            if (!target || typeof target.closest !== 'function') return;
+            if (target.dataset && target.dataset.backdropClose === 'menu') {
+                store.app.menuOpen = false;
+                render();
+                return;
+            }
+            const el = target.closest('[data-action]');
+            if (!el || el.disabled) return;
+            const handler = ACTION_HANDLERS[el.dataset.action];
+            if (handler) handler(el, e);
+        });
+
+        document.addEventListener('pointerdown', (e) => {
+            const target = e.target;
+            if (!target || typeof target.closest !== 'function') return;
+            const el = target.closest('[data-drag-action]');
+            if (!el || el.disabled) return;
+            DragController.start(e, el.dataset.dragAction, {
+                role: el.dataset.dragRole,
+                speciesId: el.dataset.dragSpecies,
+                seatIdx: el.dataset.dragSeatIdx !== undefined ? Number(el.dataset.dragSeatIdx) : undefined
+            }, el);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const target = e.target;
+            if (!target || typeof target.closest !== 'function') return;
+            const el = target.closest('[data-key-action]');
+            if (!el || el.disabled) return;
+            const handler = ACTION_HANDLERS[el.dataset.keyAction];
+            if (handler) {
+                e.preventDefault();
+                handler(el, e);
+            }
+        });
+
+        render();
+    </script>
+</body>
+
+</html>
