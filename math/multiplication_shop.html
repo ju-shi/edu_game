@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>おそろい おやつやさん 〜かけざんマスターへの みち〜</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for playful sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: M PLUS Rounded 1c -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #FFFBF0;
+            color: #334155;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.4); opacity: 0; }
+            70% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.5s ease-in-out infinite;
+        }
+
+        @keyframes trayTilt {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-2.2deg); }
+            75% { transform: rotate(2.2deg); }
+        }
+        .animate-tilt {
+            animation: trayTilt 0.55s ease-in-out;
+        }
+
+        @keyframes lidBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(-4deg); }
+            50% { transform: translateY(-2px) rotate(3deg); }
+            75% { transform: translateY(-8px) rotate(-2deg); }
+        }
+        .animate-lid-bounce {
+            animation: lidBounce 0.6s ease-in-out;
+        }
+
+        @keyframes lidOpen {
+            0% { transform: translateY(6px) scaleY(0.85); opacity: 0.5; }
+            100% { transform: translateY(0) scaleY(1); opacity: 1; }
+        }
+        .animate-lid-open {
+            animation: lidOpen 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .plate-shadow {
+            box-shadow: 0 6px 0 #E2E8F0, 0 8px 15px rgba(0, 0, 0, 0.06);
+        }
+        .plate-error {
+            box-shadow: 0 6px 0 #FDA4AF, 0 0 0 4px #F43F5E;
+        }
+        .plate-success {
+            box-shadow: 0 6px 0 #86EFAC, 0 0 0 4px #22C55E;
+        }
+
+        .btn-3d {
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        .array-stage {
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b-4 border-amber-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 flex items-center justify-center text-2xl shadow-sm">
+                    🍡
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-amber-900 leading-tight">おそろい おやつやさん</h1>
+                    <p class="text-[11px] sm:text-xs font-bold text-amber-600">かけざんマスターへの みち</p>
+                </div>
+            </div>
+            <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-amber-800 font-extrabold text-xs sm:text-sm transition">
+                <span id="soundIcon">🔊</span>
+                <span id="soundText" class="hidden sm:inline">おと ON</span>
+            </button>
+        </div>
+
+        <!-- 4-Mode Navigation -->
+        <nav class="max-w-4xl mx-auto px-2 pb-2 grid grid-cols-4 gap-1.5 sm:gap-2">
+            <button onclick="switchMode('tutorial')" id="nav-tutorial" class="py-2 px-1 sm:px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition">
+                <span class="text-base sm:text-lg">🔰</span>
+                <span>れんしゅう</span>
+            </button>
+            <button onclick="switchMode('shop')" id="nav-shop" class="py-2 px-1 sm:px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition">
+                <span class="text-base sm:text-lg">🏪</span>
+                <span>おみせ オープン</span>
+            </button>
+            <button onclick="switchMode('lab')" id="nav-lab" class="py-2 px-1 sm:px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition">
+                <span class="text-base sm:text-lg">🧪</span>
+                <span>きまりラボ</span>
+            </button>
+            <button onclick="switchMode('notebook')" id="nav-notebook" class="py-2 px-1 sm:px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition relative">
+                <span class="text-base sm:text-lg">📖</span>
+                <span>はっけんノート</span>
+                <span id="notebookBadge" class="px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-extrabold leading-none">0/6</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+
+        <!-- ========================================================== -->
+        <!-- MODE 1: 🔰 れんしゅう (Stage 0 チュートリアル)             -->
+        <!-- ========================================================== -->
+        <section id="mode-tutorial" class="mode-section flex flex-col gap-4">
+            <!-- Tutorial Sub-Step Tabs -->
+            <div class="bg-white rounded-3xl p-2.5 border-2 border-amber-200 shadow-sm grid grid-cols-2 gap-2">
+                <button onclick="switchTutStep(1)" id="tut-tab-1" class="py-2.5 px-3 min-h-[44px] rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5">
+                    <span>🍽️</span>
+                    <span>① おそろい もりつけ</span>
+                </button>
+                <button onclick="switchTutStep(2)" id="tut-tab-2" class="py-2.5 px-3 min-h-[44px] rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5">
+                    <span>🪄</span>
+                    <span>② かずと しき へんしん</span>
+                </button>
+            </div>
+
+            <!-- Tutorial Step 1: おそろい もりつけ -->
+            <div id="tut-step-1" class="flex flex-col gap-4">
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-sky-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center gap-1 bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-1 rounded-full">
+                            おみせの れんしゅう① おそろい もりつけ
+                        </span>
+                        <button onclick="nextTutMission()" class="text-xs sm:text-sm font-extrabold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-3 py-2 min-h-[44px] rounded-xl border border-sky-200 transition">
+                            🔄 つぎのもんだい
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div id="tutMissionEmoji" class="text-4xl sm:text-5xl animate-float">🍡</div>
+                        <div>
+                            <h2 id="tutMissionText" class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                                3まいの おさらに、だんごを <span class="text-sky-600 underline decoration-4 decoration-sky-300">4こずつ</span> のせよう！
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 font-bold mt-1">
+                                おさらを タップすると ふえるよ！ のった おやつを タップすると へるよ。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Plates Stage -->
+                <div id="tutPlatesStage" class="transition-transform duration-300">
+                    <div id="tutPlatesContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-4 my-1">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Feedback Box -->
+                <div id="tutStep1Feedback" class="hidden rounded-3xl p-4 border-4 text-center font-extrabold"></div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="clearTutPlates()" class="btn-3d px-5 py-3.5 min-h-[48px] rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-sm sm:text-base shadow-[0_4px_0_#CBD5E1]">
+                        やりなおす
+                    </button>
+                    <button onclick="checkTutStep1()" class="btn-3d px-7 py-3.5 min-h-[48px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#059669]">
+                        ✨ できた！たしかめる
+                    </button>
+                    <button id="tutGoToStep2Btn" onclick="sendTutToStep2()" class="hidden btn-3d px-6 py-3.5 min-h-[48px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#D97706] animate-pop">
+                        🪄 ちゅうもんカード（しき）に へんしん！ ▶
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tutorial Step 2: かずと しき へんしん -->
+            <div id="tut-step-2" class="hidden flex-col gap-4">
+                <!-- Parameter Selector -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-amber-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1 rounded-full">
+                            おみせの れんしゅう② え から すうじ・しき へ
+                        </span>
+                        <span class="text-xs font-bold text-slate-500">ちがう かずでも ためしてみよう！</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- 1つ分 (Blue) -->
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-extrabold text-sky-600">１つ分の かず（１さら）</div>
+                                <div class="text-lg font-extrabold text-sky-900">
+                                    <span id="tutPerPlateDisp" class="text-2xl">4</span> こずつ
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="changeTutParam('per', -1)" class="btn-3d w-11 h-11 rounded-xl bg-white border-2 border-sky-300 text-sky-700 font-extrabold text-xl shadow-[0_3px_0_#7DD3FC]">−</button>
+                                <button onclick="changeTutParam('per', 1)" class="btn-3d w-11 h-11 rounded-xl bg-sky-500 text-white font-extrabold text-xl shadow-[0_3px_0_#0284C7]">＋</button>
+                            </div>
+                        </div>
+
+                        <!-- いくつ分 (Orange) -->
+                        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-extrabold text-orange-600">いくつ分（おさらの かず）</div>
+                                <div class="text-lg font-extrabold text-orange-900">
+                                    <span id="tutGroupsDisp" class="text-2xl">3</span> まい
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="changeTutParam('groups', -1)" class="btn-3d w-11 h-11 rounded-xl bg-white border-2 border-orange-300 text-orange-700 font-extrabold text-xl shadow-[0_3px_0_#FDBA74]">−</button>
+                                <button onclick="changeTutParam('groups', 1)" class="btn-3d w-11 h-11 rounded-xl bg-orange-500 text-white font-extrabold text-xl shadow-[0_3px_0_#EA580C]">＋</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4-Stage In-Place Transformation Card -->
+                <div class="bg-white rounded-3xl p-4 sm:p-6 border-4 border-indigo-200 shadow-sm flex flex-col gap-4">
+                    <!-- 4 Stage Pills -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+                        <button onclick="setTutSubStage(1)" id="tut-pill-1" class="py-2 px-1.5 min-h-[44px] rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition">
+                            1. すうじにかえる
+                        </button>
+                        <button onclick="setTutSubStage(2)" id="tut-pill-2" class="py-2 px-1.5 min-h-[44px] rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition">
+                            2. おさらをかぞえる
+                        </button>
+                        <button onclick="setTutSubStage(3)" id="tut-pill-3" class="py-2 px-1.5 min-h-[44px] rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition">
+                            3. おやつのかずは？
+                        </button>
+                        <button onclick="setTutSubStage(4)" id="tut-pill-4" class="py-2 px-1.5 min-h-[44px] rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition">
+                            4. かけざんのしき
+                        </button>
+                    </div>
+
+                    <!-- Stage Guide -->
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 text-center">
+                        <p id="tutGuideText" class="text-sm sm:text-base font-extrabold text-indigo-900"></p>
+                    </div>
+
+                    <!-- Fixed In-Place Stage -->
+                    <div id="tutTransformStage" class="bg-amber-50/70 rounded-3xl p-5 sm:p-6 border-4 border-amber-200 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300">
+                        <div id="tutStageBadge" class="text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-sky-200 text-sky-700 mb-4 shadow-sm">
+                            いまの すがた：え → すうじ
+                        </div>
+                        <div id="tutStageContent" class="w-full flex flex-col items-center justify-center"></div>
+                    </div>
+
+                    <!-- Step Controls -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1">
+                        <button id="tutBackBtn" onclick="handleTutBackAction()" class="btn-3d px-4 py-3.5 min-h-[48px] rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs sm:text-sm shadow-[0_4px_0_#CBD5E1]">
+                            ◀ まえに もどす
+                        </button>
+                        <button id="tutMainActionBtn" onclick="handleTutMainAction()" class="btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#0284C7]">
+                        </button>
+                        <button id="tutQuickSkipBtn" onclick="quickCompleteTutSubStage()" class="hidden btn-3d px-4 py-3.5 min-h-[48px] rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-extrabold text-xs sm:text-sm shadow-[0_4px_0_#FCD34D]">
+                            ⚡ まとめて へんしん
+                        </button>
+                    </div>
+
+                    <!-- Go to Shop CTA (Shown when stage 4 step 3 finishes) -->
+                    <div id="tutFinishShopCta" class="hidden bg-emerald-50 border-4 border-emerald-300 rounded-3xl p-4 text-center flex-col items-center gap-3 animate-pop">
+                        <div class="text-base sm:text-lg font-extrabold text-emerald-900">
+                            🎉 じゅんび かんりょう！ おみせの ルールが わかったね！
+                        </div>
+                        <button onclick="openShopFromTutorial()" class="btn-3d px-8 py-4 min-h-[52px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-xl shadow-[0_5px_0_#059669]">
+                            🏪 おみせ オープン！ Lv.1 へ いく ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- MODE 2: 🏪 おみせ オープン (メインミニゲーム Lv.1〜Lv.3)    -->
+        <!-- ========================================================== -->
+        <section id="mode-shop" class="mode-section hidden flex-col gap-4">
+            <!-- Level & Progress Sub-bar -->
+            <div class="bg-white rounded-3xl p-3 sm:p-4 border-2 border-amber-200 shadow-sm flex flex-col gap-3">
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <button onclick="selectShopLevel(1)" id="lv-pill-1" class="py-2 px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm border-2 transition flex items-center justify-center gap-1">
+                        <span>⭐</span>
+                        <span>Lv.1 みならい</span>
+                    </button>
+                    <button onclick="selectShopLevel(2)" id="lv-pill-2" class="py-2 px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm border-2 transition flex items-center justify-center gap-1">
+                        <span>⭐⭐</span>
+                        <span>Lv.2 ひとりだち</span>
+                    </button>
+                    <button onclick="selectShopLevel(3)" id="lv-pill-3" class="py-2 px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm border-2 transition flex items-center justify-center gap-1">
+                        <span>⭐⭐⭐</span>
+                        <span>Lv.3 マスター</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <div class="flex items-center gap-2">
+                        <span id="shopDayBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">1にちめ</span>
+                        <span id="shopProgressText" class="text-xs sm:text-sm font-extrabold text-slate-700">おきゃくさん 1 / 4</span>
+                        <div id="shopProgressDots" class="flex items-center gap-1.5"></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="lv3ColorHintToggle" onclick="toggleLv3ColorHint()" class="hidden px-3 py-1.5 min-h-[38px] rounded-xl border-2 text-xs font-extrabold transition">
+                            🎨 いろヒント OFF
+                        </button>
+                        <button onclick="switchMode('tutorial')" class="px-3 py-1.5 min-h-[38px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-extrabold transition">
+                            🔰 れんしゅうに もどる
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Order Banner -->
+            <div id="shopCustomerBanner" class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-sky-200 shadow-sm flex items-center gap-3 sm:gap-4">
+                <div id="shopCustomerAvatar" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-2 border-amber-200 flex items-center justify-center text-4xl sm:text-5xl shrink-0 animate-float">
+                    👧
+                </div>
+                <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="shopLevelDescBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700"></span>
+                    </div>
+                    <p id="shopOrderMessage" class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug"></p>
+                </div>
+            </div>
+
+            <!-- Fixed In-Place Work Stage -->
+            <div id="shopWorkStage" class="bg-amber-50/70 rounded-3xl p-4 sm:p-6 border-4 border-amber-200 min-h-[240px] flex flex-col items-center justify-center gap-4 transition-all duration-300">
+                <!-- Rendered dynamically by order type or day summary -->
+            </div>
+
+            <!-- Feedback / Reverse Comparison / Discomfort Area -->
+            <div id="shopFeedbackBox" class="hidden rounded-3xl p-4 border-4 text-center font-extrabold"></div>
+
+            <!-- Lower Control Dock (Formula Builder / Number Pad / Action Buttons) -->
+            <div id="shopControlDock" class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-slate-200 shadow-sm flex flex-col gap-4">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- MODE 3: 🧪 きまりラボ (九九ビルダー研究室)                 -->
+        <!-- ========================================================== -->
+        <section id="mode-lab" class="mode-section hidden flex-col gap-4">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-emerald-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full">
+                        🧪 おみせの はやわざ きまりラボ
+                    </span>
+                    <button onclick="switchMode('shop')" class="px-3.5 py-2 min-h-[44px] rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm border border-amber-300 transition">
+                        🏪 おみせに もどる
+                    </button>
+                </div>
+
+                <div class="mb-2 text-xs sm:text-sm font-extrabold text-slate-600">
+                    なんの だん（たての かず）を つくる？
+                </div>
+                <div id="labDanButtons" class="grid grid-cols-9 gap-1.5 sm:gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                <!-- Array Stage -->
+                <div class="md:col-span-7 bg-white rounded-3xl p-4 sm:p-5 border-4 border-slate-100 shadow-sm flex flex-col items-center justify-between min-h-[290px]">
+                    <div class="w-full flex items-center justify-between mb-2">
+                        <span id="labOrientationBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-sky-100 text-sky-700">
+                            たて 3 × よこ 4
+                        </span>
+                        <button onclick="rotateLabArray()" class="btn-3d flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-violet-500 hover:bg-violet-600 text-white font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#6D28D9]">
+                            🔄 くるっと 90ど かいてん
+                        </button>
+                    </div>
+
+                    <div class="flex-1 w-full flex items-center justify-center py-4 overflow-hidden">
+                        <div id="labArrayStage" class="array-stage inline-flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200">
+                            <div id="labArrayGrid" class="flex gap-1.5 sm:gap-2"></div>
+                        </div>
+                    </div>
+
+                    <div class="w-full flex items-center justify-center gap-3 pt-2 border-t-2 border-slate-100">
+                        <button onclick="changeLabCols(-1)" class="btn-3d flex-1 max-w-[180px] py-3 px-3 min-h-[48px] rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-sm sm:text-base shadow-[0_4px_0_#FDA4AF]">
+                            − 1れつ へらす
+                        </button>
+                        <button onclick="changeLabCols(1)" class="btn-3d flex-1 max-w-[180px] py-3 px-3 min-h-[48px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm sm:text-base shadow-[0_4px_0_#059669]">
+                            ＋ 1れつ ふやす
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Equation & Discovery Memo -->
+                <div class="md:col-span-5 flex flex-col gap-3">
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-amber-200 shadow-sm text-center">
+                        <div class="text-xs font-extrabold text-amber-600 mb-1">いまの ブロックの かず</div>
+                        <div class="flex items-center justify-center gap-2 text-3xl sm:text-4xl font-extrabold my-2">
+                            <span id="labFormulaA" class="text-sky-600">3</span>
+                            <span class="text-slate-400">×</span>
+                            <span id="labFormulaB" class="text-orange-500">4</span>
+                            <span class="text-slate-400">＝</span>
+                            <span id="labFormulaAns" class="text-emerald-600 text-4xl sm:text-5xl">12</span>
+                        </div>
+                        <div id="labKukuReading" class="inline-block bg-amber-50 text-amber-900 font-extrabold text-sm sm:text-base px-4 py-1.5 rounded-xl border border-amber-200">
+                            さん し じゅうに
+                        </div>
+                    </div>
+
+                    <div class="flex-1 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-4 sm:p-5 border-4 border-emerald-200 flex flex-col justify-center">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-2xl">💡</span>
+                            <span class="font-extrabold text-emerald-800 text-sm sm:text-base">はっけんメモ</span>
+                        </div>
+                        <p id="labDiscoveryText" class="text-sm sm:text-base font-bold text-slate-700 leading-relaxed">
+                            「＋ 1れつ ふやす」を おすと、ブロックが いくつ ふえるか みてみよう！
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- MODE 4: 📖 はっけんノート (きまりカード一覧)                -->
+        <!-- ========================================================== -->
+        <section id="mode-notebook" class="mode-section hidden flex-col gap-4">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-amber-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-amber-900">📖 きょうの はっけんノート</h2>
+                    <p class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">おみせで あそんで みつけた「かけざんの ひみつ」が あつまるよ！</p>
+                </div>
+                <div id="notebookCountSummary" class="px-4 py-2 rounded-2xl bg-amber-100 text-amber-900 font-extrabold text-sm">
+                    あつめた カード：0 / 6
+                </div>
+            </div>
+
+            <div id="notebookGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Discovery cards rendered dynamically -->
+            </div>
+
+            <!-- Inline 2-step reset (No confirm()!) -->
+            <div class="flex flex-col items-center gap-2 pt-2">
+                <div id="resetStep1Wrap">
+                    <button onclick="showResetConfirm(true)" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs transition">
+                        🔄 はっけんきろくを リセット
+                    </button>
+                </div>
+                <div id="resetStep2Wrap" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2 animate-pop">
+                    <span class="text-xs sm:text-sm font-extrabold text-rose-800">ほんとうに さいしょから に もどす？</span>
+                    <button onclick="executeResetProgress()" class="px-4 py-2 min-h-[44px] rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs">
+                        はい、リセットする
+                    </button>
+                    <button onclick="showResetConfirm(false)" class="px-4 py-2 min-h-[44px] rounded-xl bg-white border border-slate-300 text-slate-700 font-extrabold text-xs">
+                        やめる
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Reflection Prompt -->
+    <footer class="max-w-4xl w-full mx-auto px-4 pb-6 pt-2 text-center">
+        <div class="bg-amber-100/80 border border-amber-200 rounded-2xl px-4 py-2.5 inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900">
+            <span>💬</span>
+            <span id="reflectionTip">おさらの かずが そろっていると、ぜんぶで いくつあるか かぞえやすいね！</span>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================================
+        // 1. AUDIO ENGINE (Tone.js with safe fallback guards)
+        // ==========================================================
+        let soundEnabled = true;
+        let synth = null;
+        let polySynth = null;
+
+        function initAudio() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.2 }
+                    }).toDestination();
+                    synth.volume.value = -8;
+                }
+                if (!polySynth) {
+                    polySynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.02, decay: 0.2, sustain: 0.2, release: 0.5 }
+                    }).toDestination();
+                    polySynth.volume.value = -10;
+                }
+            } catch (e) {
+                console.warn('Audio init skipped:', e);
+            }
+        }
+
+        function playPop(pitch = 'C5') {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                initAudio();
+                if (synth) synth.triggerAttackRelease(pitch, '16n');
+            } catch (e) {}
+        }
+
+        function playRemove() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                initAudio();
+                if (synth) synth.triggerAttackRelease('G4', '16n');
+            } catch (e) {}
+        }
+
+        function playDiscomfort() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                initAudio();
+                if (synth) {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease('E3', '16n', now);
+                    synth.triggerAttackRelease('Eb3', '8n', now + 0.12);
+                }
+            } catch (e) {}
+        }
+
+        function playSuccess() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                initAudio();
+                if (polySynth) {
+                    const now = Tone.now();
+                    polySynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                    polySynth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '4n', now + 0.16);
+                }
+            } catch (e) {}
+        }
+
+        function playWarpSound() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                initAudio();
+                if (synth) {
+                    const now = Tone.now();
+                    const notes = ['C4', 'E4', 'G4', 'C5', 'E5', 'G5'];
+                    notes.forEach((n, i) => synth.triggerAttackRelease(n, '32n', now + i * 0.045));
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundText').textContent = soundEnabled ? 'おと ON' : 'おと OFF';
+            if (soundEnabled) playPop('E5');
+        }
+
+        // ==========================================================
+        // 2. PERSISTENCE & DISCOVERY CARDS
+        // ==========================================================
+        const STORAGE_KEY = 'math_master_mult_shop_v1';
+
+        const discoveryCards = [
+            {
+                id: 'disc_equal',
+                title: 'おそろいの ひみつ',
+                icon: '🍡',
+                badge: 'れんしゅうクリア',
+                color: 'sky',
+                summary: 'おさらの かずが そろっていると、たしざん や かけざん に へんしん できる！',
+                prompt: 'おうちにある「おそろいの もの（くつした・おかし など）」を さがしてみよう！',
+                hint: '「🔰 れんしゅう」の ② かずとしきへんしん を さいごまで やってみよう！'
+            },
+            {
+                id: 'disc_order',
+                title: 'じゅんばんの ひみつ',
+                icon: '📝',
+                badge: 'Lv.1 クリア',
+                color: 'orange',
+                summary: '「1さらの かず」×「おさらの かず」の じゅんばんで しきに かくよ！',
+                prompt: '「4 × 3」と「3 × 4」、おさらに かくと どんな ちがいが あるかな？',
+                hint: '「🏪 おみせ」の Lv.1 みならい を 1にち クリアしてみよう！'
+            },
+            {
+                id: 'disc_box',
+                title: 'フタが しまっていても わかる！',
+                icon: '📦',
+                badge: 'Lv.2 クリア',
+                color: 'emerald',
+                summary: 'なかみが みえなくても、「いくついり」と「はこ数」で ぜんぶの かずが わかるね！',
+                prompt: '1こずつ かぞえるのと、かけざんで だすのと、どっちが はやかったかな？',
+                hint: '「🏪 おみせ」の Lv.2 ひとりだち を 1にち クリアしてみよう！'
+            },
+            {
+                id: 'disc_plus1',
+                title: '1さら ふえると…？',
+                icon: '➕',
+                badge: 'Lv.3 おかわり',
+                color: 'amber',
+                summary: 'おさらが 1まい ふえると、ぜんぶの かずは「1さらの かず」だけ ふえるよ！',
+                prompt: '4のだんは 1つふえると いくつずつ ふえるかな？ 5のだんなら どうかな？',
+                hint: 'Lv.3 マスターの「もう1さら おかわり！」ちゅうもんを クリアしよう！'
+            },
+            {
+                id: 'disc_rotate',
+                title: 'くるっと まわしても おなじ！',
+                icon: '🔄',
+                badge: 'Lv.3 ぜんぶで○こ',
+                color: 'violet',
+                summary: '3 × 4 と 4 × 3 は、むきを 90ど かえただけで ぜんぶの かずは おなじ！',
+                prompt: 'ぜんぶで 12こに なる くみあわせ、ほかにも みつけられたかな？',
+                hint: 'Lv.3 マスターの「ぜんぶで ○こ セット！」を クリアしよう！'
+            },
+            {
+                id: 'disc_minus1',
+                title: '1さら へらすと…？',
+                icon: '➖',
+                badge: 'Lv.3 1さらへらし',
+                color: 'rose',
+                summary: 'おさらが 1まい へると、ぜんぶの かずは「1さらの かず」だけ へるよ！',
+                prompt: '5 × 9 を わすれても、5 × 10 から 1つ へらすと すぐ わかるね！',
+                hint: 'Lv.3 マスターの「1さら へらして！」ちゅうもんを クリアしよう！'
+            }
+        ];
+
+        let appProgress = {
+            tutorialCompleted: false,
+            completedDaysByLevel: { 1: 0, 2: 0, 3: 0 },
+            unlockedDiscoveryIds: []
+        };
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        appProgress.tutorialCompleted = !!parsed.tutorialCompleted;
+                        if (parsed.completedDaysByLevel) {
+                            appProgress.completedDaysByLevel = {
+                                1: Number(parsed.completedDaysByLevel[1]) || 0,
+                                2: Number(parsed.completedDaysByLevel[2]) || 0,
+                                3: Number(parsed.completedDaysByLevel[3]) || 0
+                            };
+                        }
+                        if (Array.isArray(parsed.unlockedDiscoveryIds)) {
+                            appProgress.unlockedDiscoveryIds = parsed.unlockedDiscoveryIds;
+                        }
+                    }
+                }
+            } catch (e) {}
+            updateNotebookBadge();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appProgress));
+            } catch (e) {}
+            updateNotebookBadge();
+        }
+
+        function unlockDiscovery(id) {
+            if (!appProgress.unlockedDiscoveryIds.includes(id)) {
+                appProgress.unlockedDiscoveryIds.push(id);
+                saveProgress();
+                return true;
+            }
+            return false;
+        }
+
+        function updateNotebookBadge() {
+            const badge = document.getElementById('notebookBadge');
+            if (badge) {
+                badge.textContent = `${appProgress.unlockedDiscoveryIds.length}/${discoveryCards.length}`;
+            }
+        }
+
+        // ==========================================================
+        // 3. TOP NAVIGATION
+        // ==========================================================
+        let currentMode = 'tutorial';
+
+        const modeReflections = {
+            tutorial: 'おさらの かずが そろっていると、ぜんぶで いくつあるか かぞえやすいね！',
+            shop1: '「1さらの かず（青）」×「おさらの かず（橙）」の じゅんばんで ちゅうもんカードを つくろう！',
+            shop2: 'フタが しまっていても、「いくついり」×「はこ数」で ぜんぶの かずが わかるよ！',
+            shop3: '1さら ふえると いくつ ふえるかな？ 90ど まわしても ぜんぶの かずは おなじだね！',
+            lab: '1れつ ふえると いくつ ふえるかな？ 90ど まわした しきも 見くらべてみよう！',
+            notebook: 'みつけた きまりを、おうちの人や ともだちに おしえてあげよう！'
+        };
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-section').forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('flex');
+            });
+            const target = document.getElementById(`mode-${mode}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('flex');
+            }
+
+            const activeClasses = {
+                tutorial: 'bg-sky-500 text-white border-sky-600 shadow-sm',
+                shop: 'bg-amber-500 text-white border-amber-600 shadow-sm',
+                lab: 'bg-emerald-500 text-white border-emerald-600 shadow-sm',
+                notebook: 'bg-violet-500 text-white border-violet-600 shadow-sm'
+            };
+
+            ['tutorial', 'shop', 'lab', 'notebook'].forEach(m => {
+                const btn = document.getElementById(`nav-${m}`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = `py-2 px-1 sm:px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition relative ${activeClasses[m]}`;
+                } else {
+                    btn.className = 'py-2 px-1 sm:px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition relative bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
+                }
+            });
+
+            updateFooterReflection();
+
+            if (mode === 'tutorial') {
+                if (tutStep === 1) renderTutPlates();
+                else renderTutStep2();
+            } else if (mode === 'shop') {
+                renderShop();
+            } else if (mode === 'lab') {
+                renderLab();
+            } else if (mode === 'notebook') {
+                renderNotebook();
+            }
+        }
+
+        function updateFooterReflection() {
+            const el = document.getElementById('reflectionTip');
+            if (!el) return;
+            if (currentMode === 'shop') {
+                el.textContent = modeReflections[`shop${shopState.level}`];
+            } else {
+                el.textContent = modeReflections[currentMode] || modeReflections.tutorial;
+            }
+        }
+
+        // ==========================================================
+        // 4. MODE 1: 🔰 れんしゅう (Stage 0 チュートリアル)
+        // ==========================================================
+        const tutMissions = [
+            { groups: 3, perGroup: 4, emoji: '🍡', name: 'だんご' },
+            { groups: 4, perGroup: 2, emoji: '🍓', name: 'いちご' },
+            { groups: 2, perGroup: 5, emoji: '🍪', name: 'クッキー' },
+            { groups: 5, perGroup: 2, emoji: '🍊', name: 'みかん' },
+            { groups: 4, perGroup: 3, emoji: '🧁', name: 'カップケーキ' },
+            { groups: 3, perGroup: 5, emoji: '🍬', name: 'あめ' }
+        ];
+
+        let tutStep = 1;
+        let tutMissionIdx = 0;
+        let tutPlateCounts = [];
+
+        // Step 2 state
+        let tutPerPlate = 4;
+        let tutGroups = 3;
+        let tutEmoji = '🍡';
+        let tutItemName = 'だんご';
+        let tutSubStage = 1;
+        let tutConvertedCount = 0;
+        let tutCountedPlates = 0;
+        let tutMultStep = 0;
+        let tutAddRevealed = false;
+
+        function switchTutStep(step) {
+            tutStep = step;
+            const s1 = document.getElementById('tut-step-1');
+            const s2 = document.getElementById('tut-step-2');
+            const t1 = document.getElementById('tut-tab-1');
+            const t2 = document.getElementById('tut-tab-2');
+
+            if (step === 1) {
+                s1.classList.remove('hidden'); s1.classList.add('flex');
+                s2.classList.add('hidden'); s2.classList.remove('flex');
+                t1.className = 'py-2.5 px-3 min-h-[44px] rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-sky-500 text-white border-sky-600 shadow-sm';
+                t2.className = 'py-2.5 px-3 min-h-[44px] rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                renderTutPlates();
+            } else {
+                s2.classList.remove('hidden'); s2.classList.add('flex');
+                s1.classList.add('hidden'); s1.classList.remove('flex');
+                t2.className = 'py-2.5 px-3 min-h-[44px] rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-amber-500 text-white border-amber-600 shadow-sm';
+                t1.className = 'py-2.5 px-3 min-h-[44px] rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                renderTutStep2();
+            }
+        }
+
+        function loadTutMission(idx) {
+            tutMissionIdx = idx % tutMissions.length;
+            const m = tutMissions[tutMissionIdx];
+            tutPlateCounts = new Array(m.groups).fill(0);
+
+            document.getElementById('tutMissionEmoji').textContent = m.emoji;
+            document.getElementById('tutMissionText').innerHTML =
+                `${m.groups}まいの おさらに、${m.name}を <span class="text-sky-600 underline decoration-4 decoration-sky-300">${m.perGroup}こずつ</span> のせよう！`;
+
+            document.getElementById('tutStep1Feedback').classList.add('hidden');
+            document.getElementById('tutGoToStep2Btn').classList.add('hidden');
+            renderTutPlates();
+        }
+
+        function nextTutMission() {
+            playPop('D5');
+            loadTutMission(tutMissionIdx + 1);
+        }
+
+        function clearTutPlates() {
+            playRemove();
+            const m = tutMissions[tutMissionIdx];
+            tutPlateCounts = new Array(m.groups).fill(0);
+            document.getElementById('tutStep1Feedback').classList.add('hidden');
+            document.getElementById('tutGoToStep2Btn').classList.add('hidden');
+            renderTutPlates();
+        }
+
+        function addTutItem(idx) {
+            if (tutPlateCounts[idx] >= 9) {
+                playDiscomfort();
+                return;
+            }
+            tutPlateCounts[idx]++;
+            const pitches = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6', 'D6'];
+            playPop(pitches[(tutPlateCounts[idx] - 1) % pitches.length]);
+            document.getElementById('tutStep1Feedback').classList.add('hidden');
+            document.getElementById('tutGoToStep2Btn').classList.add('hidden');
+            renderTutPlates();
+        }
+
+        function removeTutItem(e, idx) {
+            e.stopPropagation();
+            if (tutPlateCounts[idx] <= 0) return;
+            tutPlateCounts[idx]--;
+            playRemove();
+            document.getElementById('tutStep1Feedback').classList.add('hidden');
+            document.getElementById('tutGoToStep2Btn').classList.add('hidden');
+            renderTutPlates();
+        }
+
+        function renderTutPlates(statusList = null) {
+            const m = tutMissions[tutMissionIdx];
+            const container = document.getElementById('tutPlatesContainer');
+            const stage = document.getElementById('tutPlatesStage');
+            container.innerHTML = '';
+
+            stage.classList.remove('animate-tilt');
+            if (statusList && statusList.some(s => s !== 'ok')) {
+                void stage.offsetWidth;
+                stage.classList.add('animate-tilt');
+            }
+
+            container.className = m.groups === 2
+                ? 'grid grid-cols-2 gap-4 my-1 max-w-xl mx-auto w-full'
+                : 'grid grid-cols-2 sm:grid-cols-3 gap-4 my-1';
+
+            tutPlateCounts.forEach((count, idx) => {
+                const plate = document.createElement('div');
+                let statusClass = 'plate-shadow border-slate-200';
+                if (statusList) {
+                    statusClass = statusList[idx] === 'ok'
+                        ? 'plate-success border-emerald-400'
+                        : 'plate-error border-rose-400 animate-shake';
+                }
+
+                plate.className = `bg-white rounded-3xl p-4 border-4 ${statusClass} flex flex-col items-center justify-between min-h-[168px] cursor-pointer transition hover:border-sky-300 relative`;
+                plate.onclick = () => addTutItem(idx);
+
+                const topRow = document.createElement('div');
+                topRow.className = 'w-full flex items-center justify-between text-xs font-extrabold';
+                topRow.innerHTML = `
+                    <span class="text-slate-400">おさら ${idx + 1}</span>
+                    <span class="px-2.5 py-0.5 rounded-full ${count === m.perGroup ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-600'}">${count}こ</span>
+                `;
+                plate.appendChild(topRow);
+
+                const dish = document.createElement('div');
+                dish.className = 'w-full flex-1 my-2 rounded-2xl bg-amber-50/80 border-2 border-dashed border-amber-200 p-2 flex flex-wrap items-center justify-center gap-1.5 min-h-[86px]';
+
+                if (count === 0) {
+                    dish.innerHTML = '<span class="text-xs font-bold text-amber-500">＋ タップでのせる</span>';
+                } else {
+                    for (let i = 0; i < count; i++) {
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'text-2xl sm:text-3xl leading-none hover:scale-125 active:scale-90 transition animate-pop p-0.5';
+                        item.textContent = m.emoji;
+                        item.title = 'タップでへらす';
+                        item.onclick = (e) => removeTutItem(e, idx);
+                        dish.appendChild(item);
+                    }
+                }
+                plate.appendChild(dish);
+
+                const hint = document.createElement('div');
+                hint.className = 'text-[11px] font-bold text-sky-600';
+                hint.textContent = '＋ 1こ のせる';
+                plate.appendChild(hint);
+
+                container.appendChild(plate);
+            });
+        }
+
+        function checkTutStep1() {
+            const m = tutMissions[tutMissionIdx];
+            const statusList = tutPlateCounts.map(c => (c === m.perGroup ? 'ok' : 'ng'));
+            const allMatchTarget = statusList.every(s => s === 'ok');
+            const allEqualEachOther = tutPlateCounts.every(c => c === tutPlateCounts[0]) && tutPlateCounts[0] > 0;
+
+            renderTutPlates(statusList);
+
+            const fb = document.getElementById('tutStep1Feedback');
+            fb.classList.remove('hidden');
+
+            if (allMatchTarget) {
+                playSuccess();
+                fb.className = 'rounded-3xl p-4 border-4 border-emerald-300 bg-emerald-50 text-emerald-900 text-center font-extrabold animate-pop';
+                fb.innerHTML = `
+                    <div class="text-lg sm:text-xl mb-1">🎉 だいせいこう！ ぴったり おそろいだね！</div>
+                    <div class="text-xs sm:text-sm text-emerald-700">
+                        「${m.perGroup}こずつ」が「${m.groups}まい」そろったよ！ つぎは おみせの ちゅうもんカード（しき）に へんしんさせよう！
+                    </div>
+                `;
+                document.getElementById('tutGoToStep2Btn').classList.remove('hidden');
+            } else if (allEqualEachOther) {
+                playDiscomfort();
+                fb.className = 'rounded-3xl p-4 border-4 border-amber-300 bg-amber-50 text-amber-900 text-center font-extrabold animate-shake';
+                fb.innerHTML = `
+                    <div class="text-base sm:text-lg">おさらの かずは おそろいだけど、いまは <span class="text-amber-700 underline">${tutPlateCounts[0]}こずつ</span> に なっているよ！</div>
+                    <div class="text-xs sm:text-sm text-amber-700 mt-1">ちゅうもんは「<span class="underline">${m.perGroup}こずつ</span>」だよ。なおしてみよう！</div>
+                `;
+            } else {
+                playDiscomfort();
+                fb.className = 'rounded-3xl p-4 border-4 border-rose-300 bg-rose-50 text-rose-900 text-center font-extrabold animate-shake';
+                fb.innerHTML = `
+                    <div class="text-base sm:text-lg">おっと！ あかく なった おさらの かずが そろっていないよ！</div>
+                    <div class="text-xs sm:text-sm text-rose-700 mt-1">すべてのおさらを <span class="underline">${m.perGroup}こずつ</span> の「おそろい」に しよう！</div>
+                `;
+            }
+        }
+
+        function sendTutToStep2() {
+            const m = tutMissions[tutMissionIdx];
+            tutPerPlate = m.perGroup;
+            tutGroups = m.groups;
+            tutEmoji = m.emoji;
+            tutItemName = m.name;
+            playWarpSound();
+            switchTutStep(2);
+            setTutSubStage(1);
+        }
+
+        function changeTutParam(type, delta) {
+            if (type === 'per') {
+                const next = tutPerPlate + delta;
+                if (next < 2 || next > 9) { playDiscomfort(); return; }
+                tutPerPlate = next;
+            } else {
+                const next = tutGroups + delta;
+                if (next < 2 || next > 7) { playDiscomfort(); return; }
+                tutGroups = next;
+            }
+            playPop('E5');
+            setTutSubStage(1);
+        }
+
+        function setTutSubStage(stage) {
+            tutSubStage = stage;
+            if (stage === 1) {
+                tutConvertedCount = 0;
+                tutCountedPlates = 0;
+                tutMultStep = 0;
+                tutAddRevealed = false;
+            } else if (stage === 2) {
+                tutConvertedCount = tutGroups;
+                tutCountedPlates = 0;
+                tutMultStep = 0;
+                tutAddRevealed = false;
+            } else if (stage === 3) {
+                tutConvertedCount = tutGroups;
+                tutCountedPlates = tutGroups;
+                tutMultStep = 0;
+                tutAddRevealed = false;
+            } else if (stage === 4) {
+                tutConvertedCount = tutGroups;
+                tutCountedPlates = tutGroups;
+                tutMultStep = 0;
+                tutAddRevealed = true;
+                playPop('G5');
+            }
+            renderTutStep2();
+        }
+
+        function convertNextTutPlate() {
+            if (tutSubStage !== 1 || tutConvertedCount >= tutGroups) return;
+            tutConvertedCount++;
+            const pitches = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5'];
+            playPop(pitches[(tutConvertedCount - 1) % pitches.length]);
+            renderTutStep2();
+        }
+
+        function countNextTutPlate() {
+            if (tutSubStage !== 2 || tutCountedPlates >= tutGroups) return;
+            tutCountedPlates++;
+            const pitches = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5'];
+            playPop(pitches[(tutCountedPlates - 1) % pitches.length]);
+            renderTutStep2();
+        }
+
+        function revealTutAdditionAnswer() {
+            if (tutSubStage !== 3 || tutAddRevealed) return;
+            tutAddRevealed = true;
+            playSuccess();
+            renderTutStep2();
+        }
+
+        function advanceTutMult() {
+            if (tutSubStage !== 4 || tutMultStep >= 3) return;
+            tutMultStep++;
+            if (tutMultStep === 1) playPop('C5');
+            else if (tutMultStep === 2) playPop('E5');
+            else if (tutMultStep === 3) {
+                playSuccess();
+                appProgress.tutorialCompleted = true;
+                unlockDiscovery('disc_equal');
+                saveProgress();
+            }
+            renderTutStep2();
+        }
+
+        function quickCompleteTutSubStage() {
+            playWarpSound();
+            if (tutSubStage === 1) {
+                tutConvertedCount = tutGroups;
+                setTutSubStage(2);
+            } else if (tutSubStage === 2) {
+                tutCountedPlates = tutGroups;
+                setTutSubStage(3);
+            }
+        }
+
+        function handleTutMainAction() {
+            if (tutSubStage === 1) {
+                if (tutConvertedCount < tutGroups) convertNextTutPlate();
+                else { playPop('G5'); setTutSubStage(2); }
+            } else if (tutSubStage === 2) {
+                if (tutCountedPlates < tutGroups) countNextTutPlate();
+                else { playPop('G5'); setTutSubStage(3); }
+            } else if (tutSubStage === 3) {
+                if (!tutAddRevealed) revealTutAdditionAnswer();
+                else setTutSubStage(4);
+            } else {
+                if (tutMultStep < 3) advanceTutMult();
+                else { playPop('D5'); setTutSubStage(1); }
+            }
+        }
+
+        function handleTutBackAction() {
+            playRemove();
+            if (tutSubStage === 4) {
+                if (tutMultStep > 0) {
+                    tutMultStep--;
+                    renderTutStep2();
+                } else {
+                    tutSubStage = 3;
+                    tutAddRevealed = true;
+                    renderTutStep2();
+                }
+            } else if (tutSubStage === 3) {
+                if (tutAddRevealed) {
+                    tutAddRevealed = false;
+                    renderTutStep2();
+                } else {
+                    tutSubStage = 2;
+                    tutConvertedCount = tutGroups;
+                    tutCountedPlates = tutGroups;
+                    renderTutStep2();
+                }
+            } else if (tutSubStage === 2) {
+                if (tutCountedPlates > 0) { tutCountedPlates--; renderTutStep2(); }
+                else { tutSubStage = 1; tutConvertedCount = tutGroups; renderTutStep2(); }
+            } else if (tutSubStage === 1) {
+                if (tutConvertedCount > 0) { tutConvertedCount--; renderTutStep2(); }
+            }
+        }
+
+        function renderTutStep2() {
+            document.getElementById('tutPerPlateDisp').textContent = tutPerPlate;
+            document.getElementById('tutGroupsDisp').textContent = tutGroups;
+            const total = tutPerPlate * tutGroups;
+
+            // Dynamic pill label (fixes hardcoded item name bug)
+            const pill3 = document.getElementById('tut-pill-3');
+            if (pill3) pill3.textContent = `3. ${tutItemName}のかずは？`;
+
+            for (let i = 1; i <= 4; i++) {
+                const pill = document.getElementById(`tut-pill-${i}`);
+                if (!pill) continue;
+                if (i === tutSubStage) {
+                    pill.className = 'py-2 px-1.5 min-h-[44px] rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition bg-indigo-600 text-white border-indigo-700 shadow-sm scale-[1.02]';
+                } else if (i < tutSubStage) {
+                    pill.className = 'py-2 px-1.5 min-h-[44px] rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition bg-indigo-100 text-indigo-800 border-indigo-300';
+                } else {
+                    pill.className = 'py-2 px-1.5 min-h-[44px] rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition bg-slate-50 text-slate-400 border-slate-200';
+                }
+            }
+
+            const guideEl = document.getElementById('tutGuideText');
+            const stageBox = document.getElementById('tutTransformStage');
+            const stageBadge = document.getElementById('tutStageBadge');
+            const stageContent = document.getElementById('tutStageContent');
+            stageContent.innerHTML = '';
+
+            if (tutSubStage === 1) {
+                stageBox.className = 'bg-amber-50/70 rounded-3xl p-5 sm:p-6 border-4 border-amber-200 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300';
+                stageBadge.className = 'text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-sky-200 text-sky-700 mb-4 shadow-sm';
+                stageBadge.textContent = 'いまの すがた：え → すうじ';
+
+                if (tutConvertedCount === 0) {
+                    guideEl.textContent = `【1. すうじにかえる】 1さらの ${tutItemName}（${tutPerPlate}こ）を、1つずつ すうじに かえよう！`;
+                } else if (tutConvertedCount < tutGroups) {
+                    guideEl.textContent = `【1. すうじにかえる】 ${tutConvertedCount}さらめ が「${tutPerPlate}」に かわったよ！ のこりも すうじに かえよう！`;
+                } else {
+                    guideEl.textContent = `✨ ぜんぶ「${tutPerPlate}」の すうじに かわったね！ つぎは おさらの かずを かぞえよう！`;
+                }
+            } else if (tutSubStage === 2) {
+                stageBox.className = 'bg-orange-50/60 rounded-3xl p-5 sm:p-6 border-4 border-orange-200 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300';
+                stageBadge.className = 'text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-orange-300 text-orange-700 mb-4 shadow-sm';
+                stageBadge.textContent = 'いまの すがた：おさらを かぞえる';
+
+                if (tutCountedPlates === 0) {
+                    guideEl.textContent = `【2. おさらをかぞえる】「${tutPerPlate}」が なんまい あるかな？ 1まいずつ かぞえよう！`;
+                } else if (tutCountedPlates < tutGroups) {
+                    guideEl.textContent = `【2. おさらをかぞえる】 いま ${tutCountedPlates}まい かぞえたよ！ つぎの おさらも かぞえよう！`;
+                } else {
+                    guideEl.textContent = `✨ おさらは ぜんぶで ${tutGroups}まい（${tutGroups}つ）だね！ つぎは ${tutItemName}の かずを しらべよう！`;
+                }
+            } else if (tutSubStage === 3) {
+                stageBox.className = 'bg-sky-50/80 rounded-3xl p-5 sm:p-6 border-4 border-sky-300 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300';
+                stageBadge.className = 'text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-sky-300 text-sky-800 mb-4 shadow-sm';
+                if (!tutAddRevealed) {
+                    stageBadge.textContent = `いまの すがた：${tutItemName}の かずを かんがえよう`;
+                    guideEl.textContent = `【3. ${tutItemName}のかずは？】「${tutPerPlate}」を ${tutGroups}かい たすと いくつに なるかな？ かんがえてから こたえを ひらこう！`;
+                } else {
+                    stageBadge.textContent = `いまの すがた：${tutItemName}の かず（たしざん）`;
+                    guideEl.textContent = `✨ ${tutItemName}は ぜんぶで ${total}こ だね！ つぎは ことばと かけざんの しきに まとめよう！`;
+                }
+            } else {
+                stageBox.className = 'bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-5 sm:p-6 border-4 border-emerald-300 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300';
+                stageBadge.className = 'text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-emerald-300 text-emerald-800 mb-4 shadow-sm';
+                if (tutMultStep === 0) {
+                    stageBadge.textContent = 'いまの すがた：ことばで まとめる';
+                    guideEl.textContent = `【4. かけざんのしき】「${tutPerPlate}が ${tutGroups}つ あるので、${total}」を しきに しよう！ さいしょの「1さらのかず」は どれかな？`;
+                } else if (tutMultStep === 1) {
+                    stageBadge.textContent = 'いまの すがた：1さらの かず';
+                    guideEl.textContent = `【4. かけざんのしき】「${tutPerPlate}」が かけたね！ つぎの「×」の あと（おさらのかず）は どれかな？`;
+                } else if (tutMultStep === 2) {
+                    stageBadge.textContent = 'いまの すがた：× と おさらの かず';
+                    guideEl.textContent = `【4. かけざんのしき】「${tutPerPlate} × ${tutGroups}」が できたよ！ さいごの「＝」の あと（ぜんぶのかず）は いくつかな？`;
+                } else {
+                    stageBadge.textContent = 'いまの すがた：ちゅうもんカード かんせい！';
+                    guideEl.textContent = `✨ かけざんの しき「${tutPerPlate} × ${tutGroups} ＝ ${total}」が かんせいしたよ！`;
+                }
+            }
+
+            if (tutSubStage === 1 || tutSubStage === 2) {
+                const row = document.createElement('div');
+                row.className = 'flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full';
+
+                for (let g = 0; g < tutGroups; g++) {
+                    const isConverted = g < tutConvertedCount;
+                    const isNextToConvert = (tutSubStage === 1 && g === tutConvertedCount);
+                    const isCounted = (tutSubStage === 2 && g < tutCountedPlates);
+                    const isNextToCount = (tutSubStage === 2 && g === tutCountedPlates);
+                    const isJustCounted = (tutSubStage === 2 && g === tutCountedPlates - 1);
+
+                    const card = document.createElement('div');
+                    let borderStyle = 'border-amber-200 bg-white';
+                    if (isNextToConvert) borderStyle = 'border-sky-400 bg-sky-50/70 ring-4 ring-sky-200 cursor-pointer hover:scale-105';
+                    else if (isNextToCount) borderStyle = 'border-orange-400 bg-orange-50/70 ring-4 ring-orange-200 cursor-pointer hover:scale-105';
+                    else if (isJustCounted) borderStyle = 'border-orange-500 bg-orange-50 shadow-md scale-105';
+                    else if (isCounted) borderStyle = 'border-orange-300 bg-white';
+                    else if (isConverted) borderStyle = 'border-sky-300 bg-white';
+
+                    card.className = `rounded-2xl border-4 ${borderStyle} p-3 min-w-[92px] sm:min-w-[106px] min-h-[106px] flex flex-col items-center justify-center relative transition-all duration-200`;
+
+                    if (isNextToConvert) card.onclick = () => convertNextTutPlate();
+                    else if (isNextToCount) card.onclick = () => countNextTutPlate();
+
+                    if (tutSubStage === 2 && isCounted) {
+                        const badge = document.createElement('div');
+                        badge.className = `absolute -top-3.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shadow-sm ${isJustCounted ? 'bg-orange-500 text-white animate-pop' : 'bg-orange-100 text-orange-800 border border-orange-300'}`;
+                        badge.textContent = `${g + 1}まいめ`;
+                        card.appendChild(badge);
+                    } else if (isNextToConvert) {
+                        const hint = document.createElement('div');
+                        hint.className = 'absolute -top-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-extrabold whitespace-nowrap animate-bounce';
+                        hint.textContent = 'つぎはここ！';
+                        card.appendChild(hint);
+                    } else if (isNextToCount) {
+                        const hint = document.createElement('div');
+                        hint.className = 'absolute -top-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold whitespace-nowrap animate-bounce';
+                        hint.textContent = 'かぞえる！';
+                        card.appendChild(hint);
+                    }
+
+                    if (!isConverted) {
+                        const itemsWrap = document.createElement('div');
+                        itemsWrap.className = 'flex flex-wrap items-center justify-center gap-1 max-w-[82px]';
+                        for (let i = 0; i < tutPerPlate; i++) {
+                            const span = document.createElement('span');
+                            span.className = 'text-xl sm:text-2xl leading-none';
+                            span.textContent = tutEmoji;
+                            itemsWrap.appendChild(span);
+                        }
+                        card.appendChild(itemsWrap);
+                    } else {
+                        const numWrap = document.createElement('div');
+                        const justConverted = (tutSubStage === 1 && g === tutConvertedCount - 1);
+                        numWrap.className = `flex flex-col items-center ${justConverted ? 'animate-pop' : ''}`;
+                        numWrap.innerHTML = `
+                            <span class="text-4xl sm:text-5xl font-extrabold text-sky-600 leading-none">${tutPerPlate}</span>
+                            <span class="text-[10px] font-bold text-slate-400 mt-1">${tutPerPlate}こ</span>
+                        `;
+                        card.appendChild(numWrap);
+                    }
+                    row.appendChild(card);
+                }
+                stageContent.appendChild(row);
+
+                if (tutSubStage === 2) {
+                    const counter = document.createElement('div');
+                    counter.className = 'mt-5 px-5 py-2 rounded-2xl bg-white border-2 border-orange-200 shadow-sm font-extrabold text-sm sm:text-base text-orange-800';
+                    if (tutCountedPlates === 0) {
+                        counter.innerHTML = 'おさらの かず：まだ <span class="text-2xl text-slate-400 mx-1">0</span> まい';
+                    } else if (tutCountedPlates < tutGroups) {
+                        counter.innerHTML = `いま <span class="text-2xl sm:text-3xl text-orange-500 mx-1 inline-block animate-pop">${tutCountedPlates}</span> まい`;
+                    } else {
+                        counter.innerHTML = `ぜんぶで <span class="text-2xl sm:text-3xl text-orange-600 mx-1 inline-block animate-pop">${tutGroups}</span> まい（${tutGroups}つ）！`;
+                    }
+                    stageContent.appendChild(counter);
+                }
+            } else if (tutSubStage === 3) {
+                const eqRow = document.createElement('div');
+                eqRow.className = `flex flex-wrap items-center justify-center gap-2 sm:gap-3 ${!tutAddRevealed ? 'animate-pop' : ''}`;
+                for (let g = 0; g < tutGroups; g++) {
+                    const numCard = document.createElement('div');
+                    numCard.className = 'flex flex-col items-center bg-white border-2 border-sky-300 rounded-2xl px-3.5 py-2 shadow-sm';
+                    numCard.innerHTML = `
+                        <span class="text-[10px] font-extrabold text-orange-600 mb-0.5">${g + 1}まいめ</span>
+                        <span class="text-3xl sm:text-4xl font-extrabold text-sky-600 leading-none">${tutPerPlate}</span>
+                    `;
+                    eqRow.appendChild(numCard);
+                    if (g < tutGroups - 1) {
+                        const plus = document.createElement('span');
+                        plus.className = 'text-2xl sm:text-3xl font-extrabold text-slate-400';
+                        plus.textContent = '＋';
+                        eqRow.appendChild(plus);
+                    }
+                }
+                const eqSign = document.createElement('span');
+                eqSign.className = 'text-2xl sm:text-3xl font-extrabold text-slate-400 mx-1';
+                eqSign.textContent = '＝';
+                eqRow.appendChild(eqSign);
+
+                if (!tutAddRevealed) {
+                    const ansBtn = document.createElement('button');
+                    ansBtn.type = 'button';
+                    ansBtn.id = 'tutAddRevealBtn';
+                    ansBtn.onclick = () => revealTutAdditionAnswer();
+                    ansBtn.className = 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-4 border-dashed border-emerald-400 ring-4 ring-emerald-200/70 rounded-2xl px-4 py-2 min-w-[78px] min-h-[72px] shadow-sm flex flex-col items-center justify-center relative cursor-pointer transition hover:scale-105';
+                    ansBtn.innerHTML = `
+                        <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold whitespace-nowrap animate-bounce shadow-sm">タップで こたえ！</span>
+                        <span class="text-[10px] font-extrabold text-emerald-600 mb-0.5">ぜんぶ</span>
+                        <span class="text-3xl sm:text-4xl font-extrabold leading-none">？</span>
+                    `;
+                    eqRow.appendChild(ansBtn);
+                } else {
+                    const ansBadge = document.createElement('div');
+                    ansBadge.className = 'bg-emerald-500 text-white rounded-2xl px-4 py-2 min-w-[78px] min-h-[72px] shadow-sm flex flex-col items-center justify-center animate-pop';
+                    ansBadge.innerHTML = `
+                        <span class="text-[10px] font-extrabold text-emerald-100 mb-0.5">ぜんぶ</span>
+                        <span class="text-3xl sm:text-4xl font-extrabold leading-none">${total}</span>
+                    `;
+                    eqRow.appendChild(ansBadge);
+                }
+                stageContent.appendChild(eqRow);
+
+                const subNote = document.createElement('div');
+                subNote.className = 'mt-4 text-xs sm:text-sm font-extrabold text-sky-800 bg-white/80 px-4 py-1.5 rounded-xl border border-sky-200';
+                subNote.textContent = !tutAddRevealed
+                    ? '🤔 あたまの なかで かぞえられたら、「？」か 下のボタンを おして たしかめよう！'
+                    : `🎉 ${tutItemName}は ぜんぶで ${total}こ あるね！`;
+                stageContent.appendChild(subNote);
+            } else {
+                const wrap = document.createElement('div');
+                wrap.className = 'flex flex-col items-center text-center w-full';
+
+                const hlPer = tutMultStep === 1 ? 'bg-sky-100 px-2 py-0.5 rounded-xl ring-2 ring-sky-400 inline-block' : '';
+                const hlGrp = tutMultStep === 2 ? 'bg-orange-100 px-2 py-0.5 rounded-xl ring-2 ring-orange-400 inline-block' : '';
+                const hlTot = tutMultStep === 3 ? 'bg-emerald-100 px-2 py-0.5 rounded-xl ring-2 ring-emerald-400 inline-block' : '';
+
+                let formulaHtml = '';
+                if (tutMultStep >= 1) {
+                    const part1 = `
+                        <div class="flex flex-col items-center ${tutMultStep === 1 ? 'animate-pop' : ''}">
+                            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 mb-1">1さらのかず</span>
+                            <span class="bg-sky-500 text-white px-4 py-1.5 rounded-2xl shadow-sm">${tutPerPlate}</span>
+                        </div>
+                    `;
+                    const part2 = tutMultStep >= 2 ? `
+                        <span class="text-slate-500 mt-4 ${tutMultStep === 2 ? 'animate-pop' : ''}">×</span>
+                        <div class="flex flex-col items-center ${tutMultStep === 2 ? 'animate-pop' : ''}">
+                            <span class="text-[10px] sm:text-xs font-extrabold text-orange-700 mb-1">おさらのかず</span>
+                            <span class="bg-orange-500 text-white px-4 py-1.5 rounded-2xl shadow-sm">${tutGroups}</span>
+                        </div>
+                    ` : '';
+                    const part3 = tutMultStep >= 3 ? `
+                        <span class="text-slate-500 mt-4 ${tutMultStep === 3 ? 'animate-pop' : ''}">＝</span>
+                        <div class="flex flex-col items-center ${tutMultStep === 3 ? 'animate-pop' : ''}">
+                            <span class="text-[10px] sm:text-xs font-extrabold text-emerald-700 mb-1">ぜんぶのかず</span>
+                            <span class="bg-emerald-500 text-white px-4 py-1.5 rounded-2xl shadow-sm">${total}</span>
+                        </div>
+                    ` : '';
+
+                    formulaHtml = `
+                        <div class="flex items-center justify-center gap-2 sm:gap-4 text-4xl sm:text-5xl font-extrabold mt-4 min-h-[84px]">
+                            ${part1}${part2}${part3}
+                        </div>
+                    `;
+                }
+
+                wrap.innerHTML = `
+                    <div class="text-base sm:text-xl font-extrabold text-slate-800 bg-white px-5 py-3 rounded-2xl border-2 border-emerald-200 shadow-sm ${tutMultStep === 0 ? 'animate-pop' : ''}">
+                        <span class="${hlPer}"><span class="text-sky-600 text-2xl sm:text-3xl">${tutPerPlate}</span></span> が
+                        <span class="${hlGrp}"><span class="text-orange-500 text-2xl sm:text-3xl">${tutGroups}</span> つ</span> あるので、
+                        <span class="${hlTot}"><span class="text-emerald-600 text-2xl sm:text-3xl">${total}</span></span>
+                    </div>
+                    ${formulaHtml}
+                `;
+                stageContent.appendChild(wrap);
+            }
+
+            // Control buttons
+            const backBtn = document.getElementById('tutBackBtn');
+            const mainBtn = document.getElementById('tutMainActionBtn');
+            const skipBtn = document.getElementById('tutQuickSkipBtn');
+            const ctaBox = document.getElementById('tutFinishShopCta');
+            const isAtVeryStart = (tutSubStage === 1 && tutConvertedCount === 0);
+
+            backBtn.disabled = isAtVeryStart;
+            backBtn.className = isAtVeryStart
+                ? 'px-4 py-3.5 min-h-[48px] rounded-2xl bg-slate-100 text-slate-300 font-extrabold text-xs sm:text-sm cursor-not-allowed'
+                : 'btn-3d px-4 py-3.5 min-h-[48px] rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs sm:text-sm shadow-[0_4px_0_#CBD5E1]';
+
+            if (appProgress.tutorialCompleted && (tutSubStage === 1 || tutSubStage === 2)) {
+                skipBtn.classList.remove('hidden');
+            } else {
+                skipBtn.classList.add('hidden');
+            }
+
+            if (tutSubStage === 4 && tutMultStep === 3) {
+                ctaBox.classList.remove('hidden');
+                ctaBox.classList.add('flex');
+            } else {
+                ctaBox.classList.add('hidden');
+                ctaBox.classList.remove('flex');
+            }
+
+            if (tutSubStage === 1) {
+                if (tutConvertedCount < tutGroups) {
+                    mainBtn.textContent = `🔢 すうじに かえる（${tutConvertedCount + 1}さらめ）`;
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#0284C7]';
+                } else {
+                    mainBtn.textContent = '🍽️ おさらの かずを かぞえる ▶';
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#EA580C] animate-pop';
+                }
+            } else if (tutSubStage === 2) {
+                if (tutCountedPlates < tutGroups) {
+                    mainBtn.textContent = `👆 1まい かぞえる（${tutCountedPlates + 1}まいめ）`;
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#EA580C]';
+                } else {
+                    mainBtn.textContent = `${tutEmoji} ${tutItemName}の かずは？ ▶`;
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#0284C7] animate-pop';
+                }
+            } else if (tutSubStage === 3) {
+                if (!tutAddRevealed) {
+                    mainBtn.textContent = '💡 こたえを みる（たしかめる）';
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#0284C7] animate-pop';
+                } else {
+                    mainBtn.textContent = '💬 ことばで まとめる ▶';
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#059669] animate-pop';
+                }
+            } else {
+                if (tutMultStep === 0) {
+                    mainBtn.textContent = '🔢 1さらの かずを かく ▶';
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#0284C7] animate-pop';
+                } else if (tutMultStep === 1) {
+                    mainBtn.textContent = '✖️ 「×」と おさらの かずを かく ▶';
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#EA580C] animate-pop';
+                } else if (tutMultStep === 2) {
+                    mainBtn.textContent = '✨ 「＝」と ぜんぶの かずを かく ▶';
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#059669] animate-pop';
+                } else {
+                    mainBtn.textContent = '🔄 もういちど さいしょから みる';
+                    mainBtn.className = 'btn-3d flex-1 min-w-[200px] max-w-sm px-5 py-3.5 min-h-[48px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm sm:text-lg shadow-[0_5px_0_#D97706]';
+                }
+            }
+        }
+
+        function openShopFromTutorial() {
+            playSuccess();
+            selectShopLevel(1);
+            switchMode('shop');
+        }
+
+        // ==========================================================
+        // 5. MODE 2: 🏪 おみせ オープン (メインミニゲーム)
+        // ==========================================================
+        const shopOrdersDB = {
+            1: [
+                // Day 1 (すべて異数ペア)
+                [
+                    {
+                        id: 'lv1_d1_1', level: 1, type: 'build_plates',
+                        customerEmoji: '👧', itemEmoji: '🍡', itemName: 'だんご',
+                        perGroup: 4, groups: 3, targetTotal: 12,
+                        requireTotalInput: false, hideContents: false, showColorHints: true, showRoleLabels: true,
+                        promptHtml: '<span class="text-orange-600">3まい</span>の おさらに、だんごを <span class="text-sky-600 underline decoration-2">4こずつ</span> のせて ください！'
+                    },
+                    {
+                        id: 'lv1_d1_2', level: 1, type: 'build_formula',
+                        customerEmoji: '👦', itemEmoji: '🍓', itemName: 'いちご',
+                        perGroup: 2, groups: 5, targetTotal: 10,
+                        requireTotalInput: false, hideContents: false, showColorHints: true, showRoleLabels: true,
+                        promptHtml: 'この おさらの <span class="text-amber-700">ちゅうもんカード（しき）</span>を つくって ください！'
+                    },
+                    {
+                        id: 'lv1_d1_3', level: 1, type: 'build_formula',
+                        customerEmoji: '🐰', itemEmoji: '🍪', itemName: 'クッキー',
+                        perGroup: 3, groups: 4, targetTotal: 12,
+                        requireTotalInput: true, hideContents: false, showColorHints: true, showRoleLabels: true,
+                        promptHtml: 'ちゅうもんの <span class="text-amber-700">しき</span> と <span class="text-emerald-600">ぜんぶの かず</span> も おしえて！'
+                    },
+                    {
+                        id: 'lv1_d1_4', level: 1, type: 'build_formula',
+                        customerEmoji: '🐻', itemEmoji: '🍊', itemName: 'みかん',
+                        perGroup: 5, groups: 2, targetTotal: 10,
+                        requireTotalInput: true, hideContents: false, showColorHints: true, showRoleLabels: true,
+                        promptHtml: 'さいごの ちゅうもん！ <span class="text-amber-700">しき</span> と <span class="text-emerald-600">ぜんぶの かず</span> を つくって！'
+                    }
+                ],
+                // Day 2 (すべて異数ペア)
+                [
+                    {
+                        id: 'lv1_d2_1', level: 1, type: 'build_plates',
+                        customerEmoji: '🐶', itemEmoji: '🧁', itemName: 'カップケーキ',
+                        perGroup: 3, groups: 2, targetTotal: 6,
+                        requireTotalInput: false, hideContents: false, showColorHints: true, showRoleLabels: true,
+                        promptHtml: '<span class="text-orange-600">2まい</span>の おさらに、カップケーキを <span class="text-sky-600 underline decoration-2">3こずつ</span> のせて！'
+                    },
+                    {
+                        id: 'lv1_d2_2', level: 1, type: 'build_formula',
+                        customerEmoji: '🐱', itemEmoji: '🍬', itemName: 'あめ',
+                        perGroup: 4, groups: 2, targetTotal: 8,
+                        requireTotalInput: false, hideContents: false, showColorHints: true, showRoleLabels: true,
+                        promptHtml: 'おさらを みて、<span class="text-amber-700">かけざんの しき</span> を つくってね！'
+                    },
+                    {
+                        id: 'lv1_d2_3', level: 1, type: 'build_formula',
+                        customerEmoji: '👧', itemEmoji: '🍡', itemName: 'だんご',
+                        perGroup: 2, groups: 4, targetTotal: 8,
+                        requireTotalInput: true, hideContents: false, showColorHints: true, showRoleLabels: true,
+                        promptHtml: '<span class="text-amber-700">しき</span> と <span class="text-emerald-600">ぜんぶの かず</span> を おねがいします！'
+                    },
+                    {
+                        id: 'lv1_d2_4', level: 1, type: 'build_formula',
+                        customerEmoji: '🦊', itemEmoji: '🍓', itemName: 'いちご',
+                        perGroup: 5, groups: 3, targetTotal: 15,
+                        requireTotalInput: true, hideContents: false, showColorHints: true, showRoleLabels: true,
+                        promptHtml: 'おおきな おさら！ <span class="text-amber-700">しき</span> と <span class="text-emerald-600">ぜんぶの かず</span> は いくつ？'
+                    }
+                ]
+            ],
+            2: [
+                // Day 1 (フタつきパック・日本語ラベルなし・異数ペア)
+                [
+                    {
+                        id: 'lv2_d1_1', level: 2, type: 'build_formula',
+                        customerEmoji: '👧', itemEmoji: '🍡', itemName: 'だんご',
+                        perGroup: 4, groups: 3, targetTotal: 12,
+                        requireTotalInput: true, hideContents: true, showColorHints: true, showRoleLabels: false,
+                        promptHtml: 'フタつきの パックが ならんでいるよ！ <span class="text-amber-700">しき</span> と <span class="text-emerald-600">ぜんぶの かず</span> は？'
+                    },
+                    {
+                        id: 'lv2_d1_2', level: 2, type: 'build_packs',
+                        customerEmoji: '👦', itemEmoji: '🍓', itemName: 'いちご',
+                        perGroup: 3, groups: 5, targetTotal: 15,
+                        requireTotalInput: true, hideContents: true, showColorHints: true, showRoleLabels: false,
+                        promptHtml: '<span class="text-sky-600">3こいり</span> の パックを <span class="text-orange-600">5はこ</span> つくって、ぜんぶで なんこか おしえて！'
+                    },
+                    {
+                        id: 'lv2_d1_3', level: 2, type: 'build_formula',
+                        customerEmoji: '🐰', itemEmoji: '🍪', itemName: 'クッキー',
+                        perGroup: 5, groups: 4, targetTotal: 20,
+                        requireTotalInput: true, hideContents: true, showColorHints: true, showRoleLabels: false,
+                        promptHtml: 'クッキーの パック！ しき と ぜんぶの かず を けいさんして！'
+                    },
+                    {
+                        id: 'lv2_d1_4', level: 2, type: 'build_packs',
+                        customerEmoji: '🐻', itemEmoji: '🍊', itemName: 'みかん',
+                        perGroup: 2, groups: 6, targetTotal: 12,
+                        requireTotalInput: true, hideContents: true, showColorHints: true, showRoleLabels: false,
+                        promptHtml: '<span class="text-sky-600">2こいり</span> の パックを <span class="text-orange-600">6はこ</span> つくって、ぜんぶで なんこ？'
+                    }
+                ],
+                // Day 2
+                [
+                    {
+                        id: 'lv2_d2_1', level: 2, type: 'build_formula',
+                        customerEmoji: '🐱', itemEmoji: '🍓', itemName: 'いちご',
+                        perGroup: 3, groups: 4, targetTotal: 12,
+                        requireTotalInput: true, hideContents: true, showColorHints: true, showRoleLabels: false,
+                        promptHtml: 'いちごの フタつきパック！ <span class="text-amber-700">しき</span> と <span class="text-emerald-600">ぜんぶの かず</span> は？'
+                    },
+                    {
+                        id: 'lv2_d2_2', level: 2, type: 'build_packs',
+                        customerEmoji: '🐶', itemEmoji: '🧁', itemName: 'カップケーキ',
+                        perGroup: 4, groups: 5, targetTotal: 20,
+                        requireTotalInput: true, hideContents: true, showColorHints: true, showRoleLabels: false,
+                        promptHtml: '<span class="text-sky-600">4こいり</span> の パックを <span class="text-orange-600">5はこ</span> つくって、ぜんぶで なんこ？'
+                    },
+                    {
+                        id: 'lv2_d2_3', level: 2, type: 'build_formula',
+                        customerEmoji: '🦊', itemEmoji: '🍬', itemName: 'あめ',
+                        perGroup: 2, groups: 7, targetTotal: 14,
+                        requireTotalInput: true, hideContents: true, showColorHints: true, showRoleLabels: false,
+                        promptHtml: '7はこも あるよ！ かぞえずに しきで けいさんしてみよう！'
+                    },
+                    {
+                        id: 'lv2_d2_4', level: 2, type: 'build_packs',
+                        customerEmoji: '👧', itemEmoji: '🍊', itemName: 'みかん',
+                        perGroup: 5, groups: 3, targetTotal: 15,
+                        requireTotalInput: true, hideContents: true, showColorHints: true, showRoleLabels: false,
+                        promptHtml: '<span class="text-sky-600">5こいり</span> の パックを <span class="text-orange-600">3はこ</span> つくって、ぜんぶで なんこ？'
+                    }
+                ]
+            ],
+            3: [
+                // Day 1 (色ヒントOFF・同数解禁・おかわり・90度回転逆算・1さら減らし)
+                [
+                    {
+                        id: 'lv3_d1_1', level: 3, type: 'build_formula',
+                        customerEmoji: '👧', itemEmoji: '🍡', itemName: 'だんご',
+                        perGroup: 4, groups: 3, targetTotal: 12,
+                        requireTotalInput: true, hideContents: false, showColorHints: false, showRoleLabels: false,
+                        promptHtml: '4こいりの おさらを 3まい ください！ しきと ぜんぶの かずは？'
+                    },
+                    {
+                        id: 'lv3_d1_2', level: 3, type: 'add_one_group',
+                        customerEmoji: '👦', itemEmoji: '🍡', itemName: 'だんご',
+                        perGroup: 4, groups: 4, prevGroups: 3, targetTotal: 16,
+                        requireTotalInput: true, hideContents: false, showColorHints: false, showRoleLabels: false,
+                        unlockId: 'disc_plus1',
+                        promptHtml: 'さっきの 4×3＝12 に、<span class="text-amber-700 underline decoration-2">もう 1さら おかわり</span>！ しきと ぜんぶの かずは？'
+                    },
+                    {
+                        id: 'lv3_d1_3', level: 3, type: 'target_total_free',
+                        customerEmoji: '🐰', itemEmoji: '🍓', itemName: 'いちご',
+                        perGroup: 3, groups: 4, targetTotal: 12, minDim: 2, maxDim: 6,
+                        requireTotalInput: false, hideContents: false, showColorHints: false, showRoleLabels: false,
+                        unlockId: 'disc_rotate',
+                        promptHtml: 'みんなで わけるから、<span class="text-emerald-700 underline decoration-2">ぜんぶで 12こ</span> の おそろいセットを つくって！'
+                    },
+                    {
+                        id: 'lv3_d1_4', level: 3, type: 'sub_one_group',
+                        customerEmoji: '🐻', itemEmoji: '🍪', itemName: 'クッキー',
+                        perGroup: 5, groups: 3, prevGroups: 4, targetTotal: 15,
+                        requireTotalInput: true, hideContents: false, showColorHints: false, showRoleLabels: false,
+                        unlockId: 'disc_minus1',
+                        promptHtml: 'この 5×4＝20 から、<span class="text-rose-600 underline decoration-2">1さら へらした</span> セットに して！ しきと ぜんぶの かずは？'
+                    }
+                ],
+                // Day 2
+                [
+                    {
+                        id: 'lv3_d2_1', level: 3, type: 'build_formula',
+                        customerEmoji: '🐱', itemEmoji: '🍊', itemName: 'みかん',
+                        perGroup: 3, groups: 4, targetTotal: 12,
+                        requireTotalInput: true, hideContents: false, showColorHints: false, showRoleLabels: false,
+                        promptHtml: '3こいりの おさらを 4まい ください！ しきと ぜんぶの かずは？'
+                    },
+                    {
+                        id: 'lv3_d2_2', level: 3, type: 'add_one_group',
+                        customerEmoji: '🐶', itemEmoji: '🍊', itemName: 'みかん',
+                        perGroup: 3, groups: 5, prevGroups: 4, targetTotal: 15,
+                        requireTotalInput: true, hideContents: false, showColorHints: false, showRoleLabels: false,
+                        unlockId: 'disc_plus1',
+                        promptHtml: 'さっきの 3×4＝12 に、<span class="text-amber-700 underline decoration-2">もう 1さら ふやして</span>！ しきと ぜんぶの かずは？'
+                    },
+                    {
+                        id: 'lv3_d2_3', level: 3, type: 'target_total_free',
+                        customerEmoji: '🦊', itemEmoji: '🧁', itemName: 'カップケーキ',
+                        perGroup: 3, groups: 6, targetTotal: 18, minDim: 2, maxDim: 9,
+                        requireTotalInput: false, hideContents: false, showColorHints: false, showRoleLabels: false,
+                        unlockId: 'disc_rotate',
+                        promptHtml: 'パーティーだよ！ <span class="text-emerald-700 underline decoration-2">ぜんぶで 18こ</span> の おそろいセットを つくって！'
+                    },
+                    {
+                        id: 'lv3_d2_4', level: 3, type: 'sub_one_group',
+                        customerEmoji: '👧', itemEmoji: '🍬', itemName: 'あめ',
+                        perGroup: 4, groups: 4, prevGroups: 5, targetTotal: 16,
+                        requireTotalInput: true, hideContents: false, showColorHints: false, showRoleLabels: false,
+                        unlockId: 'disc_minus1',
+                        promptHtml: 'この 4×5＝20 から、<span class="text-rose-600 underline decoration-2">1さら へらした</span> セットを おねがい！ しきと ぜんぶの かずは？'
+                    }
+                ]
+            ]
+        };
+
+        let shopState = {
+            level: 1,
+            dayIndex: 0,
+            orderIndex: 0,
+            dayFinished: false,
+            orderCleared: false,
+            newlyUnlockedThisDay: [],
+            lv3ColorHintOn: false,
+            // build_plates
+            plateCounts: [],
+            plateStatuses: null,
+            // formula inputs
+            slotPer: '',
+            slotGroups: '',
+            slotTotal: '',
+            activeSlot: 'per', // 'per' | 'groups' | 'total'
+            // build_packs (Lv.2)
+            selectedPackPer: 3,
+            selectedPackCount: 1,
+            // target_total_free (Lv.3)
+            freeRows: 2,
+            freeCols: 3,
+            freeRotated: false,
+            // rescue
+            peekInsideOpen: false,
+            showAdditionBridge: false,
+            highlightRescueBtn: false
+        };
+
+        function getCurrentOrder() {
+            const days = shopOrdersDB[shopState.level];
+            const orders = days[shopState.dayIndex % days.length];
+            return orders[shopState.orderIndex];
+        }
+
+        function getCurrentDayOrders() {
+            const days = shopOrdersDB[shopState.level];
+            return days[shopState.dayIndex % days.length];
+        }
+
+        function selectShopLevel(lv, dayIdx = null) {
+            shopState.level = lv;
+            if (dayIdx !== null) {
+                shopState.dayIndex = dayIdx;
+            } else {
+                const daysCount = shopOrdersDB[lv].length;
+                shopState.dayIndex = (appProgress.completedDaysByLevel[lv] || 0) % daysCount;
+            }
+            shopState.orderIndex = 0;
+            shopState.dayFinished = false;
+            shopState.newlyUnlockedThisDay = [];
+            initOrderState();
+            updateFooterReflection();
+            if (currentMode === 'shop') renderShop();
+        }
+
+        function initOrderState() {
+            const order = getCurrentOrder();
+            shopState.orderCleared = false;
+            shopState.plateCounts = new Array(order.groups).fill(0);
+            shopState.plateStatuses = null;
+            shopState.slotPer = '';
+            shopState.slotGroups = '';
+            shopState.slotTotal = '';
+            shopState.activeSlot = order.type === 'build_packs' ? 'total' : 'per';
+            shopState.selectedPackPer = 2;
+            shopState.selectedPackCount = 1;
+            shopState.freeRows = 2;
+            shopState.freeCols = 3;
+            shopState.freeRotated = false;
+            shopState.peekInsideOpen = false;
+            shopState.showAdditionBridge = false;
+            shopState.highlightRescueBtn = false;
+
+            const fb = document.getElementById('shopFeedbackBox');
+            if (fb) fb.classList.add('hidden');
+        }
+
+        function toggleLv3ColorHint() {
+            shopState.lv3ColorHintOn = !shopState.lv3ColorHintOn;
+            playPop('E5');
+            renderShop();
+        }
+
+        function useColorHintsForOrder(order) {
+            if (order.level < 3) return order.showColorHints;
+            return shopState.lv3ColorHintOn;
+        }
+
+        // --- Plate / Pack / Array Interactions ---
+        function addShopPlateItem(idx) {
+            if (shopState.orderCleared) return;
+            if (shopState.plateCounts[idx] >= 9) { playDiscomfort(); return; }
+            shopState.plateCounts[idx]++;
+            shopState.plateStatuses = null;
+            const pitches = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6', 'D6'];
+            playPop(pitches[(shopState.plateCounts[idx] - 1) % pitches.length]);
+            document.getElementById('shopFeedbackBox').classList.add('hidden');
+            renderShop();
+        }
+
+        function removeShopPlateItem(e, idx) {
+            e.stopPropagation();
+            if (shopState.orderCleared) return;
+            if (shopState.plateCounts[idx] <= 0) return;
+            shopState.plateCounts[idx]--;
+            shopState.plateStatuses = null;
+            playRemove();
+            document.getElementById('shopFeedbackBox').classList.add('hidden');
+            renderShop();
+        }
+
+        function selectPackSize(per) {
+            if (shopState.orderCleared) return;
+            shopState.selectedPackPer = per;
+            playPop('E5');
+            document.getElementById('shopFeedbackBox').classList.add('hidden');
+            renderShop();
+        }
+
+        function changePackCount(delta) {
+            if (shopState.orderCleared) return;
+            const next = shopState.selectedPackCount + delta;
+            if (next < 1 || next > 8) { playDiscomfort(); return; }
+            shopState.selectedPackCount = next;
+            if (delta > 0) playPop('G5');
+            else playRemove();
+            document.getElementById('shopFeedbackBox').classList.add('hidden');
+            renderShop();
+        }
+
+        function changeFreeArray(axis, delta) {
+            if (shopState.orderCleared) return;
+            const order = getCurrentOrder();
+            const minD = order.minDim || 2;
+            const maxD = order.maxDim || 9;
+            if (axis === 'rows') {
+                const next = shopState.freeRows + delta;
+                if (next < minD || next > maxD) { playDiscomfort(); return; }
+                shopState.freeRows = next;
+            } else {
+                const next = shopState.freeCols + delta;
+                if (next < minD || next > maxD) { playDiscomfort(); return; }
+                shopState.freeCols = next;
+            }
+            playPop(delta > 0 ? 'G5' : 'E4');
+            document.getElementById('shopFeedbackBox').classList.add('hidden');
+            renderShop();
+        }
+
+        function rotateFreeArray() {
+            if (shopState.orderCleared) return;
+            const prevR = shopState.freeRows;
+            const prevC = shopState.freeCols;
+            shopState.freeRows = prevC;
+            shopState.freeCols = prevR;
+            shopState.freeRotated = !shopState.freeRotated;
+            playWarpSound();
+            const fb = document.getElementById('shopFeedbackBox');
+            fb.classList.remove('hidden');
+            fb.className = 'rounded-3xl p-3.5 border-4 border-violet-300 bg-violet-50 text-violet-900 text-center font-extrabold animate-pop';
+            fb.textContent = `🔄 くるっと 90ど まわしたよ！ ${prevR}×${prevC} から ${shopState.freeRows}×${shopState.freeCols} に へんしん！（ぜんぶで ${shopState.freeRows * shopState.freeCols}こ）`;
+            renderShop();
+        }
+
+        // --- Formula Pad Inputs ---
+        function setActiveFormulaSlot(slot) {
+            if (shopState.orderCleared) return;
+            shopState.activeSlot = slot;
+            playPop('C5');
+            renderShopControlDock();
+        }
+
+        function inputFormulaDigit(num) {
+            if (shopState.orderCleared) return;
+            const order = getCurrentOrder();
+            playPop('D5');
+            if (shopState.activeSlot === 'per') {
+                if (num === 0) { playDiscomfort(); return; }
+                shopState.slotPer = String(num);
+                shopState.activeSlot = 'groups';
+            } else if (shopState.activeSlot === 'groups') {
+                if (num === 0) { playDiscomfort(); return; }
+                shopState.slotGroups = String(num);
+                if (order.requireTotalInput) shopState.activeSlot = 'total';
+            } else {
+                const curr = shopState.slotTotal;
+                if (curr.length >= 2) {
+                    shopState.slotTotal = String(num);
+                } else {
+                    shopState.slotTotal = curr === '0' ? String(num) : curr + String(num);
+                }
+            }
+            document.getElementById('shopFeedbackBox').classList.add('hidden');
+            renderShopControlDock();
+        }
+
+        function clearFormulaSlot() {
+            if (shopState.orderCleared) return;
+            playRemove();
+            if (shopState.activeSlot === 'per') shopState.slotPer = '';
+            else if (shopState.activeSlot === 'groups') shopState.slotGroups = '';
+            else shopState.slotTotal = shopState.slotTotal.slice(0, -1);
+            renderShopControlDock();
+        }
+
+        function swapPerAndGroups() {
+            if (shopState.orderCleared) return;
+            const tmp = shopState.slotPer;
+            shopState.slotPer = shopState.slotGroups;
+            shopState.slotGroups = tmp;
+            playWarpSound();
+            document.getElementById('shopFeedbackBox').classList.add('hidden');
+            renderShopControlDock();
+        }
+
+        // --- Rescue Actions ---
+        function togglePeekInside() {
+            shopState.peekInsideOpen = !shopState.peekInsideOpen;
+            shopState.highlightRescueBtn = false;
+            playPop(shopState.peekInsideOpen ? 'G5' : 'E4');
+            renderShop();
+        }
+
+        function toggleAdditionBridge() {
+            shopState.showAdditionBridge = !shopState.showAdditionBridge;
+            shopState.highlightRescueBtn = false;
+            playPop(shopState.showAdditionBridge ? 'E5' : 'C4');
+            renderShop();
+        }
+
+        // --- Check Answer & Discomfort Feedback ---
+        function checkShopOrder() {
+            if (shopState.orderCleared) return;
+            const order = getCurrentOrder();
+            const fb = document.getElementById('shopFeedbackBox');
+            const stage = document.getElementById('shopWorkStage');
+            stage.classList.remove('animate-shake', 'animate-tilt');
+
+            if (order.type === 'build_plates') {
+                const statuses = shopState.plateCounts.map(c => (c === order.perGroup ? 'ok' : 'ng'));
+                shopState.plateStatuses = statuses;
+                const allOk = statuses.every(s => s === 'ok');
+                const allEqual = shopState.plateCounts.every(c => c === shopState.plateCounts[0]) && shopState.plateCounts[0] > 0;
+
+                if (allOk) {
+                    handleOrderSuccess(`${order.perGroup}こずつが ${order.groups}まい！ ぴったり おそろいだね！`);
+                } else if (allEqual) {
+                    playDiscomfort();
+                    void stage.offsetWidth;
+                    stage.classList.add('animate-tilt');
+                    fb.classList.remove('hidden');
+                    fb.className = 'rounded-3xl p-4 border-4 border-amber-300 bg-amber-50 text-amber-900 text-center font-extrabold animate-shake';
+                    fb.innerHTML = `おそろい だけど、いまは <span class="text-amber-700 underline">${shopState.plateCounts[0]}こずつ</span> に なっているよ！ ちゅうもんは <span class="underline">${order.perGroup}こずつ</span> だよ。`;
+                    renderShopWorkStage();
+                } else {
+                    playDiscomfort();
+                    void stage.offsetWidth;
+                    stage.classList.add('animate-tilt');
+                    fb.classList.remove('hidden');
+                    fb.className = 'rounded-3xl p-4 border-4 border-rose-300 bg-rose-50 text-rose-900 text-center font-extrabold animate-shake';
+                    fb.innerHTML = `おっと！ あかく なった おさらの かずが そろっていないよ！ すべて <span class="underline">${order.perGroup}こずつ</span> に しよう！`;
+                    renderShopWorkStage();
+                }
+                return;
+            }
+
+            if (order.type === 'build_packs') {
+                const packPer = shopState.selectedPackPer;
+                const packCount = shopState.selectedPackCount;
+                const enteredTotal = Number(shopState.slotTotal);
+
+                if (packPer !== order.perGroup || packCount !== order.groups) {
+                    playDiscomfort();
+                    void stage.offsetWidth;
+                    stage.classList.add('animate-shake');
+                    fb.classList.remove('hidden');
+                    fb.className = 'rounded-3xl p-4 border-4 border-amber-300 bg-amber-50 text-amber-900 text-center font-extrabold animate-shake';
+                    fb.innerHTML = `いまは <span class="text-sky-700">${packPer}こいり</span> が <span class="text-orange-600">${packCount}はこ</span> に なっているよ！ ちゅうもんは「<span class="underline">${order.perGroup}こいり を ${order.groups}はこ</span>」だよ！`;
+                    return;
+                }
+                if (!shopState.slotTotal) {
+                    playDiscomfort();
+                    fb.classList.remove('hidden');
+                    fb.className = 'rounded-3xl p-4 border-4 border-amber-300 bg-amber-50 text-amber-900 text-center font-extrabold';
+                    fb.textContent = 'ぜんぶで なんこ に なるか、すうじボタンで いれてね！';
+                    return;
+                }
+                if (enteredTotal === order.targetTotal) {
+                    handleOrderSuccess(`${order.perGroup}こいり × ${order.groups}はこ ＝ ${order.targetTotal}こ！ ばっちりだね！`);
+                } else {
+                    showTotalDiscomfortFeedback(enteredTotal, order.targetTotal, order);
+                }
+                return;
+            }
+
+            if (order.type === 'target_total_free') {
+                const r = shopState.freeRows;
+                const c = shopState.freeCols;
+                const prod = r * c;
+                if (prod === order.targetTotal) {
+                    handleOrderSuccess(`${r} × ${c} ＝ ${order.targetTotal}！ くるっと まわした ${c} × ${r} も おなじ ${order.targetTotal}こ だね！`);
+                } else if (prod > order.targetTotal) {
+                    playDiscomfort();
+                    const lidEls = stage.querySelectorAll('.pack-lid-target');
+                    lidEls.forEach(el => { el.classList.remove('animate-lid-bounce'); void el.offsetWidth; el.classList.add('animate-lid-bounce'); });
+                    void stage.offsetWidth;
+                    stage.classList.add('animate-shake');
+                    fb.classList.remove('hidden');
+                    fb.className = 'rounded-3xl p-4 border-4 border-rose-300 bg-rose-50 text-rose-900 text-center font-extrabold animate-shake';
+                    fb.innerHTML = `あれれ？ ${r} × ${c} ＝ <span class="underline">${prod}こ</span> で おおすぎて はこの フタが しまらないよ！（もくひょうは <span class="text-emerald-700">${order.targetTotal}こ</span>）`;
+                } else {
+                    playDiscomfort();
+                    void stage.offsetWidth;
+                    stage.classList.add('animate-shake');
+                    fb.classList.remove('hidden');
+                    fb.className = 'rounded-3xl p-4 border-4 border-amber-300 bg-amber-50 text-amber-900 text-center font-extrabold animate-shake';
+                    fb.innerHTML = `あれれ？ ${r} × ${c} ＝ <span class="underline">${prod}こ</span> で、はこの なかに すきまが あるみたい！（もくひょうは <span class="text-emerald-700">${order.targetTotal}こ</span>）`;
+                }
+                return;
+            }
+
+            // build_formula / add_one_group / sub_one_group
+            const p = Number(shopState.slotPer);
+            const g = Number(shopState.slotGroups);
+            const t = Number(shopState.slotTotal);
+
+            if (!shopState.slotPer || !shopState.slotGroups || (order.requireTotalInput && !shopState.slotTotal)) {
+                playDiscomfort();
+                fb.classList.remove('hidden');
+                fb.className = 'rounded-3xl p-4 border-4 border-amber-300 bg-amber-50 text-amber-900 text-center font-extrabold';
+                fb.textContent = 'あいている しかくに すうじを いれてから「はい どうぞ！」を おしてね！';
+                return;
+            }
+
+            // Check reversed order (e.g. entered 3×4 instead of 4×3)
+            if (p === order.groups && g === order.perGroup && order.perGroup !== order.groups) {
+                playDiscomfort();
+                showReverseFormulaComparison(p, g, order);
+                return;
+            }
+
+            if (p !== order.perGroup || g !== order.groups) {
+                playDiscomfort();
+                void stage.offsetWidth;
+                stage.classList.add('animate-shake');
+                fb.classList.remove('hidden');
+                fb.className = 'rounded-3xl p-4 border-4 border-rose-300 bg-rose-50 text-rose-900 text-center font-extrabold animate-shake';
+                fb.innerHTML = `おさら（パック）を よく みてみよう！「1さら（1はこ）に いくつ」「なんまい（なんはこ）」あるかな？`;
+                if (order.level === 2) {
+                    shopState.highlightRescueBtn = true;
+                    renderShopWorkStage();
+                }
+                return;
+            }
+
+            if (order.requireTotalInput && t !== order.targetTotal) {
+                showTotalDiscomfortFeedback(t, order.targetTotal, order);
+                return;
+            }
+
+            // Success!
+            if (order.type === 'add_one_group') {
+                handleOrderSuccess(`✨ 1さら ふえて ${order.perGroup * order.prevGroups} ＋ ${order.perGroup} ＝ ${order.targetTotal}！ ${order.perGroup} × ${order.groups} ＝ ${order.targetTotal} だね！`);
+            } else if (order.type === 'sub_one_group') {
+                handleOrderSuccess(`✨ 1さら へって ${order.perGroup * order.prevGroups} − ${order.perGroup} ＝ ${order.targetTotal}！ ${order.perGroup} × ${order.groups} ＝ ${order.targetTotal} だね！`);
+            } else {
+                handleOrderSuccess(`🎉 しき「${order.perGroup} × ${order.groups} ＝ ${order.targetTotal}」が かんせい！ おきゃくさんも にっこり！`);
+            }
+        }
+
+        function showTotalDiscomfortFeedback(enteredTotal, targetTotal, order) {
+            playDiscomfort();
+            const stage = document.getElementById('shopWorkStage');
+            const fb = document.getElementById('shopFeedbackBox');
+            shopState.highlightRescueBtn = (order.level === 2);
+
+            if (enteredTotal > targetTotal) {
+                const lids = stage.querySelectorAll('.pack-lid-target');
+                lids.forEach(el => { el.classList.remove('animate-lid-bounce'); void el.offsetWidth; el.classList.add('animate-lid-bounce'); });
+                if (lids.length === 0) {
+                    void stage.offsetWidth;
+                    stage.classList.add('animate-shake');
+                }
+                fb.classList.remove('hidden');
+                fb.className = 'rounded-3xl p-4 border-4 border-rose-300 bg-rose-50 text-rose-900 text-center font-extrabold animate-pop';
+                fb.innerHTML = `
+                    <div>あれれ？ <span class="underline">${enteredTotal}こ</span> だと おおすぎて はこの フタが しまらないよ！</div>
+                    ${order.level === 2 ? '<div class="text-xs sm:text-sm text-rose-700 mt-1">「👀 なかみを のぞく」や「＋ たしざんで みる」で たしかめてみよう！</div>' : ''}
+                `;
+            } else {
+                void stage.offsetWidth;
+                stage.classList.add('animate-shake');
+                fb.classList.remove('hidden');
+                fb.className = 'rounded-3xl p-4 border-4 border-amber-300 bg-amber-50 text-amber-900 text-center font-extrabold animate-pop';
+                fb.innerHTML = `
+                    <div>あれれ？ <span class="underline">${enteredTotal}こ</span> だと はこの なかに すきまが あるみたい！</div>
+                    ${order.level === 2 ? '<div class="text-xs sm:text-sm text-amber-700 mt-1">「👀 なかみを のぞく」や「＋ たしざんで みる」で たしかめてみよう！</div>' : ''}
+                `;
+            }
+            if (order.level === 2) renderShopWorkStage();
+        }
+
+        function buildMiniVisualGroupHtml(per, groups, emoji, isPack) {
+            let cards = '';
+            const maxShow = Math.min(groups, 7);
+            for (let g = 0; g < maxShow; g++) {
+                if (isPack) {
+                    cards += `<div class="px-2 py-1 rounded-xl bg-amber-100 border-2 border-amber-300 text-[11px] font-extrabold text-amber-900">${per}こいり</div>`;
+                } else {
+                    let dots = '';
+                    for (let i = 0; i < per; i++) dots += `<span class="text-sm leading-none">${emoji}</span>`;
+                    cards += `<div class="p-1.5 rounded-xl bg-white border-2 border-slate-200 flex flex-wrap gap-0.5 max-w-[54px] justify-center">${dots}</div>`;
+                }
+            }
+            return `<div class="flex flex-wrap items-center justify-center gap-1.5">${cards}</div>`;
+        }
+
+        function showReverseFormulaComparison(enteredPer, enteredGroups, order) {
+            const fb = document.getElementById('shopFeedbackBox');
+            fb.classList.remove('hidden');
+            fb.className = 'rounded-3xl p-4 sm:p-5 border-4 border-amber-300 bg-amber-50 text-amber-950 text-center font-extrabold animate-pop';
+
+            const targetMini = buildMiniVisualGroupHtml(order.perGroup, order.groups, order.itemEmoji, order.hideContents);
+            const enteredMini = buildMiniVisualGroupHtml(enteredPer, enteredGroups, order.itemEmoji, order.hideContents);
+
+            fb.innerHTML = `
+                <div class="text-base sm:text-lg mb-2">
+                    ぜんぶの かずは <span class="text-emerald-700">${order.targetTotal}こ</span> で おなじだね！<br>
+                    でも <span class="text-rose-600">${enteredPer} × ${enteredGroups}</span> だと「<span class="underline">${enteredPer}こずつが ${enteredGroups}まい</span>」に なるよ！
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3 text-left">
+                    <div class="bg-white rounded-2xl p-3 border-2 border-emerald-300">
+                        <div class="text-xs font-extrabold text-emerald-700 mb-2 text-center">✅ おきゃくさんの ちゅうもん（${order.perGroup}こずつ × ${order.groups}）</div>
+                        ${targetMini}
+                    </div>
+                    <div class="bg-white rounded-2xl p-3 border-2 border-rose-300">
+                        <div class="text-xs font-extrabold text-rose-600 mb-2 text-center">🤔 いまの しき（${enteredPer}こずつ × ${enteredGroups}）</div>
+                        ${enteredMini}
+                    </div>
+                </div>
+                <button onclick="swapPerAndGroups()" class="btn-3d px-5 py-2.5 min-h-[44px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-[0_4px_0_#D97706]">
+                    🔄 すうじを いれかえる（${order.perGroup} × ${order.groups} にする）
+                </button>
+            `;
+        }
+
+        function handleOrderSuccess(message) {
+            playSuccess();
+            shopState.orderCleared = true;
+            const order = getCurrentOrder();
+
+            if (order.unlockId && unlockDiscovery(order.unlockId)) {
+                shopState.newlyUnlockedThisDay.push(order.unlockId);
+            }
+
+            if (order.type === 'build_formula' && !order.requireTotalInput) {
+                shopState.slotTotal = String(order.targetTotal);
+            }
+
+            const fb = document.getElementById('shopFeedbackBox');
+            fb.classList.remove('hidden');
+            fb.className = 'rounded-3xl p-4 sm:p-5 border-4 border-emerald-300 bg-emerald-50 text-emerald-900 text-center font-extrabold animate-pop';
+            fb.innerHTML = `
+                <div class="text-lg sm:text-xl mb-1">${message}</div>
+                <div class="text-xs sm:text-sm text-emerald-700">ありがとう！ おいしそう〜！</div>
+            `;
+            renderShop();
+        }
+
+        function nextShopOrder() {
+            const dayOrders = getCurrentDayOrders();
+            if (shopState.orderIndex + 1 < dayOrders.length) {
+                playPop('E5');
+                shopState.orderIndex++;
+                initOrderState();
+                renderShop();
+            } else {
+                // Day complete!
+                playSuccess();
+                shopState.dayFinished = true;
+                appProgress.completedDaysByLevel[shopState.level] = (appProgress.completedDaysByLevel[shopState.level] || 0) + 1;
+                if (shopState.level === 1 && unlockDiscovery('disc_order')) {
+                    shopState.newlyUnlockedThisDay.push('disc_order');
+                }
+                if (shopState.level === 2 && unlockDiscovery('disc_box')) {
+                    shopState.newlyUnlockedThisDay.push('disc_box');
+                }
+                saveProgress();
+                renderShop();
+            }
+        }
+
+        function playAnotherDay() {
+            playPop('D5');
+            const daysCount = shopOrdersDB[shopState.level].length;
+            selectShopLevel(shopState.level, (shopState.dayIndex + 1) % daysCount);
+        }
+
+        // --- Shop Rendering ---
+        function renderShop() {
+            // Level pills
+            for (let lv = 1; lv <= 3; lv++) {
+                const pill = document.getElementById(`lv-pill-${lv}`);
+                if (!pill) continue;
+                if (lv === shopState.level) {
+                    pill.className = 'py-2 px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm border-2 transition flex items-center justify-center gap-1 bg-amber-500 text-white border-amber-600 shadow-sm';
+                } else {
+                    pill.className = 'py-2 px-2 min-h-[44px] rounded-2xl font-extrabold text-[11px] sm:text-sm border-2 transition flex items-center justify-center gap-1 bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
+                }
+            }
+
+            const dayOrders = getCurrentDayOrders();
+            const completedCount = appProgress.completedDaysByLevel[shopState.level] || 0;
+            document.getElementById('shopDayBadge').textContent = `${completedCount + 1}にちめ`;
+
+            const dotsEl = document.getElementById('shopProgressDots');
+            dotsEl.innerHTML = '';
+            dayOrders.forEach((o, i) => {
+                const dot = document.createElement('span');
+                const isDone = shopState.dayFinished || i < shopState.orderIndex || (i === shopState.orderIndex && shopState.orderCleared);
+                const isCurr = !shopState.dayFinished && i === shopState.orderIndex;
+                dot.className = `w-6 h-6 rounded-full flex items-center justify-center text-xs border-2 ${
+                    isDone ? 'bg-emerald-500 border-emerald-600 text-white' :
+                    isCurr ? 'bg-amber-100 border-amber-500 scale-110' : 'bg-slate-100 border-slate-200 opacity-60'
+                }`;
+                dot.textContent = isDone ? '✓' : o.customerEmoji;
+                dotsEl.appendChild(dot);
+            });
+
+            const lv3Toggle = document.getElementById('lv3ColorHintToggle');
+            if (shopState.level === 3 && !shopState.dayFinished) {
+                lv3Toggle.classList.remove('hidden');
+                lv3Toggle.textContent = shopState.lv3ColorHintOn ? '🎨 いろヒント ON' : '🎨 いろヒント OFF';
+                lv3Toggle.className = shopState.lv3ColorHintOn
+                    ? 'px-3 py-1.5 min-h-[38px] rounded-xl border-2 text-xs font-extrabold transition bg-sky-100 text-sky-800 border-sky-300'
+                    : 'px-3 py-1.5 min-h-[38px] rounded-xl border-2 text-xs font-extrabold transition bg-slate-100 text-slate-600 border-slate-300';
+            } else {
+                lv3Toggle.classList.add('hidden');
+            }
+
+            const banner = document.getElementById('shopCustomerBanner');
+            const dock = document.getElementById('shopControlDock');
+            const fb = document.getElementById('shopFeedbackBox');
+
+            if (shopState.dayFinished) {
+                document.getElementById('shopProgressText').textContent = 'きょうの えいぎょう おわり！';
+                banner.classList.add('hidden');
+                dock.classList.add('hidden');
+                fb.classList.add('hidden');
+                renderDayFinishedReport();
+                return;
+            }
+
+            banner.classList.remove('hidden');
+            dock.classList.remove('hidden');
+            document.getElementById('shopProgressText').textContent = `おきゃくさん ${shopState.orderIndex + 1} / ${dayOrders.length}`;
+
+            const order = getCurrentOrder();
+            document.getElementById('shopCustomerAvatar').textContent = order.customerEmoji;
+            document.getElementById('shopOrderMessage').innerHTML = order.promptHtml;
+
+            const badgeTexts = {
+                1: 'Lv.1 みならい（え を みて しきに しよう）',
+                2: 'Lv.2 ひとりだち（フタつきパック！ しきで かんがえよう）',
+                3: 'Lv.3 マスター（きまり を つかって ちゃれんじ！）'
+            };
+            document.getElementById('shopLevelDescBadge').textContent = badgeTexts[shopState.level];
+
+            renderShopWorkStage();
+            renderShopControlDock();
+        }
+
+        function renderShopWorkStage() {
+            const stage = document.getElementById('shopWorkStage');
+            const order = getCurrentOrder();
+            stage.innerHTML = '';
+
+            if (order.type === 'build_plates') {
+                const grid = document.createElement('div');
+                grid.className = order.groups === 2
+                    ? 'grid grid-cols-2 gap-4 w-full max-w-xl'
+                    : 'grid grid-cols-2 sm:grid-cols-3 gap-4 w-full';
+
+                shopState.plateCounts.forEach((count, idx) => {
+                    const plate = document.createElement('div');
+                    let statusClass = 'plate-shadow border-slate-200';
+                    if (shopState.plateStatuses) {
+                        statusClass = shopState.plateStatuses[idx] === 'ok'
+                            ? 'plate-success border-emerald-400'
+                            : 'plate-error border-rose-400 animate-shake';
+                    }
+                    plate.className = `bg-white rounded-3xl p-4 border-4 ${statusClass} flex flex-col items-center justify-between min-h-[160px] cursor-pointer transition hover:border-sky-300`;
+                    plate.onclick = () => addShopPlateItem(idx);
+
+                    const top = document.createElement('div');
+                    top.className = 'w-full flex items-center justify-between text-xs font-extrabold';
+                    top.innerHTML = `
+                        <span class="text-slate-400">おさら ${idx + 1}</span>
+                        <span class="px-2.5 py-0.5 rounded-full ${count === order.perGroup ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-600'}">${count}こ</span>
+                    `;
+                    plate.appendChild(top);
+
+                    const dish = document.createElement('div');
+                    dish.className = 'w-full flex-1 my-2 rounded-2xl bg-amber-50/80 border-2 border-dashed border-amber-200 p-2 flex flex-wrap items-center justify-center gap-1 min-h-[82px]';
+                    if (count === 0) {
+                        dish.innerHTML = '<span class="text-xs font-bold text-amber-500">＋ タップでのせる</span>';
+                    } else {
+                        for (let i = 0; i < count; i++) {
+                            const b = document.createElement('button');
+                            b.type = 'button';
+                            b.className = 'text-2xl sm:text-3xl leading-none hover:scale-125 active:scale-90 transition animate-pop';
+                            b.textContent = order.itemEmoji;
+                            b.onclick = (e) => removeShopPlateItem(e, idx);
+                            dish.appendChild(b);
+                        }
+                    }
+                    plate.appendChild(dish);
+                    grid.appendChild(plate);
+                });
+                stage.appendChild(grid);
+                return;
+            }
+
+            if (order.type === 'build_packs') {
+                // Pack size selector
+                const pickerWrap = document.createElement('div');
+                pickerWrap.className = 'w-full flex flex-col items-center gap-2';
+                pickerWrap.innerHTML = '<div class="text-xs font-extrabold text-sky-800">① なにこいり の パックを つかう？</div>';
+                const btnRow = document.createElement('div');
+                btnRow.className = 'flex flex-wrap items-center justify-center gap-2';
+                [2, 3, 4, 5].forEach(sz => {
+                    const btn = document.createElement('button');
+                    btn.className = sz === shopState.selectedPackPer
+                        ? 'btn-3d px-4 py-2.5 min-h-[44px] rounded-2xl bg-sky-500 text-white font-extrabold text-sm shadow-[0_3px_0_#0284C7]'
+                        : 'btn-3d px-4 py-2.5 min-h-[44px] rounded-2xl bg-white border-2 border-sky-200 text-sky-700 font-extrabold text-sm hover:bg-sky-50';
+                    btn.textContent = `${sz}こいり`;
+                    btn.onclick = () => selectPackSize(sz);
+                    btnRow.appendChild(btn);
+                });
+                pickerWrap.appendChild(btnRow);
+                stage.appendChild(pickerWrap);
+
+                // Packs display
+                const packsRow = document.createElement('div');
+                packsRow.className = 'flex flex-wrap items-center justify-center gap-3 w-full py-2';
+                for (let g = 0; g < shopState.selectedPackCount; g++) {
+                    packsRow.appendChild(createPackCard(shopState.selectedPackPer, order.itemEmoji, shopState.peekInsideOpen, g + 1));
+                }
+                stage.appendChild(packsRow);
+
+                // Pack count +/- controls
+                const countCtrl = document.createElement('div');
+                countCtrl.className = 'flex items-center justify-center gap-3';
+                countCtrl.innerHTML = `
+                    <button onclick="changePackCount(-1)" class="btn-3d px-4 py-2.5 min-h-[44px] rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-sm shadow-[0_3px_0_#FDA4AF]">− 1はこ へらす</button>
+                    <span class="px-4 py-2 rounded-2xl bg-white border-2 border-orange-300 font-extrabold text-orange-700 text-base">${shopState.selectedPackCount}はこ</span>
+                    <button onclick="changePackCount(1)" class="btn-3d px-4 py-2.5 min-h-[44px] rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm shadow-[0_3px_0_#EA580C]">＋ 1はこ ふやす</button>
+                `;
+                stage.appendChild(countCtrl);
+
+                appendLevel2RescueBar(stage, shopState.selectedPackPer, shopState.selectedPackCount);
+                return;
+            }
+
+            if (order.type === 'target_total_free') {
+                const topRow = document.createElement('div');
+                topRow.className = 'w-full flex flex-wrap items-center justify-between gap-2';
+                topRow.innerHTML = `
+                    <span class="px-3 py-1 rounded-full bg-white border-2 border-amber-200 text-xs font-extrabold text-slate-700">
+                        いまの トレー：${shopState.freeRows}こずつ × ${shopState.freeCols}さら
+                    </span>
+                    <button onclick="rotateFreeArray()" class="btn-3d px-3.5 py-2 min-h-[44px] rounded-xl bg-violet-500 hover:bg-violet-600 text-white font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#6D28D9]">
+                        🔄 くるっと 90ど かいてん
+                    </button>
+                `;
+                stage.appendChild(topRow);
+
+                // Array Tray
+                const tray = document.createElement('div');
+                tray.className = 'bg-white rounded-3xl p-4 border-4 border-amber-200 shadow-sm flex flex-wrap items-center justify-center gap-2 sm:gap-3 animate-pop';
+                for (let c = 0; c < shopState.freeCols; c++) {
+                    const colPlate = document.createElement('div');
+                    colPlate.className = 'pack-lid-target bg-amber-50/70 rounded-2xl border-2 border-amber-300 p-2 flex flex-col items-center gap-1 min-w-[46px]';
+                    for (let r = 0; r < shopState.freeRows; r++) {
+                        const sp = document.createElement('span');
+                        sp.className = 'text-xl sm:text-2xl leading-none';
+                        sp.textContent = order.itemEmoji;
+                        colPlate.appendChild(sp);
+                    }
+                    tray.appendChild(colPlate);
+                }
+                stage.appendChild(tray);
+
+                // Row / Col +/- controls
+                const ctrls = document.createElement('div');
+                ctrls.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl';
+                ctrls.innerHTML = `
+                    <div class="bg-white rounded-2xl p-2.5 border-2 border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-700 pl-1">たて（1さら）：<span class="text-lg text-sky-600">${shopState.freeRows}</span>こ</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="changeFreeArray('rows', -1)" class="btn-3d w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-lg">−</button>
+                            <button onclick="changeFreeArray('rows', 1)" class="btn-3d w-11 h-11 rounded-xl bg-sky-500 text-white font-extrabold text-lg shadow-[0_3px_0_#0284C7]">＋</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-2.5 border-2 border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-700 pl-1">よこ（おさら）：<span class="text-lg text-orange-600">${shopState.freeCols}</span>まい</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="changeFreeArray('cols', -1)" class="btn-3d w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-lg">−</button>
+                            <button onclick="changeFreeArray('cols', 1)" class="btn-3d w-11 h-11 rounded-xl bg-orange-500 text-white font-extrabold text-lg shadow-[0_3px_0_#EA580C]">＋</button>
+                        </div>
+                    </div>
+                `;
+                stage.appendChild(ctrls);
+                return;
+            }
+
+            if (order.type === 'add_one_group' || order.type === 'sub_one_group') {
+                const isAdd = order.type === 'add_one_group';
+                const totalCols = isAdd ? order.groups : order.prevGroups;
+                const tray = document.createElement('div');
+                tray.className = 'flex flex-wrap items-center justify-center gap-3 w-full';
+
+                for (let g = 0; g < totalCols; g++) {
+                    const isChangedCol = (g === totalCols - 1);
+                    const plate = document.createElement('div');
+                    if (isChangedCol && isAdd) {
+                        plate.className = 'bg-amber-50 rounded-2xl border-4 border-amber-400 p-3 min-w-[88px] flex flex-col items-center relative animate-pop shadow-md';
+                        plate.innerHTML = `<span class="absolute -top-3 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold whitespace-nowrap">＋1さら（＋${order.perGroup}こ）</span>`;
+                    } else if (isChangedCol && !isAdd) {
+                        plate.className = 'bg-slate-100/80 rounded-2xl border-2 border-dashed border-rose-400 p-3 min-w-[88px] flex flex-col items-center relative opacity-65';
+                        plate.innerHTML = `<span class="absolute -top-3 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold whitespace-nowrap">−1さら（−${order.perGroup}こ）</span>`;
+                    } else {
+                        plate.className = 'bg-white rounded-2xl border-4 border-sky-200 p-3 min-w-[88px] flex flex-col items-center shadow-sm';
+                    }
+
+                    const wrap = document.createElement('div');
+                    wrap.className = 'flex flex-wrap items-center justify-center gap-1 max-w-[78px] mt-1';
+                    for (let i = 0; i < order.perGroup; i++) {
+                        const s = document.createElement('span');
+                        s.className = `text-xl sm:text-2xl leading-none ${isChangedCol && !isAdd ? 'grayscale opacity-50' : ''}`;
+                        s.textContent = order.itemEmoji;
+                        wrap.appendChild(s);
+                    }
+                    plate.appendChild(wrap);
+                    tray.appendChild(plate);
+                }
+                stage.appendChild(tray);
+
+                const prevNote = document.createElement('div');
+                prevNote.className = 'px-4 py-1.5 rounded-xl bg-white border border-amber-200 text-xs sm:text-sm font-extrabold text-slate-700';
+                prevNote.textContent = `まえの かず：${order.perGroup} × ${order.prevGroups} ＝ ${order.perGroup * order.prevGroups}`;
+                stage.appendChild(prevNote);
+                return;
+            }
+
+            // Default: build_formula (Lv.1 plates, Lv.2 closed packs, Lv.3 plates)
+            const row = document.createElement('div');
+            row.className = 'flex flex-wrap items-center justify-center gap-3 w-full';
+            for (let g = 0; g < order.groups; g++) {
+                if (order.hideContents) {
+                    row.appendChild(createPackCard(order.perGroup, order.itemEmoji, shopState.peekInsideOpen, g + 1));
+                } else {
+                    const card = document.createElement('div');
+                    const useColors = useColorHintsForOrder(order);
+                    card.className = `bg-white rounded-2xl border-4 ${useColors ? 'border-sky-200' : 'border-slate-200'} p-3 min-w-[86px] min-h-[96px] flex flex-col items-center justify-center shadow-sm relative`;
+                    if (order.showRoleLabels) {
+                        const b = document.createElement('span');
+                        b.className = 'text-[10px] font-extrabold text-orange-600 mb-1';
+                        b.textContent = `${g + 1}まいめ`;
+                        card.appendChild(b);
+                    }
+                    const items = document.createElement('div');
+                    items.className = 'flex flex-wrap items-center justify-center gap-1 max-w-[78px]';
+                    for (let i = 0; i < order.perGroup; i++) {
+                        const sp = document.createElement('span');
+                        sp.className = 'text-xl sm:text-2xl leading-none';
+                        sp.textContent = order.itemEmoji;
+                        items.appendChild(sp);
+                    }
+                    card.appendChild(items);
+                    row.appendChild(card);
+                }
+            }
+            stage.appendChild(row);
+
+            if (order.level === 2) {
+                appendLevel2RescueBar(stage, order.perGroup, order.groups);
+            }
+        }
+
+        function createPackCard(per, emoji, isOpen, indexNum) {
+            const card = document.createElement('div');
+            card.className = 'pack-lid-target bg-white rounded-2xl border-4 border-amber-300 p-3 min-w-[98px] min-h-[108px] flex flex-col items-center justify-center relative shadow-sm';
+
+            if (!isOpen) {
+                card.innerHTML = `
+                    <span class="text-[10px] font-extrabold text-orange-600 mb-1">${indexNum}はこめ</span>
+                    <div class="w-full rounded-xl bg-amber-100 border-2 border-amber-400 px-2.5 py-2 flex flex-col items-center gap-1">
+                        <span class="text-lg leading-none">${emoji}</span>
+                        <span class="text-sm font-extrabold text-amber-950">${per}こいり</span>
+                        <span class="text-[10px] font-bold text-amber-700 bg-white/80 px-2 rounded-full">フタ閉</span>
+                    </div>
+                `;
+            } else {
+                const wrap = document.createElement('div');
+                wrap.className = 'w-full flex flex-col items-center animate-lid-open';
+                wrap.innerHTML = `<span class="text-[10px] font-extrabold text-sky-700 mb-1">${per}こいり（ひらいた！）</span>`;
+                const items = document.createElement('div');
+                items.className = 'flex flex-wrap items-center justify-center gap-1 max-w-[82px] bg-sky-50 rounded-xl p-1.5 border border-sky-200';
+                for (let i = 0; i < per; i++) {
+                    const sp = document.createElement('span');
+                    sp.className = 'text-lg sm:text-xl leading-none';
+                    sp.textContent = emoji;
+                    items.appendChild(sp);
+                }
+                wrap.appendChild(items);
+                card.appendChild(wrap);
+            }
+            return card;
+        }
+
+        function appendLevel2RescueBar(stage, per, groups) {
+            const rescueWrap = document.createElement('div');
+            rescueWrap.className = 'w-full flex flex-col items-center gap-3 pt-1';
+
+            const btnRow = document.createElement('div');
+            btnRow.className = 'flex flex-wrap items-center justify-center gap-2';
+
+            const peekBtn = document.createElement('button');
+            peekBtn.onclick = togglePeekInside;
+            peekBtn.className = `btn-3d px-4 py-2.5 min-h-[44px] rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition ${
+                shopState.peekInsideOpen
+                    ? 'bg-sky-500 text-white border-sky-600 shadow-[0_3px_0_#0284C7]'
+                    : shopState.highlightRescueBtn
+                        ? 'bg-amber-200 text-amber-950 border-amber-500 ring-4 ring-amber-300 animate-pulse'
+                        : 'bg-white hover:bg-sky-50 text-sky-700 border-sky-300'
+            }`;
+            peekBtn.textContent = shopState.peekInsideOpen ? '📦 フタを しめる' : '👀 なかみを のぞく';
+            btnRow.appendChild(peekBtn);
+
+            const addBtn = document.createElement('button');
+            addBtn.onclick = toggleAdditionBridge;
+            addBtn.className = `btn-3d px-4 py-2.5 min-h-[44px] rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition ${
+                shopState.showAdditionBridge
+                    ? 'bg-emerald-500 text-white border-emerald-600 shadow-[0_3px_0_#059669]'
+                    : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-300'
+            }`;
+            addBtn.textContent = shopState.showAdditionBridge ? '✖️ たしざんを しまう' : '＋ たしざんで みる';
+            btnRow.appendChild(addBtn);
+
+            rescueWrap.appendChild(btnRow);
+
+            if (shopState.showAdditionBridge) {
+                const addBox = document.createElement('div');
+                addBox.className = 'bg-white rounded-2xl px-4 py-2.5 border-2 border-emerald-300 text-sm sm:text-base font-extrabold text-slate-700 animate-pop';
+                const parts = new Array(groups).fill(`<span class="text-sky-600">${per}</span>`).join(' ＋ ');
+                addBox.innerHTML = `${parts} ＝ <span class="text-emerald-600">？</span>`;
+                rescueWrap.appendChild(addBox);
+            }
+
+            stage.appendChild(rescueWrap);
+        }
+
+        function renderShopControlDock() {
+            const dock = document.getElementById('shopControlDock');
+            const order = getCurrentOrder();
+            dock.innerHTML = '';
+
+            if (shopState.orderCleared) {
+                const dayOrders = getCurrentDayOrders();
+                const isLast = (shopState.orderIndex + 1 >= dayOrders.length);
+                dock.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="nextShopOrder()" class="btn-3d px-8 py-4 min-h-[52px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-xl shadow-[0_5px_0_#059669] animate-pop">
+                            ${isLast ? '🎉 きょうの えいぎょう おわり！ ▶' : '➡️ つぎの おきゃくさん ▶'}
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (order.type === 'build_plates') {
+                dock.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="initOrderState(); renderShop();" class="btn-3d px-5 py-3.5 min-h-[48px] rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-sm sm:text-base shadow-[0_4px_0_#CBD5E1]">
+                            やりなおす
+                        </button>
+                        <button onclick="checkShopOrder()" class="btn-3d px-8 py-3.5 min-h-[48px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#059669]">
+                            ✨ はい どうぞ！
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (order.type === 'target_total_free') {
+                const prod = shopState.freeRows * shopState.freeCols;
+                dock.innerHTML = `
+                    <div class="flex flex-col items-center gap-3">
+                        <div class="flex items-center justify-center gap-2 sm:gap-3 text-2xl sm:text-3xl font-extrabold">
+                            <span class="px-4 py-2 rounded-2xl bg-slate-100 border-2 border-slate-300 text-slate-800">${shopState.freeRows}</span>
+                            <span class="text-slate-400">×</span>
+                            <span class="px-4 py-2 rounded-2xl bg-slate-100 border-2 border-slate-300 text-slate-800">${shopState.freeCols}</span>
+                            <span class="text-slate-400">＝</span>
+                            <span class="px-4 py-2 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-700">？</span>
+                        </div>
+                        <button onclick="checkShopOrder()" class="btn-3d px-8 py-3.5 min-h-[48px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#059669]">
+                            ✨ これで はい どうぞ！（もくひょう ${order.targetTotal}こ）
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Formula Builder UI
+            const useColors = useColorHintsForOrder(order);
+            const perStyle = useColors
+                ? (shopState.activeSlot === 'per' ? 'bg-sky-50 border-sky-500 ring-4 ring-sky-200 text-sky-700' : 'bg-sky-50 border-sky-300 text-sky-700')
+                : (shopState.activeSlot === 'per' ? 'bg-slate-50 border-indigo-500 ring-4 ring-indigo-200 text-slate-800' : 'bg-white border-slate-300 text-slate-800');
+            const grpStyle = useColors
+                ? (shopState.activeSlot === 'groups' ? 'bg-orange-50 border-orange-500 ring-4 ring-orange-200 text-orange-600' : 'bg-orange-50 border-orange-300 text-orange-600')
+                : (shopState.activeSlot === 'groups' ? 'bg-slate-50 border-indigo-500 ring-4 ring-indigo-200 text-slate-800' : 'bg-white border-slate-300 text-slate-800');
+            const totStyle = useColors
+                ? (shopState.activeSlot === 'total' ? 'bg-emerald-50 border-emerald-500 ring-4 ring-emerald-200 text-emerald-700' : 'bg-emerald-50 border-emerald-300 text-emerald-700')
+                : (shopState.activeSlot === 'total' ? 'bg-slate-50 border-indigo-500 ring-4 ring-indigo-200 text-slate-800' : 'bg-white border-slate-300 text-slate-800');
+
+            const slotsRow = document.createElement('div');
+            slotsRow.className = 'flex flex-wrap items-center justify-center gap-2 sm:gap-3';
+
+            if (order.type === 'build_packs') {
+                slotsRow.innerHTML = `
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-14 sm:w-20 sm:h-16 rounded-2xl border-4 bg-sky-50 border-sky-200 text-sky-700 font-extrabold text-2xl sm:text-3xl flex items-center justify-center">${shopState.selectedPackPer}</div>
+                    </div>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-400">×</span>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-14 sm:w-20 sm:h-16 rounded-2xl border-4 bg-orange-50 border-orange-200 text-orange-600 font-extrabold text-2xl sm:text-3xl flex items-center justify-center">${shopState.selectedPackCount}</div>
+                    </div>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-400">＝</span>
+                    <button onclick="setActiveFormulaSlot('total')" class="w-20 h-14 sm:w-24 sm:h-16 rounded-2xl border-4 ${totStyle} font-extrabold text-2xl sm:text-3xl flex items-center justify-center transition">
+                        ${shopState.slotTotal || '？'}
+                    </button>
+                `;
+            } else {
+                const lblPer = order.showRoleLabels ? '<span class="text-[11px] font-extrabold text-sky-700 mb-1">1さらのかず</span>' : '';
+                const lblGrp = order.showRoleLabels ? '<span class="text-[11px] font-extrabold text-orange-700 mb-1">おさらのかず</span>' : '';
+                const lblTot = order.showRoleLabels ? '<span class="text-[11px] font-extrabold text-emerald-700 mb-1">ぜんぶのかず</span>' : '';
+                const mtOp = order.showRoleLabels ? 'mt-5' : '';
+
+                const totalBlock = order.requireTotalInput ? `
+                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-400 ${mtOp}">＝</span>
+                    <div class="flex flex-col items-center">
+                        ${lblTot}
+                        <button onclick="setActiveFormulaSlot('total')" class="w-20 h-14 sm:w-24 sm:h-16 rounded-2xl border-4 ${totStyle} font-extrabold text-2xl sm:text-3xl flex items-center justify-center transition">
+                            ${shopState.slotTotal || '？'}
+                        </button>
+                    </div>
+                ` : '';
+
+                slotsRow.innerHTML = `
+                    <div class="flex flex-col items-center">
+                        ${lblPer}
+                        <button onclick="setActiveFormulaSlot('per')" class="w-16 h-14 sm:w-20 sm:h-16 rounded-2xl border-4 ${perStyle} font-extrabold text-2xl sm:text-3xl flex items-center justify-center transition">
+                            ${shopState.slotPer || '？'}
+                        </button>
+                    </div>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-400 ${mtOp}">×</span>
+                    <div class="flex flex-col items-center">
+                        ${lblGrp}
+                        <button onclick="setActiveFormulaSlot('groups')" class="w-16 h-14 sm:w-20 sm:h-16 rounded-2xl border-4 ${grpStyle} font-extrabold text-2xl sm:text-3xl flex items-center justify-center transition">
+                            ${shopState.slotGroups || '？'}
+                        </button>
+                    </div>
+                    ${totalBlock}
+                `;
+            }
+            dock.appendChild(slotsRow);
+
+            // Number Pad
+            const pad = document.createElement('div');
+            pad.className = 'flex flex-wrap items-center justify-center gap-1.5 sm:gap-2';
+            const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            if (shopState.activeSlot === 'total') digits.push(0);
+
+            digits.forEach(d => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-amber-100 border-2 border-slate-200 text-slate-800 font-extrabold text-lg shadow-[0_3px_0_#CBD5E1]';
+                btn.textContent = d;
+                btn.onclick = () => inputFormulaDigit(d);
+                pad.appendChild(btn);
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'btn-3d px-3 h-11 sm:h-12 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-700 font-extrabold text-xs sm:text-sm';
+            delBtn.textContent = '⌫ けす';
+            delBtn.onclick = clearFormulaSlot;
+            pad.appendChild(delBtn);
+
+            dock.appendChild(pad);
+
+            // Submit Button
+            const submitRow = document.createElement('div');
+            submitRow.className = 'flex items-center justify-center';
+            submitRow.innerHTML = `
+                <button onclick="checkShopOrder()" class="btn-3d px-8 py-3.5 min-h-[48px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#059669]">
+                    ✨ はい どうぞ！
+                </button>
+            `;
+            dock.appendChild(submitRow);
+        }
+
+        function renderDayFinishedReport() {
+            const stage = document.getElementById('shopWorkStage');
+            const dayOrders = getCurrentDayOrders();
+            const avatars = dayOrders.map(o => `<span class="text-4xl animate-pop">${o.customerEmoji}</span>`).join('');
+            const newCards = shopState.newlyUnlockedThisDay
+                .map(id => discoveryCards.find(c => c.id === id))
+                .filter(Boolean);
+
+            const cardsHtml = newCards.length > 0 ? `
+                <div class="w-full max-w-lg bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-left">
+                    <div class="text-xs font-extrabold text-amber-800 mb-2">✨ あたらしく みつけた はっけんカード！</div>
+                    ${newCards.map(c => `
+                        <div class="bg-white rounded-xl p-3 border border-amber-200 mb-2 last:mb-0">
+                            <div class="font-extrabold text-sm text-amber-900">${c.icon} ${c.title}</div>
+                            <div class="text-xs font-bold text-slate-600 mt-0.5">${c.summary}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            const nextLvBtn = shopState.level < 3
+                ? `<button onclick="selectShopLevel(${shopState.level + 1})" class="btn-3d px-6 py-3.5 min-h-[48px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base shadow-[0_5px_0_#D97706]">⭐ つぎの Lv.${shopState.level + 1} へ すすむ ▶</button>`
+                : `<button onclick="switchMode('lab')" class="btn-3d px-6 py-3.5 min-h-[48px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-[0_5px_0_#059669]">🧪 きまりラボで あそぶ ▶</button>`;
+
+            stage.innerHTML = `
+                <div class="w-full flex flex-col items-center text-center gap-4 py-2 animate-pop">
+                    <div class="inline-block px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs">
+                        🎉 きょうの へいてんレポート（Lv.${shopState.level}）
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">
+                        4にんの おきゃくさんに ぴったり おとどけ できたよ！
+                    </h2>
+                    <div class="flex items-center justify-center gap-4 bg-white px-6 py-3 rounded-3xl border-2 border-emerald-200 shadow-sm">
+                        ${avatars}
+                    </div>
+                    ${cardsHtml}
+                    <div class="bg-white/90 rounded-2xl px-4 py-3 border border-sky-200 text-xs sm:text-sm font-bold text-sky-900 max-w-lg">
+                        💬 ふりかえり：きょうの おみせで「いちばん べんりだな！」と おもった やりかたは どれだったかな？
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                        <button onclick="playAnotherDay()" class="btn-3d px-5 py-3.5 min-h-[48px] rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm sm:text-base shadow-[0_4px_0_#0284C7]">
+                            🔄 もう1にち えいぎょうする
+                        </button>
+                        ${nextLvBtn}
+                        <button onclick="switchMode('notebook')" class="btn-3d px-5 py-3.5 min-h-[48px] rounded-2xl bg-violet-500 hover:bg-violet-600 text-white font-extrabold text-sm sm:text-base shadow-[0_4px_0_#6D28D9]">
+                            📖 はっけんノートを みる
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 6. MODE 3: 🧪 きまりラボ (九九ビルダー研究室)
+        // ==========================================================
+        const kukuReadings = {
+            1: ['', 'いん いち が いち', 'いん に が に', 'いん さん が さん', 'いん し が し', 'いん ご が ご', 'いん ろく が ろく', 'いん しち が しち', 'いん はち が はち', 'いん く が く'],
+            2: ['', 'に いち が に', 'に に ん が し', 'に さん が ろく', 'に し が はち', 'に ご じゅう', 'に ろく じゅうに', 'に しち じゅうし', 'に はち じゅうろく', 'に く じゅうはち'],
+            3: ['', 'さん いち が さん', 'さん に が ろく', 'さ ざん が く', 'さん し じゅうに', 'さん ご じゅうご', 'さぶ ろく じゅうはち', 'さん しち にじゅういち', 'さん ぱ にじゅうし', 'さん く にじゅうしち'],
+            4: ['', 'し いち が し', 'し に が はち', 'し さん じゅうに', 'し し じゅうろく', 'し ご にじゅう', 'し ろく にじゅうし', 'し しち にじゅうはち', 'し は さんじゅうに', 'し く さんじゅうろく'],
+            5: ['', 'ご いち が ご', 'ご に じゅう', 'ご さん じゅうご', 'ご し にじゅう', 'ご ご にじゅうご', 'ご ろく さんじゅう', 'ご しち さんじゅうご', 'ご は しじゅう', 'ご く しじゅうご'],
+            6: ['', 'ろく いち が ろく', 'ろく に じゅうに', 'ろく さん じゅうはち', 'ろく し にじゅうし', 'ろく ご さんじゅう', 'ろく ろく さんじゅうろく', 'ろく しち しじゅうに', 'ろく は しじゅうはち', 'ろく く ごじゅうし'],
+            7: ['', 'しち いち が しち', 'しち に じゅうし', 'しち さん にじゅういち', 'しち し にじゅうはち', 'しち ご さんじゅうご', 'しち ろく しじゅうに', 'しち しち しじゅうく', 'しち は ごじゅうろく', 'しち く ろくじゅうさん'],
+            8: ['', 'はち いち が はち', 'はち に じゅうろく', 'はち さん にじゅうし', 'はち し さんじゅうに', 'はち ご しじゅう', 'はち ろく しじゅうはち', 'はち しち ごじゅうろく', 'はっ ぱ ろくじゅうし', 'はち く しちじゅうに'],
+            9: ['', 'く いち が く', 'く に じゅうはち', 'く さん にじゅうしち', 'く し さんじゅうろく', 'く ご しじゅうご', 'く ろく ごじゅうし', 'く しち ろくじゅうさん', 'く は しちじゅうに', 'く く はちじゅういち']
+        };
+
+        let labDan = 3;
+        let labCols = 4;
+        let labRotated = false;
+        let labHighlightLastCol = false;
+
+        function initLabButtons() {
+            const container = document.getElementById('labDanButtons');
+            if (!container) return;
+            container.innerHTML = '';
+            for (let d = 1; d <= 9; d++) {
+                const btn = document.createElement('button');
+                btn.id = `lab-dan-btn-${d}`;
+                btn.textContent = d;
+                btn.onclick = () => selectLabDan(d);
+                container.appendChild(btn);
+            }
+        }
+
+        function selectLabDan(dan) {
+            labDan = dan;
+            labRotated = false;
+            labHighlightLastCol = false;
+            playPop('E5');
+            renderLab(`【${dan}の だん】たてに ${dan}こずつ ならんでいるよ。「＋ 1れつ ふやす」を おしてみよう！`);
+        }
+
+        function changeLabCols(delta) {
+            const next = labCols + delta;
+            if (next < 1 || next > 9) { playDiscomfort(); return; }
+            const prevTotal = labDan * labCols;
+            labCols = next;
+            labRotated = false;
+            labHighlightLastCol = delta > 0;
+            const newTotal = labDan * labCols;
+            if (delta > 0) {
+                playPop('G5');
+                renderLab(`✨ 1れつ（きいろの ${labDan}こ）が ふえたよ！ まえの こたえ ${prevTotal} ＋ ${labDan} ＝ ${newTotal} になったね！`);
+            } else {
+                playRemove();
+                renderLab(`1れつ（${labDan}こ）へらしたよ！ ${prevTotal} − ${labDan} ＝ ${newTotal} になったね！`);
+            }
+        }
+
+        function rotateLabArray() {
+            labRotated = !labRotated;
+            labHighlightLastCol = false;
+            playWarpSound();
+            const a = labRotated ? labCols : labDan;
+            const b = labRotated ? labDan : labCols;
+            renderLab(`🔄 くるっと 90ど まわしても、ぜんぶの かずは ${a * b}こ で おなじ！（${labDan}×${labCols} ＝ ${labCols}×${labDan}）`);
+        }
+
+        function renderLab(customMessage = null) {
+            for (let d = 1; d <= 9; d++) {
+                const btn = document.getElementById(`lab-dan-btn-${d}`);
+                if (!btn) continue;
+                btn.className = d === labDan
+                    ? 'btn-3d py-2 min-h-[44px] rounded-xl font-extrabold text-sm sm:text-base bg-emerald-500 text-white shadow-[0_3px_0_#059669]'
+                    : 'btn-3d py-2 min-h-[44px] rounded-xl font-extrabold text-sm sm:text-base bg-slate-100 hover:bg-emerald-100 text-slate-700 border border-slate-200';
+            }
+
+            const stage = document.getElementById('labArrayStage');
+            const grid = document.getElementById('labArrayGrid');
+            grid.innerHTML = '';
+
+            const maxDim = Math.max(labDan, labCols);
+            const blockSize = maxDim >= 8 ? 'w-5 h-5 sm:w-6 sm:h-6' : maxDim >= 6 ? 'w-6 h-6 sm:w-7 sm:h-7' : 'w-7 h-7 sm:w-8 sm:h-8';
+
+            for (let c = 0; c < labCols; c++) {
+                const colEl = document.createElement('div');
+                colEl.className = 'flex flex-col gap-1 sm:gap-1.5';
+                const isNewCol = labHighlightLastCol && c === labCols - 1;
+                for (let r = 0; r < labDan; r++) {
+                    const block = document.createElement('div');
+                    block.className = `${blockSize} rounded-lg border-2 shadow-sm transition-all ${
+                        isNewCol ? 'bg-amber-400 border-amber-500 animate-pop' : 'bg-sky-400 border-sky-500'
+                    }`;
+                    colEl.appendChild(block);
+                }
+                grid.appendChild(colEl);
+            }
+
+            stage.style.transform = labRotated ? 'rotate(90deg)' : 'rotate(0deg)';
+
+            const dispA = labRotated ? labCols : labDan;
+            const dispB = labRotated ? labDan : labCols;
+            document.getElementById('labOrientationBadge').textContent = `たて ${dispA} × よこ ${dispB}`;
+            document.getElementById('labFormulaA').textContent = dispA;
+            document.getElementById('labFormulaB').textContent = dispB;
+            document.getElementById('labFormulaAns').textContent = dispA * dispB;
+            document.getElementById('labKukuReading').textContent = kukuReadings[dispA][dispB];
+
+            if (customMessage) {
+                document.getElementById('labDiscoveryText').textContent = customMessage;
+            }
+        }
+
+        // ==========================================================
+        // 7. MODE 4: 📖 はっけんノート
+        // ==========================================================
+        function renderNotebook() {
+            const unlocked = appProgress.unlockedDiscoveryIds;
+            document.getElementById('notebookCountSummary').textContent = `あつめた カード：${unlocked.length} / ${discoveryCards.length}`;
+
+            const grid = document.getElementById('notebookGrid');
+            grid.innerHTML = '';
+
+            discoveryCards.forEach(card => {
+                const isOpen = unlocked.includes(card.id);
+                const el = document.createElement('div');
+                if (isOpen) {
+                    el.className = 'bg-white rounded-3xl p-4 sm:p-5 border-4 border-amber-300 shadow-sm flex flex-col gap-2 animate-pop';
+                    el.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-3xl">${card.icon}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">✓ はっけん！ (${card.badge})</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-amber-900">${card.title}</h3>
+                        <p class="text-sm font-bold text-slate-700 leading-relaxed">${card.summary}</p>
+                        <div class="mt-1 bg-amber-50 rounded-2xl p-2.5 border border-amber-200 text-xs font-bold text-amber-900">
+                            💬 ${card.prompt}
+                        </div>
+                    `;
+                } else {
+                    el.className = 'bg-slate-100/80 rounded-3xl p-4 sm:p-5 border-2 border-dashed border-slate-300 flex flex-col gap-2 opacity-80';
+                    el.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-3xl grayscale opacity-50">🔒</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[11px] font-extrabold">まだ ひみつ</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-500">？？？</h3>
+                        <p class="text-xs font-bold text-slate-500 leading-relaxed">ヒント：${card.hint}</p>
+                    `;
+                }
+                grid.appendChild(el);
+            });
+            showResetConfirm(false);
+        }
+
+        function showResetConfirm(show) {
+            const s1 = document.getElementById('resetStep1Wrap');
+            const s2 = document.getElementById('resetStep2Wrap');
+            if (!s1 || !s2) return;
+            if (show) {
+                s1.classList.add('hidden');
+                s2.classList.remove('hidden');
+            } else {
+                s1.classList.remove('hidden');
+                s2.classList.add('hidden');
+            }
+        }
+
+        function executeResetProgress() {
+            appProgress = {
+                tutorialCompleted: false,
+                completedDaysByLevel: { 1: 0, 2: 0, 3: 0 },
+                unlockedDiscoveryIds: []
+            };
+            saveProgress();
+            playRemove();
+            renderNotebook();
+        }
+
+        // ==========================================================
+        // 8. INITIALIZATION
+        // ==========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            initLabButtons();
+            loadTutMission(0);
+            initOrderState();
+            switchTutStep(1);
+            switchMode('tutorial');
+        });
+    </script>
+</body>
+</html>
