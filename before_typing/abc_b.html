@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>アルファベット・クエスト</title>
-    <link rel="stylesheet" href="css/common.css">
-    <script src="js/common.js"></script>
+    <title>アルファベット A-Z｜キーボードへのみち 1F</title>
+    <link rel="stylesheet" href="css/common.css?v=3.3">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
+    <script src="js/common.js?v=3.3"></script>
     <style>
         body {
             min-height: 100vh;
@@ -20,12 +21,14 @@
         /* ゲーム操作部 */
         .question-area { margin: 15px 0; text-align: center; min-height: 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .speaker-btn { 
-            min-width: 128px; height: 64px; padding: 0 24px; border-radius: 9999px; background: var(--primary); 
+            min-width: 148px; height: 64px; padding: 0 24px; border-radius: 9999px; background: var(--primary); 
             color: #FFFFFF; font-family: inherit; font-size: 18px; font-weight: 800; gap: 8px;
             border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-            box-shadow: 0 5px 0 var(--primary-hover); transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease; margin-bottom: 10px;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--primary-shadow);
+            transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, background-color var(--dur-instant) ease; margin-bottom: 10px;
         }
-        .speaker-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--primary-hover); }
+        .speaker-btn:hover { background: var(--primary-hover); }
+        .speaker-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--primary-shadow); }
         .speaker-icon { display: inline-flex; align-items: center; justify-content: center; color: white; }
 
         #reading-display { 
@@ -35,17 +38,19 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
         }
 
-        /* 4択グリッド */
-        .choices-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; max-width: 420px; padding: 0 5px; margin: 0 auto; }
+        /* 4択グリッド（v3 ぷっくり3Dスイッチ） */
+        .choices-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: 100%; max-width: 420px; padding: 0 5px; margin: 0 auto; }
         .choice-card { 
-            background: white; border: 3px solid #eee; border-radius: 16px; padding: 22px 0;
-            font-size: 34px; font-weight: 800; color: #444; cursor: pointer; transition: 0.15s;
-            text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            background: var(--surface); border: 2.5px solid var(--border-color); border-radius: 20px; padding: 20px 0; min-height: 78px;
+            font-size: 36px; font-weight: 800; color: var(--text-main); cursor: pointer;
+            transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, border-color var(--dur-instant) ease, background-color var(--dur-instant) ease;
+            text-align: center; box-shadow: 0 5px 0 var(--border-strong);
+            display: flex; align-items: center; justify-content: center;
         }
-        /* モバイルでのタップ感(アクティブ状態) */
-        .choice-card:active { transform: scale(0.95); border-color: var(--primary); }
-        .choice-card.correct { background: var(--success); color: white; border-color: var(--success); animation: pop 0.3s forwards; }
-        .choice-card.wrong { background: var(--miss); color: white; border-color: var(--miss); }
+        .choice-card:hover { border-color: var(--primary-bright); background: var(--primary-soft); }
+        .choice-card:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--border-strong); border-color: var(--primary); }
+        .choice-card.correct { background: var(--success); color: #FFFFFF; border-color: var(--success); box-shadow: 0 5px 0 var(--success-shadow); }
+        .choice-card.wrong { background: var(--caution-bg); color: var(--caution-ink); border-color: var(--caution-border); box-shadow: 0 3px 0 var(--caution-border); }
 
         @keyframes pop { 50% { transform: scale(1.08); } }
         
@@ -202,12 +207,12 @@
             .layout-switch-btn { padding: 4px 8px; font-size: 10px; }
             
             .question-area { min-height: 110px; margin: 10px 0; }
-            .speaker-btn { width: 70px; height: 70px; margin-bottom: 5px; }
-            .speaker-icon { font-size: 32px; }
-            #reading-display { font-size: 20px; height: 32px; padding: 2px 15px; min-width: 100px; }
+            .speaker-btn { min-width: 128px; width: auto; height: 56px; padding: 0 20px; font-size: 16px; margin-bottom: 6px; }
+            .speaker-icon { font-size: 24px; }
+            #reading-display { font-size: 20px; height: 34px; padding: 2px 15px; min-width: 100px; }
             
-            .choices-grid { gap: 10px; }
-            .choice-card { padding: 16px 0; font-size: 30px; border-radius: 12px; border-width: 2px; }
+            .choices-grid { gap: 12px; }
+            .choice-card { padding: 16px 0; min-height: 70px; font-size: 32px; border-radius: 18px; }
             #status-msg { font-size: 16px; margin-top: 8px; }
             
             .result-card { padding: 15px; }
@@ -217,23 +222,37 @@
         }
     </style>
 </head>
-<body>
-    <div class="container">
+<body class="tower-theme">
+    <div class="container tower-container">
         <div id="start-screen" class="screen screen-active">
-            <div class="start-hero">
-                <h1 class="main-title" style="margin: 4px 0 0 0;">アルファベット A-Z</h1>
-                <div class="start-preview" aria-label="おとをきいて もじをえらぶ">
-                    <span class="preview-chip"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>おと</span></span>
-                    <span class="preview-op" aria-hidden="true">→</span>
-                    <span class="preview-chip">A</span>
-                    <span class="preview-chip">B</span>
-                    <span class="preview-chip">C</span>
-                    <span class="preview-chip">D</span>
+            <div class="tower-card-banner tower-card-banner--step-1 tower-inline-banner">
+                <div class="tower-banner-inner">
+                    <span class="tower-banner-pill"><span>1だんめ・どだいエリア</span></span>
+                    <h1 class="tower-banner-title">アルファベット A-Z</h1>
                 </div>
-                <button class="start-primary-btn" onclick="initGame()">はじめる</button>
+            </div>
+            <div class="tower-cover-body">
+                <div class="mascot-row">
+                    <div class="mascot-avatar mascot-avatar--sm">
+                        <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                    </div>
+                    <div class="mascot-bubble">おとを きいて、ただしい アルファベットを えらぼう！</div>
+                </div>
+                <div class="tower-preview-box" aria-label="おとをきいて もじをえらぶ">
+                    <span class="kana-tile-preview kana-tile-preview--step-1">おと</span>
+                    <span class="tower-preview-arrow" aria-hidden="true">➜</span>
+                    <span class="keycap-preview">A</span>
+                    <span class="keycap-preview">B</span>
+                    <span class="keycap-preview">C</span>
+                    <span class="keycap-preview">D</span>
+                </div>
+                <button class="tower-start-btn start-primary-btn" onclick="initGame()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>はじめる！</span>
+                </button>
                 <div class="settings-summary-bar">
                     <span class="settings-summary-text" id="settings-summary">にほんご ・ 26もん</span>
-                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せってい をかえる</button>
+                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せっていを かえる</button>
                 </div>
                 <div class="settings-collapsible hidden" id="settings-panel">
                     <div class="settings-card" style="text-align: left; max-width: none;">
@@ -292,7 +311,15 @@
         </div>
 
         <div id="result-screen" class="screen">
-            <h2 class="result-title" style="font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 20px;">けっか</h2>
+            <div class="tower-result-hero tower-result-hero--compact">
+                <div class="mascot-avatar mascot-avatar--sm">
+                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                </div>
+                <div style="text-align:left; flex:1; min-width:0;">
+                    <span class="tower-result-badge"><span>1だんめ クリア！</span></span>
+                    <h2 class="result-title" style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin: 0;">けっか</h2>
+                </div>
+            </div>
             <div id="result-content" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
             <div class="btn-action-group" style="margin-top: 20px;">
                 <button class="btn-pop btn-pop-success" style="font-size: 20px; padding: 14px 45px; margin-right: 10px;" onclick="initGame()">もういちど</button>
@@ -449,6 +476,7 @@
 
         function initGame() {
             SpeechManager.unlock();
+            ProgressManager.markPlayed('abc_b');
             
             // プレイデータ初期化
             sessionCleared.clear();
@@ -541,11 +569,12 @@
                 sessionCleared.add(currentTarget);
                 renderCollectionMap();
                 
-                document.getElementById('status-msg').textContent = "すごい！";
+                document.getElementById('status-msg').textContent = "せいかい！ すごい！";
                 AudioManager.play('ok');
+                MicroReward.pop(element);
                 
                 currentQuestionIndex++;
-                setTimeout(nextQuestion, 1200);
+                setTimeout(nextQuestion, 700);
             } else {
                 element.classList.add('wrong');
                 currentTargetMistakes++;
@@ -553,8 +582,9 @@
                 // 苦手な文字のミス回数を記録
                 mistakesMap[currentTarget] = (mistakesMap[currentTarget] || 0) + 1;
                 
-                document.getElementById('status-msg').textContent = "えらびなおそう!";
+                document.getElementById('status-msg').textContent = "もういちど きいてみよう！";
                 AudioManager.play('ng');
+                MicroReward.shake(element);
                 setTimeout(() => {
                     element.classList.remove('wrong');
                 }, 600);
@@ -598,13 +628,13 @@
                 // ノーミスの場合
                 weakLettersHTML = `
                     <div class="perfect-badge">👑</div>
-                    <p style="font-size: 16px; font-weight: bold; color: var(--gold); margin-top: 5px;">ぜんぶ いっぱつで できたよ！パーフェクト！</p>
+                    <p style="font-size: 16px; font-weight: 800; color: var(--caution-ink); margin-top: 5px;">ぜんぶ いっぱつで できたよ！パーフェクト！</p>
                 `;
                 AudioManager.play('perfect');
             }
 
             resContent.innerHTML = `
-                <div class="main-title" style="color:var(--gold); margin-bottom:10px;">できたよ！</div>
+                <div class="main-title" style="color: var(--text-main); margin-bottom:10px; display:inline-flex; align-items:center; gap:8px; justify-content:center;"><span style="color: var(--gold-shadow); display:inline-flex;">${Icons.svg('star', 28)}</span><span>できたよ！</span></div>
                 
                 <div class="result-card">
                     <div class="chart-section">
@@ -643,8 +673,11 @@
             if (sortedMistakes.length > 0) {
                 AudioManager.play('clear');
             }
-            const progressInfo = ProgressManager.markCleared('abc_b');
-            CelebrationManager.celebrate(progressInfo);
+            const progressInfo = ProgressManager.markCleared('abc_b', {
+                allChars: totalQuestions >= 26 || cleared.size >= 26,
+                perfect: sortedMistakes.length === 0
+            });
+            CelebrationManager.celebrate(progressInfo, { isPerfect: sortedMistakes.length === 0 });
             AppShell.mountResultNav('#result-screen', 'abc_b');
         }
 

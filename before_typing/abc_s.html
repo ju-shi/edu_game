@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>アルファベット こもじあて</title>
-    <link rel="stylesheet" href="css/common.css">
-    <script src="js/common.js"></script>
+    <title>こもじあて｜キーボードへのみち 3F</title>
+    <link rel="stylesheet" href="css/common.css?v=3.3">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
+    <script src="js/common.js?v=3.3"></script>
     <style>
         body {
             min-height: 100vh;
@@ -23,9 +24,10 @@
             flex-direction: column; 
             gap: 15px; 
             padding: 20px; 
-            background: white; 
-            border-radius: 25px; 
-            box-shadow: 0 8px 30px rgba(0,0,0,0.05); 
+            background: var(--surface); 
+            border: 2.5px solid var(--border-color);
+            border-radius: 26px; 
+            box-shadow: 0 6px 0 rgba(234, 217, 190, 0.45); 
             width: 95%; 
             max-width: 620px; 
             align-items: center;
@@ -75,13 +77,14 @@
         
         /* ドラッグ/タップ用アルファベットカード */
         .draggable { 
-            width: 82px; height: 90px; background: var(--primary); color: white; 
+            width: 82px; height: 90px; background: var(--primary); color: #FFFFFF; 
             display: flex; flex-direction: column; justify-content: center; align-items: center; 
-            border-radius: 12px; cursor: grab; box-shadow: 0 5px 0 #2980b9; 
-            transition: transform 0.2s, box-shadow 0.2s;
+            border-radius: 16px; cursor: grab;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--primary-shadow); 
+            transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
             user-select: none;
         }
-        .draggable:active { transform: translateY(4px); box-shadow: none; }
+        .draggable:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--primary-shadow); }
         
         /* タブレット・スマホ用の選択中スタイル */
         .draggable.selected {
@@ -95,14 +98,15 @@
 
         /* ドロップゾーン */
         .dropzone { 
-            width: 88px; height: 80px; border: 2.5px dashed #cbd5e0; 
+            width: 88px; height: 80px; border: 2.5px dashed var(--border-strong); 
             display: flex; justify-content: center; align-items: center; 
-            font-size: 40px; font-weight: 800; color: #cbd5e0; border-radius: 15px; 
-            transition: all 0.2s;
+            font-size: 40px; font-weight: 800; color: var(--text-sub); border-radius: 16px; 
+            background: var(--surface-subtle);
+            transition: all var(--dur-instant) ease;
             cursor: pointer;
             user-select: none;
         }
-        .dropzone.success { border-style: solid; border-color: var(--success); color: var(--success); background: #eafaf1; animation: pop 0.3s; }
+        .dropzone.success { border-style: solid; border-color: var(--success); color: var(--success); background: var(--success-soft); }
 
         @keyframes pop { 50% { transform: scale(1.15); } }
         
@@ -116,15 +120,16 @@
             left: 50%; 
             transform: translate(-50%, -50%) scale(0.5); 
             z-index: 600; 
-            background: linear-gradient(135deg, var(--gold), #f39c12); 
-            box-shadow: 0 15px 35px rgba(243, 156, 18, 0.5), 0 0 0 10px rgba(255, 255, 255, 0.8); 
+            background: var(--gold);
+            color: var(--gold-ink);
+            box-shadow: 0 6px 0 var(--gold-shadow), 0 14px 30px rgba(202, 138, 4, 0.35); 
             font-size: clamp(20px, 5vw, 28px);
             padding: 22px 50px;
             border-radius: 60px;
-            border: 4px solid white;
+            border: 3px solid #FFFFFF;
             visibility: hidden;
             opacity: 0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 280ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
             white-space: nowrap;
         }
         #nextBtn.show {
@@ -217,8 +222,8 @@
             }
             .draggable {
                 width: 64px; height: 72px;
-                box-shadow: 0 4px 0 #2980b9;
-                border-radius: 10px;
+                box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 4px 0 var(--primary-shadow);
+                border-radius: 14px;
             }
             .draggable:active { transform: translateY(3px); }
             .main-char { font-size: 28px; }
@@ -241,20 +246,34 @@
         }
     </style>
 </head>
-<body>
-    <div class="container">
+<body class="tower-theme">
+    <div class="container tower-container">
         <div id="start-screen" class="screen screen-active">
-            <div class="start-hero">
-                <h1 class="main-title" style="margin: 4px 0 0 0;">こもじあて</h1>
-                <div class="start-preview" aria-label="おおもじを こもじに つなぐ">
-                    <span class="preview-chip">A</span>
-                    <span class="preview-op" aria-hidden="true">→</span>
-                    <span class="preview-chip">a</span>
+            <div class="tower-card-banner tower-card-banner--step-3 tower-inline-banner">
+                <div class="tower-banner-inner">
+                    <span class="tower-banner-pill"><span>3だんめ・どだいエリア</span></span>
+                    <h1 class="tower-banner-title">こもじあて</h1>
                 </div>
-                <button class="start-primary-btn" onclick="initGame()">はじめる</button>
+            </div>
+            <div class="tower-cover-body">
+                <div class="mascot-row">
+                    <div class="mascot-avatar mascot-avatar--sm">
+                        <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                    </div>
+                    <div class="mascot-bubble">おおもじの カードを、おなじ こもじの わくへ はこぼう！</div>
+                </div>
+                <div class="tower-preview-box" aria-label="おおもじを こもじに つなぐ">
+                    <span class="kana-tile-preview kana-tile-preview--step-3">A</span>
+                    <span class="tower-preview-arrow" aria-hidden="true">➜</span>
+                    <span class="keycap-preview">a</span>
+                </div>
+                <button class="tower-start-btn start-primary-btn" onclick="initGame()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>はじめる！</span>
+                </button>
                 <div class="settings-summary-bar">
                     <span class="settings-summary-text" id="settings-summary">にほんご ・ 5もん</span>
-                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せってい をかえる</button>
+                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せっていを かえる</button>
                 </div>
                 <div class="settings-collapsible hidden" id="settings-panel">
                     <div class="settings-card" style="text-align: left; max-width: none;">
@@ -321,7 +340,15 @@
         </div>
 
         <div id="result-screen" class="screen">
-            <h2 class="result-title" style="font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 20px;">けっか</h2>
+            <div class="tower-result-hero tower-result-hero--compact">
+                <div class="mascot-avatar mascot-avatar--sm">
+                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                </div>
+                <div style="text-align:left; flex:1; min-width:0;">
+                    <span class="tower-result-badge"><span>3だんめ クリア！</span></span>
+                    <h2 class="result-title" style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin: 0;">けっか</h2>
+                </div>
+            </div>
             <div id="result-content"></div>
             <div style="display: flex; gap: 12px; justify-content: center; width: 100%; max-width: 440px; margin-top: 15px;">
                 <button class="btn-pop btn-pop-success" onclick="resetGame()" style="flex: 1; font-size: clamp(16px, 4vw, 20px); padding: 12px 20px;">もういちど</button>
@@ -497,6 +524,7 @@
                 }
             });
             showScreen('game-screen');
+            ProgressManager.markPlayed('abc_s');
             startTime = Date.now(); 
             sessionCleared.clear();
             gameSessionList = [...alpha].sort(() => Math.random() - 0.5).slice(0, totalQuestionsLimit);
@@ -530,9 +558,10 @@
                 globalCleared.add(char);
                 renderCollectionMap();
                 updateHeader();
-                document.getElementById('status-msg').textContent = "正解！";
+                document.getElementById('status-msg').textContent = "せいかい！";
                 document.getElementById('status-msg').style.color = "var(--success)";
                 AudioManager.play('ok');
+                MicroReward.pop(dz);
                 speakChar(char);
                 roundSolved++;
                 if (roundSolved >= currentRoundLength) {
@@ -541,18 +570,19 @@
                         document.getElementById('status-msg').textContent = "ゲームクリア！";
                         setTimeout(() => {
                             showResult();
-                        }, 1200);
+                        }, 750);
                     } else {
                         document.getElementById('status-msg').textContent = "ステージクリア！";
                         document.getElementById('nextBtn').classList.add('show');
                     }
                 }
             } else {
-                dz.style.borderColor = "var(--miss)";
-                dz.style.color = "var(--miss)";
-                document.getElementById('status-msg').textContent = "ちがうみたい…";
-                document.getElementById('status-msg').style.color = "var(--miss)";
+                dz.style.borderColor = "var(--caution)";
+                dz.style.color = "var(--caution-ink)";
+                document.getElementById('status-msg').textContent = "おしい！ もういちど";
+                document.getElementById('status-msg').style.color = "var(--caution-ink)";
                 AudioManager.play('ng');
+                MicroReward.shake(dz);
                 attemptsPerChar[char] = (attemptsPerChar[char] || 0) + 1;
                 
                 // ドロップゾーンの赤いエラー枠表示のみ非同期で解除
@@ -771,7 +801,7 @@
             }
 
             document.getElementById('result-content').innerHTML = `
-                <div style="font-size:32px; font-weight:bold; color:var(--gold); margin-bottom:10px;">*** ${perfectAll ? 'パーフェクト' : 'クリア'} ***</div>
+                <div style="font-size:30px; font-weight:800; color: var(--text-main); margin-bottom:10px; display:inline-flex; align-items:center; gap:8px; justify-content:center;"><span style="color: var(--gold-shadow); display:inline-flex;">${Icons.svg('star', 26)}</span><span>${perfectAll ? 'パーフェクト！' : 'クリア！'}</span></div>
                 <div class="stats-card">
                     <!-- ポジティブビジュアル：ドーナツグラフ（conic-gradientを利用） -->
                     <div class="donut-chart" style="background: conic-gradient(var(--success) 0% ${perfectRatio}%, var(--retry) ${perfectRatio}% 100%);">
@@ -803,8 +833,11 @@
                 </div>
             `;
 
-            const progressInfo = ProgressManager.markCleared('abc_s');
-            CelebrationManager.celebrate(progressInfo);
+            const progressInfo = ProgressManager.markCleared('abc_s', {
+                allChars: totalPlayed >= 26 || globalCleared.size >= 26,
+                perfect: perfectAll
+            });
+            CelebrationManager.celebrate(progressInfo, { isPerfect: perfectAll });
             AppShell.mountResultNav('#result-screen', 'abc_s');
         }
 

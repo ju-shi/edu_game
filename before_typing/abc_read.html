@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>アルファベットよみ がくしゅう</title>
+    <title>アルファベット よみ｜キーボードへのみち 2F</title>
     <!-- 共通スタイルと共通JS -->
-    <link rel="stylesheet" href="css/common.css">
-    <script src="js/common.js"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.3">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
+    <script src="js/common.js?v=3.3"></script>
     
     <style>
         /* ゲーム独自の追加スタイルのみを定義 */
@@ -49,9 +50,9 @@
             background: var(--primary);
             color: #FFFFFF;
             border: none;
-            min-width: 88px;
-            height: 48px;
-            padding: 0 16px;
+            min-width: 96px;
+            height: 52px;
+            padding: 0 18px;
             border-radius: 9999px;
             cursor: pointer;
             display: inline-flex;
@@ -59,14 +60,17 @@
             justify-content: center;
             gap: 6px;
             font-family: inherit;
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 800;
-            transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
-            box-shadow: 0 4px 0 var(--primary-hover);
+            transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, background-color var(--dur-instant) ease;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--primary-shadow);
+        }
+        .btn-speaker:hover {
+            background: var(--primary-hover);
         }
         .btn-speaker:active {
             transform: translateY(3px);
-            box-shadow: 0 1px 0 var(--primary-hover);
+            box-shadow: 0 2px 0 var(--primary-shadow);
         }
         .btn-speaker svg {
             width: 20px;
@@ -82,39 +86,44 @@
             margin: 0 auto 10px auto;
         }
         
-        /* 4択ボタン */
+        /* 4択ボタン（v3 ぷっくり3Dスイッチ） */
         .btn-choice {
-            background: white;
-            border: 3px solid #e2e8f0;
+            background: var(--surface);
+            border: 2.5px solid var(--border-color);
             border-radius: 20px;
             padding: 18px;
+            min-height: 68px;
             font-size: 1.6rem;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 6px 0 #cbd5e1;
-            transition: transform 0.1s, box-shadow 0.1s, border-color 0.1s;
-            color: #475569;
+            box-shadow: 0 5px 0 var(--border-strong);
+            transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, border-color var(--dur-instant) ease, background-color var(--dur-instant) ease;
+            color: var(--text-main);
+        }
+        .btn-choice:hover:not(:disabled) {
+            border-color: var(--primary-bright);
+            background: var(--primary-soft);
         }
         .btn-choice:active:not(:disabled) {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #cbd5e1;
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 var(--border-strong);
         }
         .btn-choice.correct {
             background: var(--success) !important;
-            color: white !important;
+            color: #FFFFFF !important;
             border-color: var(--success) !important;
-            box-shadow: 0 6px 0 #27ae60 !important;
+            box-shadow: 0 5px 0 var(--success-shadow) !important;
         }
         .btn-choice.correct:active {
             transform: none !important;
-            box-shadow: 0 6px 0 #27ae60 !important;
+            box-shadow: 0 5px 0 var(--success-shadow) !important;
         }
         .btn-choice.wrong {
-            background: #f1f5f9 !important;
-            color: #cbd5e1 !important;
-            border-color: #cbd5e1 !important;
-            box-shadow: 0 2px 0 #cbd5e1 !important;
-            transform: translateY(4px);
+            background: var(--caution-bg) !important;
+            color: var(--caution-ink) !important;
+            border-color: var(--caution-border) !important;
+            box-shadow: 0 2px 0 var(--caution-border) !important;
+            transform: translateY(3px);
             cursor: not-allowed;
         }
 
@@ -214,12 +223,12 @@
             flex-wrap: wrap;
         }
         .miss-chip {
-            background: #fff5f5;
-            border: 2px solid #feb2b2;
-            color: #c53030;
-            padding: 6px 12px;
-            border-radius: 12px;
-            font-weight: bold;
+            background: var(--caution-bg);
+            border: 2px solid var(--caution-border);
+            color: var(--caution-ink);
+            padding: 6px 14px;
+            border-radius: 14px;
+            font-weight: 800;
             font-size: 1.1rem;
         }
         .perfect-msg {
@@ -268,25 +277,40 @@
         }
     </style>
 </head>
-<body>
+<body class="tower-theme">
 
-    <div class="container">
+    <div class="container tower-container">
         <!-- フィードバック演出用 -->
         <div id="feedback" class="feedback-overlay"></div>
         
         <!-- 1. スタート（設定）画面 -->
         <div id="scr-start" class="screen screen-active">
-            <div class="start-hero">
-                <h1 class="main-title" style="margin: 4px 0 0 0;">アルファベット よみ</h1>
-                <div class="start-preview" aria-label="もじの よみかたを えらぶ">
-                    <span class="preview-chip">A</span>
-                    <span class="preview-op" aria-hidden="true">→</span>
-                    <span class="preview-chip">えー</span>
+            <div class="tower-card-banner tower-card-banner--step-2 tower-inline-banner">
+                <div class="tower-banner-inner">
+                    <span class="tower-banner-pill"><span>2だんめ・どだいエリア</span></span>
+                    <h1 class="tower-banner-title">アルファベット よみ</h1>
                 </div>
-                <button class="start-primary-btn" onclick="startGame()">はじめる</button>
+            </div>
+            <div class="tower-cover-body">
+                <div class="mascot-row">
+                    <div class="mascot-avatar mascot-avatar--sm">
+                        <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                    </div>
+                    <div class="mascot-bubble">アルファベットを みて、「えー」「びー」の よみかたを えらぼう！</div>
+                </div>
+                <div class="tower-preview-box" aria-label="もじの よみかたを えらぶ">
+                    <span class="kana-tile-preview kana-tile-preview--step-2">A</span>
+                    <span class="tower-preview-arrow" aria-hidden="true">➜</span>
+                    <span class="keycap-preview">えー</span>
+                    <span class="keycap-preview">びー</span>
+                </div>
+                <button class="tower-start-btn start-primary-btn" onclick="startGame()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>はじめる！</span>
+                </button>
                 <div class="settings-summary-bar">
                     <span class="settings-summary-text" id="settings-summary">にほんご ・ 5もん</span>
-                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せってい をかえる</button>
+                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せっていを かえる</button>
                 </div>
                 <div class="settings-collapsible hidden" id="settings-panel">
                     <div class="settings-card" style="text-align: left; max-width: none;">
@@ -354,7 +378,15 @@
 
         <!-- 3. リザルト画面 -->
         <div id="scr-result" class="screen">
-            <h2 class="result-title">けっか</h2>
+            <div class="tower-result-hero tower-result-hero--compact">
+                <div class="mascot-avatar mascot-avatar--sm">
+                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                </div>
+                <div style="text-align:left; flex:1; min-width:0;">
+                    <span class="tower-result-badge"><span>2だんめ クリア！</span></span>
+                    <h2 class="result-title" style="margin:0; font-size:1.5rem;">けっか</h2>
+                </div>
+            </div>
             
             <!-- ドーナツグラフ -->
             <div class="donut-chart" id="chart-graph">
@@ -556,6 +588,7 @@
         // ゲーム開始
         function startGame() {
             SpeechManager.unlock();
+            ProgressManager.markPlayed('abc_read');
             gState.currentIdx = 0;
             gState.firstTryCorrectCount = 0;
             gState.retryLetters.clear();
@@ -653,16 +686,18 @@
                 // ボタンの操作をすべてロック
                 document.querySelectorAll('.btn-choice').forEach(b => b.disabled = true);
                 clickedBtn.classList.add('correct');
+                MicroReward.pop(clickedBtn);
                 
-                // 1.2秒後に自動的に次の問題、または結果へ移行
+                // 0.75秒後に自動的に次の問題、または結果へ移行
                 setTimeout(() => {
                     nextQuestion();
-                }, 1200);
+                }, 750);
 
             } else {
                 // 不正解・選び直しの挙動
-                showFeedback("おしい！ えらびなおそう ✊", "#ff9f43");
+                showFeedback("おしい！ もういちど", "var(--caution-ink)");
                 AudioManager.play('ng');
+                MicroReward.shake(clickedBtn);
                 
                 gState.isFirstTry = false;
                 gState.retryLetters.add(gState.questionList[gState.currentIdx]); // 苦手リストに追加
@@ -727,8 +762,11 @@
                 
                 AudioManager.play('clear');
             }
-            const progressInfo = ProgressManager.markCleared('abc_read');
-            CelebrationManager.celebrate(progressInfo);
+            const progressInfo = ProgressManager.markCleared('abc_read', {
+                allChars: total >= 26 || cleared.size >= 26,
+                perfect: gState.retryLetters.size === 0
+            });
+            CelebrationManager.celebrate(progressInfo, { isPerfect: gState.retryLetters.size === 0 });
             AppShell.mountResultNav('#scr-result', 'abc_read');
         }
 

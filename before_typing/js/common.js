@@ -23,7 +23,8 @@ const Icons = {
         puzzle: '<path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>',
         bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
         trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
-        sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>'
+        sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+        star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor" stroke="currentColor" stroke-width="1.5"/>'
     },
 
     svg(name, size = 16) {
@@ -130,10 +131,10 @@ const CURRICULUM = [
 // 1. SettingsManager (設定の保存と共有)
 // ----------------------------------------------------
 const SettingsManager = {
-    STORAGE_KEY: 'kids_roman_typing_settings_v2',
+    STORAGE_KEY: 'kids_roman_typing_settings_v3',
 
     defaultSettings: {
-        soundEnabled: false, // v2 §2.5 方針A：デフォルト無音
+        soundEnabled: true, // v3 §3.5 Kids-Low：ミュート常設＋視覚併用＋丸い短音色のため初期ON
         voiceMode: 'ja', // 'ja' (日本語よみ) / 'en' (英語ネイティブ)
         speed: 'normal', // 'slow' / 'normal' / 'fast'
         mapLayouts: {}   // アプリ別 26マスコレクションマップ表示状態
@@ -213,17 +214,64 @@ const ProgressManager = {
         }
     },
 
-    markCleared(appId) {
+    getRecord(appId) {
+        if (!appId) {
+            return {
+                played: false,
+                cleared: false,
+                allChars: false,
+                perfect: false,
+                playCount: 0,
+                clearCount: 0,
+                lastPlayedAt: null
+            };
+        }
+        const raw = this.load()[appId] || {};
+        const cleared = Boolean(raw.cleared);
+        return {
+            played: Boolean(raw.played || cleared || (raw.playCount || 0) > 0),
+            cleared,
+            allChars: Boolean(raw.allChars),
+            perfect: Boolean(raw.perfect),
+            playCount: raw.playCount || 0,
+            clearCount: raw.clearCount || (cleared ? 1 : 0),
+            lastPlayedAt: raw.lastPlayedAt || null
+        };
+    },
+
+    markPlayed(appId) {
+        if (!appId) return;
+        const data = this.load();
+        const prev = data[appId] || {};
+        data[appId] = {
+            ...prev,
+            played: true,
+            cleared: Boolean(prev.cleared),
+            allChars: Boolean(prev.allChars),
+            perfect: Boolean(prev.perfect),
+            playCount: (prev.playCount || 0) + 1,
+            clearCount: prev.clearCount || (prev.cleared ? 1 : 0),
+            lastPlayedAt: new Date().toISOString()
+        };
+        this.save(data);
+    },
+
+    markCleared(appId, meta = {}) {
         if (!appId) return { isFirstClear: false, isAllJustCleared: false, clearedCount: this.getClearedCount() };
         const data = this.load();
         const prevClearedCount = CURRICULUM.filter(item => data[item.id] && data[item.id].cleared).length;
         const wasAllCleared = prevClearedCount === CURRICULUM.length;
-        const prev = data[appId] || { cleared: false, playCount: 0 };
+        const prev = data[appId] || {};
         const wasCleared = Boolean(prev.cleared);
 
         data[appId] = {
+            ...prev,
+            played: true,
             cleared: true,
-            playCount: (prev.playCount || 0) + 1,
+            allChars: Boolean(prev.allChars || meta.allChars),
+            perfect: Boolean(prev.perfect || meta.perfect),
+            playCount: Math.max(prev.playCount || 0, 1),
+            clearCount: (prev.clearCount || (wasCleared ? 1 : 0)) + 1,
             lastPlayedAt: new Date().toISOString()
         };
         this.save(data);
@@ -233,6 +281,34 @@ const ProgressManager = {
             isFirstClear: !wasCleared,
             isAllJustCleared: !wasAllCleared && clearedCount === CURRICULUM.length,
             clearedCount
+        };
+    },
+
+    hasAnyRecord() {
+        return CURRICULUM.some(item => {
+            const rec = this.getRecord(item.id);
+            return rec.played || rec.cleared;
+        });
+    },
+
+    getStatsSummary() {
+        let playedCount = 0;
+        let clearedCount = 0;
+        let allCharsCount = 0;
+        let perfectCount = 0;
+        CURRICULUM.forEach(item => {
+            const rec = this.getRecord(item.id);
+            if (rec.played) playedCount++;
+            if (rec.cleared) clearedCount++;
+            if (rec.allChars) allCharsCount++;
+            if (rec.perfect) perfectCount++;
+        });
+        return {
+            playedCount,
+            clearedCount,
+            allCharsCount,
+            perfectCount,
+            total: CURRICULUM.length
         };
     },
 
@@ -277,7 +353,7 @@ const ProgressManager = {
 };
 
 // ----------------------------------------------------
-// 1.7 MotionUtils / CelebrationManager / ToastManager (v2)
+// 1.7 MotionUtils / MicroReward / CelebrationManager / ToastManager (v3)
 // ----------------------------------------------------
 const MotionUtils = {
     prefersReducedMotion() {
@@ -289,23 +365,61 @@ const MotionUtils = {
     }
 };
 
+const MicroReward = {
+    pop(targetEl, options = {}) {
+        if (!targetEl || typeof targetEl.getBoundingClientRect !== 'function') return;
+        targetEl.classList.remove('micro-pop');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('micro-pop');
+        setTimeout(() => targetEl.classList.remove('micro-pop'), 260);
+
+        if (MotionUtils.prefersReducedMotion()) return;
+        const rect = targetEl.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+
+        const count = options.stars || 2;
+        for (let i = 0; i < count; i++) {
+            const star = document.createElement('div');
+            star.className = 'micro-star-burst';
+            const offsetX = count === 1 ? 0 : (i === 0 ? -16 : 16);
+            star.style.left = `${rect.left + rect.width / 2 + offsetX}px`;
+            star.style.top = `${rect.top + Math.min(rect.height * 0.35, 22)}px`;
+            star.innerHTML = Icons.svg('star', i === 0 ? 22 : 18);
+            document.body.appendChild(star);
+            setTimeout(() => star.remove(), 340);
+        }
+    },
+
+    shake(targetEl) {
+        if (!targetEl || MotionUtils.prefersReducedMotion()) return;
+        targetEl.classList.remove('gentle-shake');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('gentle-shake');
+        setTimeout(() => targetEl.classList.remove('gentle-shake'), 240);
+    }
+};
+
 const CelebrationManager = {
-    celebrate(resultInfo) {
-        // v2 §2.1 & §2.3：Hero Moment（初回クリア／全8ステップ初回コンプリート）のみ祝福
-        if (!resultInfo || (!resultInfo.isFirstClear && !resultInfo.isAllJustCleared)) return;
+    celebrate(resultInfo, options = {}) {
+        // v3 §3.1 & §3.4 Kids-Low：通常クリアは軽め、初回／パーフェクト／全クリアは華やかに（非ブロック）
         if (MotionUtils.prefersReducedMotion()) return;
 
-        const colors = ['#0066CC', '#1E8E5A', '#F59E0B', '#64748B'];
-        const count = resultInfo.isAllJustCleared ? 40 : 30;
+        const isBig = Boolean(
+            (resultInfo && (resultInfo.isFirstClear || resultInfo.isAllJustCleared)) ||
+            options.isPerfect
+        );
+        const colors = ['#0EA5E9', '#22C55E', '#FACC15', '#F97316', '#FB7185'];
+        const count = (resultInfo && resultInfo.isAllJustCleared) ? 44 : (isBig ? 32 : 18);
+
         for (let i = 0; i < count; i++) {
             const c = document.createElement('div');
-            const size = 6 + Math.floor(Math.random() * 5);
-            c.style.cssText = `position:fixed; width:${size}px; height:${size}px; background:${colors[i % colors.length]}; top:-12px; left:${Math.random() * 100}vw; z-index:1900; pointer-events:none; border-radius:${i % 2 === 0 ? '50%' : '2px'};`;
+            const size = 7 + Math.floor(Math.random() * 5);
+            c.style.cssText = `position:fixed; width:${size}px; height:${size}px; background:${colors[i % colors.length]}; top:-12px; left:${Math.random() * 100}vw; z-index:1900; pointer-events:none; border-radius:${i % 2 === 0 ? '50%' : '3px'};`;
             document.body.appendChild(c);
-            const duration = 1000 + Math.random() * 600;
+            const duration = 900 + Math.random() * 600;
             c.animate([
                 { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
-                { transform: `translateY(100vh) rotate(${Math.random() * 480}deg)`, opacity: 0.25 }
+                { transform: `translateY(100vh) rotate(${Math.random() * 480}deg)`, opacity: 0.2 }
             ], {
                 duration,
                 easing: 'ease-out'
@@ -566,13 +680,13 @@ const Navigation = {
 
         overlay.innerHTML = `
             <div class="modal-content">
-                <h3 style="margin: 0 0 10px 0; color: #222222; font-size: 20px; font-weight: 800;">${title}</h3>
-                <p style="font-size: 14px; font-weight: 700; line-height: 1.6; margin: 0 0 22px 0; color: #5F6368;">
+                <h3 style="margin: 0 0 10px 0; color: var(--text-main); font-size: 21px; font-weight: 800;">${title}</h3>
+                <p style="font-size: 15px; font-weight: 700; line-height: 1.6; margin: 0 0 22px 0; color: var(--text-sub);">
                     ${message}
                 </p>
                 <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                    <button id="modal-btn-cancel" class="btn-pop" style="padding: 11px 22px; min-width: 120px;">${cancelLabel}</button>
-                    <button id="modal-btn-quit" class="btn-pop btn-pop-gray" style="padding: 11px 22px; min-width: 120px;">${confirmLabel}</button>
+                    <button id="modal-btn-cancel" class="btn-pop" style="padding: 12px 24px; min-width: 124px; min-height: 48px;">${cancelLabel}</button>
+                    <button id="modal-btn-quit" class="btn-pop btn-pop-gray" style="padding: 12px 24px; min-width: 124px; min-height: 48px;">${confirmLabel}</button>
                 </div>
             </div>
         `;
@@ -637,11 +751,35 @@ const AppShell = {
                 <span class="app-shell-step-badge">ステップ ${item.step}</span>
                 <span class="app-shell-title">${item.title}</span>
             </div>
-            <button type="button" class="sound-toggle-btn" onclick="SoundController.toggle()">${Icons.svg('volumeOff', 16)}<span>おと: OFF</span></button>
+            <button type="button" class="sound-toggle-btn" onclick="SoundController.toggle()">${Icons.svg('volumeOn', 16)}<span>おと: ON</span></button>
         `;
 
         document.body.prepend(bar);
         document.body.classList.add('has-app-shell');
+
+        // キーボードへのみち共通：陽だまりの雲と丘シルエット背景を自動挿入
+        if (document.body.classList.contains('tower-theme') && !document.querySelector('.tower-bg-scenery')) {
+            const scenery = document.createElement('div');
+            scenery.className = 'tower-bg-scenery';
+            scenery.setAttribute('aria-hidden', 'true');
+            scenery.innerHTML = `
+                <svg class="tower-bg-clouds" viewBox="0 0 1440 180" preserveAspectRatio="xMidYMin slice" fill="none">
+                    <g fill="rgba(255,255,255,0.78)">
+                        <ellipse cx="140" cy="68" rx="68" ry="26" />
+                        <ellipse cx="190" cy="54" rx="46" ry="24" />
+                        <ellipse cx="110" cy="58" rx="36" ry="20" />
+                        <ellipse cx="1220" cy="78" rx="76" ry="26" />
+                        <ellipse cx="1165" cy="64" rx="42" ry="22" />
+                        <ellipse cx="1275" cy="62" rx="44" ry="22" />
+                    </g>
+                </svg>
+                <svg class="tower-bg-hills" viewBox="0 0 1440 160" preserveAspectRatio="none" fill="none">
+                    <path d="M0 105 C260 40, 520 140, 820 82 C1080 34, 1280 96, 1440 66 L1440 160 L0 160 Z" fill="rgba(187, 247, 208, 0.55)" />
+                    <path d="M0 128 C340 86, 620 152, 980 108 C1180 84, 1340 118, 1440 106 L1440 160 L0 160 Z" fill="rgba(134, 239, 172, 0.45)" />
+                </svg>
+            `;
+            document.body.prepend(scenery);
+        }
 
         // タッチ専用端末でキーボード必須ステップを開いたときの控えめな案内（v2 §1.5）
         const isTouchOnly = typeof window.matchMedia === 'function'
@@ -724,7 +862,7 @@ const AppShell = {
     },
 
     bindSettingsDisclosure(btnSelector, panelSelector) {
-        this.bindDisclosure(btnSelector, panelSelector, 'せってい をかえる', 'せってい をとじる');
+        this.bindDisclosure(btnSelector, panelSelector, 'せっていを かえる', 'せっていを とじる');
     },
 
     mountResultNav(targetSelector, appId) {

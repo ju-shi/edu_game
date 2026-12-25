@@ -1,27 +1,47 @@
 @import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap');
 
 :root {
-    /* 任天堂UIベース：無彩色（70〜80%）＋機能的なアクセントカラー */
-    --bg-color: #F5F5F7;
+    /* 任天堂UIガイド v3：Type B × Kids-Low × Bright & Playful（陽だまりクリーム） */
+    --bg-color: #FFFDF7;
     --surface: #FFFFFF;
-    --surface-subtle: #ECEEF2;
-    --border-color: #E2E5EB;
-    --text-main: #222222;
-    --text-sub: #5F6368;
+    --surface-subtle: #FEF7E8;
+    --surface-hover: #FDEFD4;
+    --border-color: #EAD9BE;
+    --border-strong: #DFC6A0;
+    --text-main: #1E293B;
+    --text-sub: #475569;
 
-    --primary: #0066CC;
-    --primary-hover: #0052A3;
-    --primary-soft: #EBF4FF;
-    --success: #1E8E5A;
-    --success-hover: #177247;
-    --success-soft: #E8F5EE;
+    /* クリアで元気な役割カラー（白文字ボタンは WCAG AA >= 4.5:1 を満たす明度に調整） */
+    --primary: #0277BD;
+    --primary-bright: #0EA5E9;
+    --primary-hover: #02639E;
+    --primary-shadow: #035388;
+    --primary-soft: #E0F2FE;
+    --primary-border: #7DD3FC;
+
+    --success: #15803D;
+    --success-bright: #22C55E;
+    --success-hover: #166534;
+    --success-shadow: #14532D;
+    --success-soft: #DCFCE7;
+    --success-border: #86EFAC;
+
+    --sun: #EA580C;
+    --sun-hover: #C2410C;
+    --sun-soft: #FFEDD5;
+    --gold: #FACC15;
+    --gold-shadow: #CA8A04;
+    --gold-ink: #451A03;
+
     --caution: #D97706;
+    --caution-ink: #92400E;
     --caution-hover: #B45309;
     --caution-bg: #FEF3C7;
+    --caution-border: #F59E0B;
     --miss: #D97706;
-    --gold: #F1C40F;
+    --retry: #FDE68A;
 
-    /* 用途別トランジション時間トークン（v2 §1.3） */
+    /* 用途別トランジション時間トークン（v3 §1.3） */
     --dur-instant: 120ms;
     --dur-transition: 200ms;
     --dur-progress: 300ms;
@@ -59,7 +79,7 @@ kbd {
 }
 
 body.has-app-shell {
-    padding-top: 72px !important;
+    padding-top: 76px !important;
 }
 
 .hidden {
@@ -99,12 +119,12 @@ input:focus-visible {
     top: 0;
     left: 0;
     right: 0;
-    height: 56px;
+    height: 60px;
     z-index: 1500;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 253, 247, 0.95);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 2px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -116,27 +136,29 @@ input:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 2px solid var(--border-color);
     background: var(--surface);
     color: var(--text-main);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     text-decoration: none;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
-    transition: background-color var(--dur-instant) ease, border-color var(--dur-instant) ease, transform var(--dur-instant) ease;
+    box-shadow: 0 2px 0 rgba(223, 198, 160, 0.65);
+    transition: background-color var(--dur-instant) ease, border-color var(--dur-instant) ease, transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
 }
 .app-shell-back:hover {
     background: var(--surface-subtle);
-    border-color: #CBD2DC;
+    border-color: var(--border-strong);
 }
 .app-shell-back:active {
-    transform: scale(0.97);
+    transform: translateY(2px);
+    box-shadow: none;
 }
 
 .app-shell-center {
@@ -151,18 +173,19 @@ input:focus-visible {
 .app-shell-step-badge {
     display: inline-flex;
     align-items: center;
-    padding: 3px 9px;
+    padding: 4px 11px;
     border-radius: 9999px;
     background: var(--primary-soft);
+    border: 1.5px solid var(--primary-border);
     color: var(--primary);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     white-space: nowrap;
     flex-shrink: 0;
 }
 
 .app-shell-title {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 800;
     color: var(--text-main);
     white-space: nowrap;
@@ -171,13 +194,13 @@ input:focus-visible {
 }
 
 .app-shell-bar .sound-toggle-btn {
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 14px;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
     flex-shrink: 0;
 }
 
@@ -187,8 +210,9 @@ input:focus-visible {
         gap: 6px;
     }
     .app-shell-back {
+        min-height: 44px;
         padding: 0 10px;
-        font-size: 12px;
+        font-size: 13px;
     }
     .app-shell-title {
         display: none;
@@ -198,8 +222,9 @@ input:focus-visible {
         padding: 4px 10px;
     }
     .app-shell-bar .sound-toggle-btn {
+        min-height: 44px;
         padding: 0 10px;
-        font-size: 11px;
+        font-size: 12px;
     }
 }
 
@@ -211,11 +236,11 @@ input:focus-visible {
     max-width: 480px;
     margin: 20px auto 0 auto;
     padding-top: 16px;
-    border-top: 1px solid var(--border-color);
+    border-top: 2px solid var(--border-color);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
 }
 
 .result-nav-btn {
@@ -223,55 +248,66 @@ input:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 48px;
-    padding: 10px 22px;
-    border-radius: 14px;
+    min-height: 54px;
+    padding: 12px 24px;
+    border-radius: 18px;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 800;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--dur-instant) ease, transform var(--dur-instant) ease, border-color var(--dur-instant) ease;
-    border: 1px solid transparent;
-}
-.result-nav-btn:active {
-    transform: scale(0.98);
+    transition: background-color var(--dur-instant) ease, transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, border-color var(--dur-instant) ease;
+    border: 2px solid transparent;
 }
 
 .result-nav-btn--primary {
     background: var(--primary);
     color: #FFFFFF;
-    box-shadow: 0 2px 0 var(--primary-hover);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--primary-shadow);
     flex: 1 1 220px;
 }
 .result-nav-btn--primary:hover {
     background: var(--primary-hover);
+}
+.result-nav-btn--primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 var(--primary-shadow);
 }
 
 .result-nav-btn--secondary {
     background: var(--surface);
     color: var(--text-main);
     border-color: var(--border-color);
+    box-shadow: 0 3px 0 var(--border-strong);
     flex: 0 1 auto;
 }
 .result-nav-btn--secondary:hover {
     background: var(--surface-subtle);
 }
+.result-nav-btn--secondary:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--border-strong);
+}
 
 /* ==================================================
    統一UIデザイン（既存8アプリ互換）
    ================================================== */
-.container {
+.container,
+.game-card {
     width: 100%;
     max-width: 600px;
     background: var(--surface);
-    border-radius: 24px;
+    border-radius: 26px;
     padding: 25px 25px 30px 25px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 0 rgba(234, 217, 190, 0.45), 0 10px 24px rgba(30, 41, 59, 0.05);
+    border: 2.5px solid var(--border-color);
     text-align: center;
     position: relative;
     margin: 0 auto;
+}
+
+.game-card {
+    max-width: 820px;
 }
 
 .screen { display: none; }
@@ -297,22 +333,23 @@ input:focus-visible {
 }
 
 .game-quit-btn {
-    min-height: 34px;
-    padding: 4px 12px;
-    border-radius: 9px;
-    border: 1px solid var(--border-color);
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--border-color);
     background: var(--surface-subtle);
     color: var(--text-sub);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
-    transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease;
+    transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease, border-color var(--dur-instant) ease;
 }
 .game-quit-btn:hover {
-    background: #E2E5EB;
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
     color: var(--text-main);
 }
 
@@ -347,21 +384,22 @@ input:focus-visible {
 .f-ring-r   { border-color: var(--f-ring-r) !important; }
 .f-pinky-r  { border-color: var(--f-pinky-r) !important; }
 
-/* 統一ボタン */
+/* 統一ぷっくり3Dボタン（v3 Bright & Playful） */
 .btn-pop {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 12px 24px;
-    font-size: 16px;
+    min-height: 48px;
+    padding: 12px 26px;
+    font-size: 17px;
     font-weight: 800;
     font-family: inherit;
     color: #FFFFFF;
     background-color: var(--primary);
     border: none;
-    border-radius: 14px;
+    border-radius: 18px;
     cursor: pointer;
-    box-shadow: 0 4px 0 var(--primary-hover);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--primary-shadow);
     transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, background-color var(--dur-instant) ease;
     text-decoration: none;
 }
@@ -370,51 +408,53 @@ input:focus-visible {
 }
 .btn-pop:active {
     transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--primary-hover);
+    box-shadow: 0 2px 0 var(--primary-shadow);
 }
 
 .btn-pop-success {
     background-color: var(--success);
-    box-shadow: 0 4px 0 var(--success-hover);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--success-shadow);
 }
 .btn-pop-success:hover {
     background-color: var(--success-hover);
 }
 .btn-pop-success:active {
-    box-shadow: 0 1px 0 var(--success-hover);
+    box-shadow: 0 2px 0 var(--success-shadow);
 }
 
 /* 強い原色赤を避けた落ち着いたトーン */
 .btn-pop-danger {
-    background-color: #C2410C;
-    box-shadow: 0 4px 0 #9A3412;
+    background-color: var(--sun-hover);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 5px 0 #9A3412;
 }
 .btn-pop-danger:hover {
     background-color: #9A3412;
 }
 .btn-pop-danger:active {
-    box-shadow: 0 1px 0 #7C2D12;
+    box-shadow: 0 2px 0 #7C2D12;
 }
 
 .btn-pop-gray {
     background-color: var(--surface-subtle);
     color: var(--text-main);
-    box-shadow: 0 4px 0 #D1D5DB;
+    border: 2px solid var(--border-color);
+    box-shadow: 0 4px 0 var(--border-strong);
 }
 .btn-pop-gray:hover {
-    background-color: #E2E5EB;
+    background-color: var(--surface-hover);
 }
 .btn-pop-gray:active {
-    box-shadow: 0 1px 0 #CBD5E1;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--border-strong);
 }
 
 /* 設定カード */
 .settings-card {
     background: var(--surface);
-    border-radius: 20px;
+    border-radius: 22px;
     padding: 22px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.04);
+    border: 2px solid var(--border-color);
     max-width: 500px;
     width: 100%;
     margin: 0 auto;
@@ -431,7 +471,7 @@ input:focus-visible {
     font-weight: 800;
     margin-bottom: 8px;
     color: var(--text-sub);
-    font-size: 14px;
+    font-size: 15px;
 }
 
 /* トグルボタン（セグメントコントロール） */
@@ -439,14 +479,15 @@ input:focus-visible {
     display: flex;
     gap: 6px;
     background: var(--surface-subtle);
-    padding: 4px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
+    padding: 5px;
+    border-radius: 14px;
+    border: 2px solid var(--border-color);
 }
 .toggle-item {
     flex: 1;
+    min-height: 44px;
     padding: 10px;
-    border-radius: 9px;
+    border-radius: 10px;
     border: none;
     background: transparent;
     color: var(--text-sub);
@@ -454,24 +495,24 @@ input:focus-visible {
     font-weight: 700;
     cursor: pointer;
     transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
-    font-size: 13px;
+    font-size: 14px;
     text-align: center;
 }
 .toggle-item.active {
     background: var(--surface);
     color: var(--primary);
     font-weight: 800;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 6px rgba(30, 41, 59, 0.08);
 }
 
-/* 確認モーダル（穏やか・軽快 180ms） */
+/* 確認モーダル（穏やか・軽快 200ms） */
 .modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(17, 24, 39, 0.45);
+    background: rgba(30, 41, 59, 0.45);
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
     display: flex;
@@ -484,13 +525,13 @@ input:focus-visible {
 .modal-content {
     background: var(--surface);
     color: var(--text-main);
-    padding: 26px 24px;
-    border-radius: 22px;
+    padding: 28px 24px;
+    border-radius: 26px;
     max-width: 100%;
-    width: 380px;
+    width: 390px;
     text-align: center;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
-    border: 1px solid var(--border-color);
+    box-shadow: 0 16px 36px rgba(30, 41, 59, 0.16);
+    border: 2.5px solid var(--border-color);
     animation: scaleUp var(--dur-transition) ease-out;
 }
 
@@ -527,12 +568,13 @@ input:focus-visible {
 }
 .layout-switch-btn {
     background: var(--surface);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    min-height: 40px;
     padding: 6px 12px;
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 800;
     color: var(--text-sub);
     cursor: pointer;
     transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease;
@@ -566,9 +608,9 @@ input:focus-visible {
     transition: all 180ms ease;
 }
 .char-slot.active {
-    color: #222222;
+    color: var(--gold-ink);
     background: var(--gold);
-    border-color: #D97706;
+    border-color: var(--gold-shadow);
     transform: scale(1.04);
 }
 
@@ -595,7 +637,7 @@ input:focus-visible {
 .sound-toggle-btn:not(.sound-off) {
     background: var(--success-soft) !important;
     color: var(--success) !important;
-    border-color: #A7D7BE !important;
+    border-color: var(--success-border) !important;
 }
 .sound-toggle-btn.btn-pop:not(.sound-off) {
     background: var(--success) !important;
@@ -658,14 +700,14 @@ input:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 5px;
-    min-height: 38px;
-    padding: 6px 14px;
-    border-radius: 10px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 12px;
     border: none;
     background: var(--primary);
     color: #FFFFFF;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     text-decoration: none;
     cursor: pointer;
@@ -733,7 +775,45 @@ input:focus-visible {
 }
 
 /* ==================================================
-   モーション軽減対応（v2 §2.6 WCAG 2.2.2 / 2.3.3）
+   マイクロ報酬＆やさしい気づきアニメ（v3 §3.1 / §3.4）
+   ================================================== */
+.micro-pop {
+    animation: microPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes microPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.09); }
+    100% { transform: scale(1); }
+}
+
+.gentle-shake {
+    animation: gentleShake 220ms ease-in-out;
+}
+@keyframes gentleShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.micro-star-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1950;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    filter: drop-shadow(0 2px 3px rgba(69, 26, 3, 0.22));
+    animation: microStarFloat 320ms ease-out forwards;
+}
+@keyframes microStarFloat {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+    35% { opacity: 1; transform: translate(-50%, -75%) scale(1.2); }
+    100% { opacity: 0; transform: translate(-50%, -130%) scale(0.95); }
+}
+
+/* ==================================================
+   モーション軽減対応（v3 §3.6 WCAG 2.2.2 / 2.3.3）
    ================================================== */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -741,6 +821,9 @@ input:focus-visible {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+    .micro-star-burst {
+        display: none !important;
     }
 }
 
@@ -763,12 +846,12 @@ input:focus-visible {
     justify-content: center;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 10px 18px;
-    border-radius: 14px;
+    padding: 12px 20px;
+    border-radius: 16px;
     background: var(--surface-subtle);
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
     color: var(--text-main);
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 800;
 }
 
@@ -776,21 +859,21 @@ input:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 34px;
-    height: 34px;
-    padding: 0 10px;
-    border-radius: 9px;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 10px;
     background: var(--surface);
-    border: 1.5px solid #D1D5DB;
+    border: 2px solid var(--border-strong);
     color: var(--text-main);
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 800;
     line-height: 1;
 }
 
 .preview-op {
     color: var(--text-sub);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 800;
 }
 
@@ -799,18 +882,18 @@ input:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-width: 240px;
-    min-height: 54px;
-    padding: 12px 36px;
-    font-size: 20px;
+    min-width: 250px;
+    min-height: 60px;
+    padding: 14px 38px;
+    font-size: 21px;
     font-weight: 800;
     font-family: inherit;
     color: #FFFFFF;
     background: var(--primary);
     border: none;
-    border-radius: 16px;
+    border-radius: 20px;
     cursor: pointer;
-    box-shadow: 0 4px 0 var(--primary-hover);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 6px 0 var(--primary-shadow);
     transition: background-color var(--dur-instant) ease, transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
     text-decoration: none;
 }
@@ -819,7 +902,7 @@ input:focus-visible {
 }
 .start-primary-btn:active {
     transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--primary-hover);
+    box-shadow: 0 3px 0 var(--primary-shadow);
 }
 
 .settings-summary-bar {
@@ -829,14 +912,14 @@ input:focus-visible {
     gap: 10px;
     width: 100%;
     padding: 10px 14px;
-    border-radius: 14px;
+    border-radius: 16px;
     background: var(--surface);
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
     text-align: left;
 }
 
 .settings-summary-text {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--text-sub);
     min-width: 0;
@@ -844,14 +927,14 @@ input:focus-visible {
 }
 
 .settings-disclosure-btn {
-    min-height: 36px;
-    padding: 6px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--border-color);
     background: var(--surface-subtle);
     color: var(--text-main);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
@@ -859,7 +942,8 @@ input:focus-visible {
     transition: background-color var(--dur-instant) ease, border-color var(--dur-instant) ease;
 }
 .settings-disclosure-btn:hover {
-    background: #E2E5EB;
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
 }
 
 .settings-collapsible {
@@ -877,20 +961,21 @@ input:focus-visible {
     text-align: center;
 }
 .result-details-toggle {
-    min-height: 38px;
-    padding: 6px 16px;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--border-color);
     background: var(--surface-subtle);
     color: var(--text-main);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     cursor: pointer;
-    transition: background-color var(--dur-instant) ease;
+    transition: background-color var(--dur-instant) ease, border-color var(--dur-instant) ease;
 }
 .result-details-toggle:hover {
-    background: #E2E5EB;
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
 }
 .result-details-panel {
     width: 100%;

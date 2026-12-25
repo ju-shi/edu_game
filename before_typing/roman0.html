@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ローマじ つなぎ - くみあわせ マスター</title>
+    <title>ローマじ つなぎ｜キーボードへのみち 5F</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/common.css">
-    <script src="js/common.js"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.3">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
+    <script src="js/common.js?v=3.3"></script>
     <style>
         body {
             display: flex;
@@ -20,8 +21,8 @@
         .slot {
             width: 80px;
             height: 100px;
-            border: 4px dashed #cbd5e1;
-            border-radius: 1rem;
+            border: 4px dashed var(--border-strong);
+            border-radius: 1.15rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -32,7 +33,7 @@
 
         .slot.active {
             border-color: var(--primary);
-            background-color: #eff6ff;
+            background-color: var(--primary-soft);
             transform: scale(1.05);
         }
 
@@ -49,22 +50,23 @@
             display: grid;
             gap: 6px;
             justify-content: center;
-            background: #e2e8f0;
+            background: var(--surface-subtle);
+            border: 2px solid var(--border-color);
             padding: 15px;
-            border-radius: 1rem;
+            border-radius: 20px;
         }
         .kb-row { display: flex; gap: 6px; justify-content: center; }
         .key {
             width: 45px;
             height: 45px;
-            background: white;
-            border-radius: 8px;
+            background: var(--surface);
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
             font-size: 1.1rem;
-            border-bottom: 4px solid #cbd5e1;
+            border-bottom: 4px solid var(--border-strong);
             transition: all 0.1s;
         }
         .key.active { transform: translateY(2px); border-bottom-width: 1px; background-color: #fbbf24 !important; }
@@ -82,15 +84,15 @@
         /* 母音（2ステップ目）ヒントの強調アニメーション（3回で静止） */
         .target-vowel { 
             animation: pulse-vowel 1.0s 3; 
-            box-shadow: 0 0 0 3px rgba(30, 142, 90, 0.35); 
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.35); 
             border-color: var(--success) !important;
-            background-color: #d1fae5 !important;
+            background-color: var(--success-soft) !important;
         }
         
         @keyframes pulse-consonant {
-            0% { transform: scale(1); background-color: white; }
-            50% { transform: scale(1.1); background-color: #fee2e2; }
-            100% { transform: scale(1); background-color: white; }
+            0% { transform: scale(1); background-color: var(--surface); }
+            50% { transform: scale(1.1); background-color: #FEF3C7; }
+            100% { transform: scale(1); background-color: var(--surface); }
         }
 
         @keyframes pulse-vowel {
@@ -119,24 +121,38 @@
         }
     </style>
 </head>
-<body class="p-4 md:p-8 w-full flex flex-col items-center justify-center">
+<body class="tower-theme p-4 md:p-8 w-full flex flex-col items-center justify-center">
 
     <div id="app" class="w-full max-w-4xl">
         <!-- メニュー画面 -->
-        <div id="start-screen" class="game-card p-10 text-center relative overflow-hidden">
-            <div class="start-hero">
-                <h1 class="main-title" style="margin: 4px 0 0 0;">ローマじ つなぎ</h1>
-                <div class="start-preview" aria-label="2つのもじで ローマじをつくる">
-                    <span class="preview-chip">K</span>
-                    <span class="preview-op" aria-hidden="true">＋</span>
-                    <span class="preview-chip">A</span>
-                    <span class="preview-op" aria-hidden="true">＝</span>
-                    <span class="preview-chip">か</span>
+        <div id="start-screen" class="tower-game-card" style="max-width: 620px;">
+            <div class="tower-card-banner tower-card-banner--step-5">
+                <div class="tower-banner-inner">
+                    <span class="tower-banner-pill"><span>5だんめ・はしらエリア</span></span>
+                    <h1 class="tower-banner-title">ローマじ つなぎ</h1>
                 </div>
-                <button onclick="startGame()" class="start-primary-btn">はじめる</button>
+            </div>
+            <div class="tower-card-body">
+                <div class="mascot-row">
+                    <div class="mascot-avatar mascot-avatar--sm">
+                        <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                    </div>
+                    <div class="mascot-bubble">2つの アルファベットを つないで、ひらがなを つくろう！</div>
+                </div>
+                <div class="tower-preview-box" aria-label="2つのもじで ローマじをつくる">
+                    <span class="keycap-preview">K</span>
+                    <span class="tower-preview-arrow" aria-hidden="true">＋</span>
+                    <span class="keycap-preview">A</span>
+                    <span class="tower-preview-arrow" aria-hidden="true">＝</span>
+                    <span class="kana-tile-preview kana-tile-preview--step-5">か</span>
+                </div>
+                <button onclick="startGame()" class="tower-start-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>はじめる！</span>
+                </button>
                 <div class="settings-summary-bar">
                     <span class="settings-summary-text" id="settings-summary">じゅんばん ・ 10もん ・ ヒントあり ・ 10行</span>
-                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せってい をかえる</button>
+                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せっていを かえる</button>
                 </div>
                 <div class="settings-collapsible hidden" id="settings-panel">
                     <div class="settings-card" style="text-align: left; max-width: none;">
@@ -176,16 +192,16 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-2">
-                                <button onclick="toggleRowSelection('a', this)" data-row="a" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">あ行</button>
-                                <button onclick="toggleRowSelection('ka', this)" data-row="ka" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">か行</button>
-                                <button onclick="toggleRowSelection('sa', this)" data-row="sa" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">さ行</button>
-                                <button onclick="toggleRowSelection('ta', this)" data-row="ta" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">た行</button>
-                                <button onclick="toggleRowSelection('na', this)" data-row="na" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">な行</button>
-                                <button onclick="toggleRowSelection('ha', this)" data-row="ha" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">は行</button>
-                                <button onclick="toggleRowSelection('ma', this)" data-row="ma" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">ま行</button>
-                                <button onclick="toggleRowSelection('ya', this)" data-row="ya" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">や行</button>
-                                <button onclick="toggleRowSelection('ra', this)" data-row="ra" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">ら行</button>
-                                <button onclick="toggleRowSelection('wa', this)" data-row="wa" class="btn-row-select px-2 py-1.5 bg-purple-500 text-white font-bold text-xs rounded-lg transition-colors">わをん</button>
+                                <button onclick="toggleRowSelection('a', this)" data-row="a" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">あ行</button>
+                                <button onclick="toggleRowSelection('ka', this)" data-row="ka" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">か行</button>
+                                <button onclick="toggleRowSelection('sa', this)" data-row="sa" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">さ行</button>
+                                <button onclick="toggleRowSelection('ta', this)" data-row="ta" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">た行</button>
+                                <button onclick="toggleRowSelection('na', this)" data-row="na" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">な行</button>
+                                <button onclick="toggleRowSelection('ha', this)" data-row="ha" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">は行</button>
+                                <button onclick="toggleRowSelection('ma', this)" data-row="ma" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">ま行</button>
+                                <button onclick="toggleRowSelection('ya', this)" data-row="ya" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">や行</button>
+                                <button onclick="toggleRowSelection('ra', this)" data-row="ra" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">ら行</button>
+                                <button onclick="toggleRowSelection('wa', this)" data-row="wa" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">わをん</button>
                             </div>
                             <p id="row-desc" class="text-xs text-slate-600 font-bold">ぜんぶの 行を まぜて れんしゅうするよ！</p>
                         </div>
@@ -201,7 +217,7 @@
                     <div class="text-2xl font-bold text-blue-500">スコア: <span id="score">0</span></div>
                     <div class="text-2xl font-bold text-orange-500" id="combo-container" style="visibility:hidden;"><span id="combo">0</span> れんぞく！</div>
                     <div class="flex gap-2 items-center">
-                        <button onclick="Navigation.showQuitModal(() => location.reload(), { title: 'せってい に もどる？', confirmLabel: 'せっていへ' })" class="btn-pop btn-pop-gray" style="padding: 6px 16px; font-size: 14px;">おわる</button>
+                        <button onclick="Navigation.showQuitModal(() => location.reload(), { title: 'せっていに もどる？', confirmLabel: 'せっていへ' })" class="btn-pop btn-pop-gray" style="padding: 8px 18px; font-size: 14px;">おわる</button>
                     </div>
                 </div>
 
@@ -221,8 +237,16 @@
         </div>
 
         <!-- リザルト画面 -->
-        <div id="result-screen" class="hidden game-card p-10 text-center">
-            <h2 class="text-4xl font-bold mb-4" style="color: var(--text-main);">けっか</h2>
+        <div id="result-screen" class="hidden game-card p-8 text-center">
+            <div class="tower-result-hero tower-result-hero--compact">
+                <div class="mascot-avatar mascot-avatar--sm">
+                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                </div>
+                <div style="text-align:left; flex:1; min-width:0;">
+                    <span class="tower-result-badge"><span>5だんめ クリア！</span></span>
+                    <h2 class="text-2xl font-bold" style="color: var(--text-main); margin:0;">けっか</h2>
+                </div>
+            </div>
             
             <div class="grid grid-cols-3 gap-4 mb-8">
                 <div class="bg-blue-50 p-4 rounded-2xl">
@@ -374,13 +398,13 @@
                     return;
                 }
                 config.selectedRows.splice(index, 1);
-                btn.classList.remove('bg-purple-500', 'text-white', 'border-purple-600');
-                btn.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+                btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-700');
+                btn.classList.add('bg-white', 'text-slate-700', 'border-amber-200');
             } else {
                 // 新しく選択する場合
                 config.selectedRows.push(rowKey);
-                btn.classList.add('bg-purple-500', 'text-white', 'border-purple-600');
-                btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+                btn.classList.add('bg-sky-600', 'text-white', 'border-sky-700');
+                btn.classList.remove('bg-white', 'text-slate-700', 'border-amber-200');
             }
             updateRowSelectionUI();
         }
@@ -393,8 +417,8 @@
             if (select) {
                 config.selectedRows = [...rowKeys];
                 buttons.forEach(btn => {
-                    btn.classList.add('bg-purple-500', 'text-white', 'border-purple-600');
-                    btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+                    btn.classList.add('bg-sky-600', 'text-white', 'border-sky-700');
+                    btn.classList.remove('bg-white', 'text-slate-700', 'border-amber-200');
                 });
             } else {
                 // リセット時は「あ行」のみを選択した状態にする
@@ -402,11 +426,11 @@
                 buttons.forEach(btn => {
                     const row = btn.getAttribute('data-row');
                     if (row === 'a') {
-                        btn.classList.add('bg-purple-500', 'text-white', 'border-purple-600');
-                        btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+                        btn.classList.add('bg-sky-600', 'text-white', 'border-sky-700');
+                        btn.classList.remove('bg-white', 'text-slate-700', 'border-amber-200');
                     } else {
-                        btn.classList.remove('bg-purple-500', 'text-white', 'border-purple-600');
-                        btn.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+                        btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-700');
+                        btn.classList.add('bg-white', 'text-slate-700', 'border-amber-200');
                     }
                 });
             }
@@ -454,6 +478,7 @@
 
         function startGame() {
             SpeechManager.unlock();
+            ProgressManager.markPlayed('roman0');
             document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.remove('hidden');
             setupKeyboard();
@@ -610,9 +635,10 @@
             state.correctCount++;
             state.currentIndex++;
             updateUI();
-            showFloatingText('PERFECT!!', '#3b82f6');
+            showFloatingText('せいかい！', 'var(--success)');
+            MicroReward.pop(document.getElementById('slots-container'));
             
-            const waitTime = config.hint ? 1200 : 400;
+            const waitTime = config.hint ? 750 : 400;
             setTimeout(nextQuestion, waitTime);
         }
 
@@ -620,7 +646,8 @@
             AudioManager.play('ng');
             state.combo = 0;
             updateUI();
-            showFloatingText('どんまい！', '#ef4444');
+            showFloatingText('おしい！ もういちど', 'var(--caution-ink)');
+            MicroReward.shake(document.getElementById('slots-container'));
             
             const q = state.questions[state.currentIndex];
             const currentStepChar = q.romaji.length === 1 ? q.romaji[0] : q.romaji[state.currentStep];
@@ -675,8 +702,13 @@
                 document.getElementById('feedback-text').innerText = "きみは ローマじの てんさいだ！";
                 AudioManager.play('perfect');
             }
-            const progressInfo = ProgressManager.markCleared('roman0');
-            CelebrationManager.celebrate(progressInfo);
+            const isAllChars = (config.selectedRows.length === 10 && config.count === 'all') || state.correctCount >= ROMAJI_DATA.length;
+            const isPerfect = missKeys.length === 0 && state.correctCount > 0;
+            const progressInfo = ProgressManager.markCleared('roman0', {
+                allChars: isAllChars,
+                perfect: isPerfect
+            });
+            CelebrationManager.celebrate(progressInfo, { isPerfect });
             AppShell.mountResultNav('#result-screen', 'roman0');
         }
 

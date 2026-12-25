@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ローマじ・ますたー Pro</title>
-    <link rel="stylesheet" href="css/common.css">
-    <script src="js/common.js"></script>
+    <title>ローマじ マスター｜キーボードへのみち 8F</title>
+    <link rel="stylesheet" href="css/common.css?v=3.3">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
+    <script src="js/common.js?v=3.3"></script>
     <style>
         body {
             display: flex;
@@ -23,15 +24,15 @@
 
         h1 { font-size: clamp(32px, 8vw, 48px); color: #2c3e50; text-shadow: 2px 2px 0px #fff; margin-bottom: 15px; }
         
-        .check-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; background: #f8f9fa; padding: 15px; border-radius: 10px; border: 1px solid #ddd; }
-        .check-item { display: flex; align-items: center; font-size: 14px; cursor: pointer; }
-        .check-item input { margin-right: 5px; cursor: pointer; width: 18px; height: 18px; }
+        .check-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; background: var(--surface-subtle); padding: 14px; border-radius: 16px; border: 2px solid var(--border-color); }
+        .check-item { display: flex; align-items: center; min-height: 40px; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .check-item input { margin-right: 6px; cursor: pointer; width: 20px; height: 20px; }
 
         /* げーむのがめん */
         #game-container { 
             position: relative; width: 450px; height: 400px; 
-            background: #fff; border: 6px solid #333; border-radius: 20px; 
-            overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: var(--surface); border: 4px solid var(--text-main); border-radius: 22px; 
+            overflow: hidden; box-shadow: 0 6px 0 rgba(30, 41, 59, 0.12);
         }
 
         /* ミスゾーンのスタイル（落ち着いたアンバー系） */
@@ -46,8 +47,8 @@
             position: absolute;
             right: 15px;
             top: 6px;
-            font-size: 11px;
-            color: #b45309;
+            font-size: 13px;
+            color: var(--caution-ink);
             font-weight: bold;
             opacity: 0.95;
             letter-spacing: 0.5px;
@@ -69,7 +70,7 @@
         @keyframes floatUp { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-50px) scale(0.8); } }
 
         /* きーぼーど */
-        #keyboard-area { margin-top: 15px; background: #dfe4ea; padding: 10px; border-radius: 15px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        #keyboard-area { margin-top: 15px; background: var(--surface-subtle); border: 2px solid var(--border-color); padding: 10px; border-radius: 18px; width: 100%; max-width: 450px; }
         .key-row { display: flex; justify-content: center; margin-bottom: 4px; }
         .key { 
             width: 36px; height: 42px; background: #fff; border-radius: 8px; margin: 2px; 
@@ -90,10 +91,10 @@
             font-weight: bold; 
         }
         #combo-display { color: #e67e22; font-size: 24px; text-shadow: 1px 1px 0 white; min-height: 1.5em; text-align: center; width: 100%; }
-        #timer-display { color: #e74c3c; }
+        #timer-display { color: var(--caution-ink); }
 
         /* リザルト */
-        .result-card { background: white; padding: 25px; border-radius: 20px; border: 2px solid #ddd; width: 450px; text-align: left; }
+        .result-card { background: var(--surface); padding: 24px; border-radius: 26px; border: 2.5px solid var(--border-color); box-shadow: 0 6px 0 rgba(234, 217, 190, 0.45), 0 10px 24px rgba(30, 41, 59, 0.05); width: 450px; text-align: left; }
         .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
         .stat-box { background: #f8f9fa; padding: 10px; border-radius: 10px; border: 1px solid #eee; text-align: center; }
         .stat-label { display: block; font-size: 13px; color: #7f8c8d; font-weight: bold; }
@@ -104,27 +105,67 @@
         .miss-tag { display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 4px 10px; border-radius: 20px; margin: 4px; font-size: 13px; font-weight: bold; }
     </style>
 </head>
-<body>
+<body class="tower-theme">
 
-    <!-- スタート画面 -->
+    <!-- 背景のやさしい雲と陽だまりの丘シルエット -->
+    <div class="tower-bg-scenery" aria-hidden="true">
+        <svg class="tower-bg-clouds" viewBox="0 0 1440 180" preserveAspectRatio="xMidYMin slice" fill="none">
+            <g fill="rgba(255,255,255,0.78)">
+                <ellipse cx="140" cy="68" rx="68" ry="26" />
+                <ellipse cx="190" cy="54" rx="46" ry="24" />
+                <ellipse cx="110" cy="58" rx="36" ry="20" />
+                <ellipse cx="1220" cy="78" rx="76" ry="26" />
+                <ellipse cx="1165" cy="64" rx="42" ry="22" />
+                <ellipse cx="1275" cy="62" rx="44" ry="22" />
+            </g>
+        </svg>
+        <svg class="tower-bg-hills" viewBox="0 0 1440 160" preserveAspectRatio="none" fill="none">
+            <path d="M0 105 C260 40, 520 140, 820 82 C1080 34, 1280 96, 1440 66 L1440 160 L0 160 Z" fill="rgba(187, 247, 208, 0.55)" />
+            <path d="M0 128 C340 86, 620 152, 980 108 C1180 84, 1340 118, 1440 106 L1440 160 L0 160 Z" fill="rgba(134, 239, 172, 0.45)" />
+        </svg>
+    </div>
+
+    <!-- スタート画面（キートップ・タワー 8F 表紙カード） -->
     <div id="title-screen" class="screen active">
-        <div class="start-hero">
-            <h1 class="main-title" style="margin: 4px 0 0 0;">ローマじ マスター</h1>
-            <div class="start-preview" aria-label="ひらがなの ローマじを キーでうつ">
-                <span class="preview-chip">か</span>
-                <span class="preview-op" aria-hidden="true">→</span>
-                <span class="preview-chip">K</span>
-                <span class="preview-chip">A</span>
+        <div class="tower-game-card">
+            <div class="tower-card-banner">
+                <div class="tower-banner-inner">
+                    <span class="tower-banner-pill">
+                        <svg width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <path d="M4 23L6.5 10L12.5 16L16 8L19.5 16L25.5 10L28 23C28 24.7 26.7 26 25 26H7C5.3 26 4 24.7 4 23Z" fill="#FACC15" stroke="#92400E" stroke-width="2.4" stroke-linejoin="round"/>
+                        </svg>
+                        <span>8だんめ・てっぺん チャレンジ</span>
+                    </span>
+                    <h1 class="tower-banner-title">ローマじ マスター</h1>
+                </div>
             </div>
-            <div id="row-empty-notice" class="inline-notice-banner hidden" role="status" style="max-width: none; margin: 0;">
-                <span class="inline-notice-text">れんしゅうする 行が 0こ です。1つ いじょう えらんでね！</span>
-                <button type="button" class="inline-notice-action" onclick="selectAllRows()">ぜんぶ えらぶ</button>
-            </div>
-            <button id="btn-start-main" onclick="startGame(config.playMode)" class="start-primary-btn">はじめる</button>
-            <div class="settings-summary-bar">
-                <span class="settings-summary-text" id="settings-summary">じかんせい ・ ふつう ・ 60びょう ・ 10行</span>
-                <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せってい をかえる</button>
-            </div>
+            <div class="tower-card-body">
+                <div class="mascot-row">
+                    <div class="mascot-avatar mascot-avatar--lg">
+                        <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg width=&quot;64&quot; height=&quot;64&quot; viewBox=&quot;0 0 80 80&quot; fill=&quot;none&quot;><circle cx=&quot;40&quot; cy=&quot;46&quot; r=&quot;24&quot; fill=&quot;#FDE047&quot; stroke=&quot;#CA8A04&quot; stroke-width=&quot;3&quot;/><path d=&quot;M18 32C18 19 28 11 40 11C52 11 62 19 62 32H18Z&quot; fill=&quot;#F59E0B&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;3&quot;/><rect x=&quot;13&quot; y=&quot;30&quot; width=&quot;54&quot; height=&quot;7&quot; rx=&quot;3.5&quot; fill=&quot;#FACC15&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;2.5&quot;/><circle cx=&quot;31&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><circle cx=&quot;49&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><ellipse cx=&quot;40&quot; cy=&quot;52&quot; rx=&quot;6&quot; ry=&quot;4&quot; fill=&quot;#FB923C&quot;/></svg>';">
+                    </div>
+                    <div class="mascot-bubble">
+                        おちてくる ひらがなを ローマじで うって、てっぺんを めざそう！
+                    </div>
+                </div>
+                <div class="tower-preview-box" aria-label="ひらがなの ローマじを キーでうつ">
+                    <span class="kana-tile-preview">か</span>
+                    <span class="tower-preview-arrow" aria-hidden="true">➜</span>
+                    <span class="keycap-preview">K</span>
+                    <span class="keycap-preview">A</span>
+                </div>
+                <div id="row-empty-notice" class="inline-notice-banner hidden" role="status" style="max-width: none; margin: 0;">
+                    <span class="inline-notice-text">れんしゅうする 行が 0こ です。1つ いじょう えらんでね！</span>
+                    <button type="button" class="inline-notice-action" onclick="selectAllRows()">ぜんぶ えらぶ</button>
+                </div>
+                <button id="btn-start-main" onclick="startGame(config.playMode)" class="tower-start-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>はじめる！</span>
+                </button>
+                <div class="settings-summary-bar">
+                    <span class="settings-summary-text" id="settings-summary">じかんせい ・ ふつう ・ 60びょう ・ 10行</span>
+                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せっていを かえる</button>
+                </div>
             <div class="settings-collapsible hidden" id="settings-panel">
                 <div class="settings-card" style="text-align: left; max-width: none;">
                     <div class="settings-row">
@@ -173,28 +214,42 @@
                 </div>
             </div>
         </div>
+        </div>
     </div>
 
     <!-- ゲーム画面 -->
     <div id="game-screen" class="screen">
-        <div id="ui-layer">
-            <div id="timer-display">のこり: 60</div>
+        <div id="ui-layer" class="tower-hud-bar">
+            <div id="timer-display" class="tower-hud-pill tower-hud-pill--timer">のこり: 60</div>
             <div style="display: flex; gap: 8px; align-items: center;">
-                <button class="btn-pop btn-pop-gray" style="padding: 6px 16px; font-size: 14px;" onclick="Navigation.showQuitModal(() => endLevel(true))">おわる</button>
+                <button class="btn-pop btn-pop-gray" style="min-height: 44px; padding: 6px 18px; font-size: 14px;" onclick="Navigation.showQuitModal(() => endLevel(true))">おわる</button>
             </div>
-            <div id="score-display">00000</div>
+            <div id="score-display" class="tower-hud-pill tower-hud-pill--score">00000</div>
         </div>
         <div id="combo-display"></div>
-        <div id="game-container">
+        <div id="game-container" class="tower-playfield">
             <div id="judgment-zone"></div>
         </div>
-        <div id="keyboard-area"></div>
+        <div id="keyboard-area" class="tower-keyboard"></div>
     </div>
 
-    <!-- リザルト画面（共通3ブロック構成） -->
+    <!-- リザルト画面（キートップ・タワー 8F 祝福カード） -->
     <div id="result-screen" class="screen">
-        <div class="result-card">
-            <h2 id="result-title" style="font-size:24px; font-weight:bold; color:var(--text-main); margin-bottom:15px; text-align:center;">けっか</h2>
+        <div class="result-card tower-result-card">
+            <div class="tower-result-hero">
+                <div class="mascot-avatar mascot-avatar--sm">
+                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg width=&quot;52&quot; height=&quot;52&quot; viewBox=&quot;0 0 80 80&quot; fill=&quot;none&quot;><circle cx=&quot;40&quot; cy=&quot;46&quot; r=&quot;24&quot; fill=&quot;#FDE047&quot; stroke=&quot;#CA8A04&quot; stroke-width=&quot;3&quot;/><path d=&quot;M18 32C18 19 28 11 40 11C52 11 62 19 62 32H18Z&quot; fill=&quot;#F59E0B&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;3&quot;/><rect x=&quot;13&quot; y=&quot;30&quot; width=&quot;54&quot; height=&quot;7&quot; rx=&quot;3.5&quot; fill=&quot;#FACC15&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;2.5&quot;/><circle cx=&quot;31&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><circle cx=&quot;49&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><ellipse cx=&quot;40&quot; cy=&quot;52&quot; rx=&quot;6&quot; ry=&quot;4&quot; fill=&quot;#FB923C&quot;/></svg>';">
+                </div>
+                <div style="flex:1; min-width:0;">
+                    <span id="result-crown-badge" class="tower-result-badge">
+                        <svg width="14" height="14" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <path d="M4 23L6.5 10L12.5 16L16 8L19.5 16L25.5 10L28 23C28 24.7 26.7 26 25 26H7C5.3 26 4 24.7 4 23Z" fill="#FACC15" stroke="#92400E" stroke-width="2.4" stroke-linejoin="round"/>
+                        </svg>
+                        <span>8だんめ クリア！</span>
+                    </span>
+                    <h2 id="result-title" style="font-size:22px; font-weight:800; color:var(--text-main); margin:0; line-height:1.25;">けっか</h2>
+                </div>
+            </div>
             
             <!-- ブロック1：達成サマリー（主役4指標＋肯定メッセージ） -->
             <div class="stat-grid">
@@ -363,6 +418,8 @@ function toggleAllCheckboxes() {
 }
 
 function startGame(mode = 'time') {
+    SpeechManager.unlock();
+    ProgressManager.markPlayed('roman2');
     config.selectedRows = Array.from(document.querySelectorAll('#consonant-options input:checked')).map(c => c.value);
     if(config.selectedRows.length === 0) { updateRowSelectionState(); return; }
 
@@ -475,7 +532,7 @@ function handleThru(char) {
     state.missMap[k] = (state.missMap[k] || 0) + 1;
     updateUI();
     AudioManager.play('ng');
-    showEffect("うちのがした！", 310, "#e74c3c"); 
+    showEffect("うちのがした！", 310, "#B45309"); 
  
     if (state.mode === 'nomiss') {
         endLevel();
@@ -531,7 +588,8 @@ window.addEventListener('keydown', (e) => {
             state.score += (points + (state.combo * 10)) * config.speed;
             state.clearCount++;
             AudioManager.play('ok');
-            showEffect(msg, target.y, "#2ecc71");
+            MicroReward.pop(document.getElementById('score-display'), { stars: 1 });
+            showEffect(msg, target.y, "var(--success)");
             removeBlock(hitIdx);
             updateUI();
         } else if(key.length === 1) { 
@@ -625,11 +683,14 @@ function showResult() {
     missList.innerHTML = "";
     const sortedMisses = Object.entries(state.missMap).sort((a,b) => b[1] - a[1]);
     
-    if(sortedMisses.length === 0 && state.missCount === 0 && state.thruCount === 0) {
+    const crownBadge = document.getElementById('result-crown-badge');
+    if (sortedMisses.length === 0 && state.missCount === 0 && state.thruCount === 0) {
+        if (crownBadge) crownBadge.innerHTML = '<span>👑 てっぺん パーフェクト！</span>';
         missList.innerHTML = "なし！はなまる！";
         document.getElementById('feedback-text').innerText = "ぜんぶ せいかい！ すごいね！ はなまる 100てんだよ！ つぎは もっと はやく してみる？";
         AudioManager.play('perfect');
     } else {
+        if (crownBadge) crownBadge.innerHTML = '<span>8だんめ クリア！</span>';
         sortedMisses.slice(0, 5).forEach(([char, count]) => {
             const span = document.createElement('span'); span.className = 'miss-tag';
             span.innerText = `${char} (${count})`; missList.appendChild(span);
@@ -649,8 +710,13 @@ function showResult() {
         detailsBtn.setAttribute('aria-expanded', 'false');
         detailsBtn.textContent = 'くわしく みる';
     }
-    const progressInfo = ProgressManager.markCleared('roman2');
-    CelebrationManager.celebrate(progressInfo);
+    const isAllRows = config.selectedRows.length === 10 && state.clearCount > 0;
+    const isPerfect = sortedMisses.length === 0 && state.missCount === 0 && state.thruCount === 0 && state.clearCount > 0;
+    const progressInfo = ProgressManager.markCleared('roman2', {
+        allChars: isAllRows,
+        perfect: isPerfect
+    });
+    CelebrationManager.celebrate(progressInfo, { isPerfect });
     AppShell.mountResultNav('#result-screen', 'roman2');
 }
 
@@ -665,8 +731,8 @@ function renderStatBox(key, container) {
     setTimeout(() => {
         const fill = box.querySelector('.stat-bar-fill');
         fill.style.width = percent + '%';
-        if (percent < 70) fill.style.background = 'var(--danger)';
-        else if (percent < 90) fill.style.background = 'var(--color-u)';
+        if (percent < 70) fill.style.background = 'var(--caution)';
+        else if (percent < 90) fill.style.background = 'var(--primary)';
     }, 100);
 }
 

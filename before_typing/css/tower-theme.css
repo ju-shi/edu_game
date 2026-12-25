@@ -1,0 +1,2102 @@
+/* =====================================================================
+   キートップ・タワー（つみき建築マップ）専用テーマCSS
+   対象：index.html / roman2.html（他7アプリへ影響しない独立テーマ）
+   ガイド準拠：任天堂風UI設計ガイド v3（Type B × Kids-Low × Bright & Playful）
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. 陽だまり空 × クリーム背景キャンバス & 装飾レイヤー
+   --------------------------------------------------------------------- */
+body.tower-theme {
+    position: relative;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #E2F4FF 0%, #FFF8E8 34%, #FEF1D2 100%) !important;
+    background-attachment: fixed;
+    color: var(--text-main, #1E293B);
+    overflow-x: hidden;
+}
+
+/* おもちゃの建築マット風ドット方眼（常時アニメなし） */
+body.tower-theme::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(rgba(212, 168, 102, 0.28) 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* すべての本体要素を背景装飾の上へ */
+body.tower-theme > header,
+body.tower-theme > main,
+body.tower-theme > footer,
+body.tower-theme > .screen,
+body.tower-theme > .app-shell-bar {
+    position: relative;
+    z-index: 2;
+}
+body.tower-theme > .app-shell-bar {
+    position: fixed;
+    z-index: 1500;
+}
+
+/* 背景の淡い雲・陽だまりの丘シルエット（主役の邪魔をしない低コントラスト） */
+.tower-bg-scenery {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.tower-bg-clouds {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    width: 100%;
+    height: 180px;
+}
+
+.tower-bg-hills {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 160px;
+}
+
+/* ---------------------------------------------------------------------
+   2. ヘッダー・共通バッジ
+   --------------------------------------------------------------------- */
+.tower-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 252, 242, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 2.5px solid #EAD5B0;
+    box-shadow: 0 3px 0 rgba(223, 198, 160, 0.35);
+}
+
+.tower-header-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.tower-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #1E293B;
+    line-height: 1.15;
+}
+
+.tower-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: #FFF3D1;
+    border: 2px solid #F3CA7A;
+    box-shadow: 0 3px 0 #E0AF57;
+    flex-shrink: 0;
+}
+
+.tower-brand-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.tower-brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #1E293B;
+    white-space: nowrap;
+}
+
+.tower-brand-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: #7C5826;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.tower-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.tower-progress-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: #FEF08A;
+    border: 2px solid #EAB308;
+    box-shadow: 0 3px 0 #CA8A04;
+    color: #451A03;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.tower-header .sound-toggle-btn {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    border: 2px solid var(--border-color);
+    box-shadow: 0 3px 0 rgba(21, 128, 61, 0.25);
+}
+
+/* ---------------------------------------------------------------------
+   3. マスコット＆吹き出し
+   --------------------------------------------------------------------- */
+.mascot-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+}
+
+.mascot-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 24px;
+    border: 3px solid #F3CA7A;
+    background: #FFF9EB;
+    overflow: hidden;
+    box-shadow: 0 5px 0 rgba(218, 179, 114, 0.65);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mascot-avatar--sm {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+}
+
+.mascot-avatar--lg {
+    width: 96px;
+    height: 96px;
+    border-radius: 26px;
+}
+
+.mascot-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.mascot-bubble {
+    position: relative;
+    background: #FFF8E7;
+    border: 2px solid #ECC98E;
+    border-radius: 18px;
+    padding: 10px 15px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #334155;
+    line-height: 1.45;
+    text-align: left;
+    box-shadow: 0 3px 0 rgba(223, 198, 160, 0.45);
+    flex: 1;
+    min-width: 0;
+}
+
+.mascot-bubble::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: 50%;
+    transform: translateY(-50%) rotate(45deg);
+    width: 14px;
+    height: 14px;
+    background: #FFF8E7;
+    border-left: 2px solid #ECC98E;
+    border-bottom: 2px solid #ECC98E;
+}
+
+/* ---------------------------------------------------------------------
+   4. ポータル：主役ミッションカード & ミニ建築メーター
+   --------------------------------------------------------------------- */
+.tower-main {
+    flex: 1;
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px 16px 44px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.tower-hero-card {
+    background: #FFFFFF;
+    border: 3px solid #EAD5B0;
+    border-radius: 28px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 7px 0 rgba(223, 198, 160, 0.65), 0 14px 28px rgba(30, 41, 59, 0.07);
+}
+
+.tower-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.tower-hero-guide {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.tower-hero-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+}
+
+.tower-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: #E0F2FE;
+    border: 1.5px solid #7DD3FC;
+    color: #0369A1;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.tower-hero-eyebrow--done {
+    background: #FEF08A;
+    border-color: #EAB308;
+    color: #451A03;
+}
+
+.tower-hero-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: #1E293B;
+    line-height: 1.25;
+}
+
+.tower-hero-desc {
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+}
+
+.tower-hero-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 62px;
+    padding: 14px 28px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #0EA5E9 0%, #0277BD 100%);
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 6px 0 #035388, 0 10px 18px rgba(2, 119, 189, 0.25);
+    transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, filter var(--dur-instant) ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.tower-hero-cta:hover {
+    filter: brightness(1.04);
+}
+
+.tower-hero-cta:active {
+    transform: translateY(3px);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 3px 0 #035388;
+}
+
+.tower-hero-cta--done {
+    background: linear-gradient(180deg, #FACC15 0%, #EAB308 100%);
+    color: #451A03;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 6px 0 #A16207, 0 10px 18px rgba(202, 138, 4, 0.25);
+}
+.tower-hero-cta--done:active {
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #A16207;
+}
+
+/* 8だんミニ建築メーター（横積みブロックバー） */
+.mini-tower-meter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: #FFF9EB;
+    border: 2px solid #F0DFC2;
+}
+
+.mini-tower-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #6B4E23;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.mini-tower-blocks {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    flex: 1;
+}
+
+.mini-block-node {
+    flex: 1;
+    height: 28px;
+    border-radius: 8px;
+    border: 2px dashed #D7C19C;
+    background: rgba(255, 255, 255, 0.7);
+    color: #7C6545;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform var(--dur-instant) ease;
+}
+
+.mini-block-node:hover {
+    transform: translateY(-2px);
+}
+
+.mini-block-node--cleared {
+    border-style: solid;
+    border-color: var(--node-color, #16A34A);
+    background: var(--node-color, #16A34A);
+    color: #FFFFFF;
+    box-shadow: 0 3px 0 var(--node-shadow, #15803D);
+}
+
+.mini-block-node--next {
+    border: 2.5px solid var(--node-color, #0284C7);
+    background: #FFFFFF;
+    color: var(--node-color, #0284C7);
+    box-shadow: 0 3px 0 var(--node-shadow, #0369A1), 0 0 0 3px rgba(14, 165, 233, 0.2);
+}
+
+/* ---------------------------------------------------------------------
+   5. 端末フィルタバー
+   --------------------------------------------------------------------- */
+.tower-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tower-filter-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #6B4E23;
+    background: rgba(255, 252, 242, 0.85);
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 1.5px solid #EAD5B0;
+}
+
+/* ---------------------------------------------------------------------
+   6. キートップ・タワー建築マップ本体（8F → 1F）
+   --------------------------------------------------------------------- */
+.tower-stage-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 8px 0 6px 0;
+}
+
+/* てっぺん王冠ゴール */
+.tower-crown-goal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 24px;
+    border-radius: 9999px;
+    border: 2.5px dashed #E0BE7D;
+    background: rgba(255, 252, 240, 0.88);
+    color: #6B4E23;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 4px 0 rgba(224, 190, 125, 0.35);
+    text-align: center;
+}
+
+.tower-crown-goal--complete {
+    border-style: solid;
+    border-color: #EAB308;
+    background: linear-gradient(180deg, #FEF9C3 0%, #FEF08A 100%);
+    color: #451A03;
+    box-shadow: 0 6px 0 #CA8A04, 0 12px 22px rgba(234, 179, 8, 0.25);
+}
+
+/* 階層コネクタ（積み木の縦ジョイント） */
+.tower-zone-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.tower-zone-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 800;
+    border: 2px solid #EAD5B0;
+    background: #FFFFFF;
+    color: #334155;
+    box-shadow: 0 3px 0 rgba(223, 198, 160, 0.55);
+}
+
+.tower-zone-banner--sky {
+    background: #FFF1F2;
+    border-color: #FDA4AF;
+    color: #9F1239;
+    box-shadow: 0 3px 0 rgba(244, 63, 94, 0.22);
+}
+
+.tower-zone-banner--pillar {
+    background: #FFFBEB;
+    border-color: #FCD34D;
+    color: #92400E;
+    box-shadow: 0 3px 0 rgba(217, 119, 6, 0.22);
+}
+
+.tower-zone-banner--base {
+    background: #F0F9FF;
+    border-color: #7DD3FC;
+    color: #0369A1;
+    box-shadow: 0 3px 0 rgba(2, 132, 199, 0.22);
+}
+
+/* ステップ別キートップカラー変数 */
+.keytop-block--step-1 { --block-bg: #38BDF8; --block-tint: #F0F9FF; --block-accent: #0284C7; --block-shadow: #0369A1; }
+.keytop-block--step-2 { --block-bg: #22D3EE; --block-tint: #ECFEFF; --block-accent: #0891B2; --block-shadow: #0E7490; }
+.keytop-block--step-3 { --block-bg: #4ADE80; --block-tint: #F0FDF4; --block-accent: #16A34A; --block-shadow: #15803D; }
+.keytop-block--step-4 { --block-bg: #2DD4BF; --block-tint: #F0FDFA; --block-accent: #0D9488; --block-shadow: #0F766E; }
+.keytop-block--step-5 { --block-bg: #FBBF24; --block-tint: #FFFBEB; --block-accent: #B45309; --block-shadow: #92400E; }
+.keytop-block--step-6 { --block-bg: #FB923C; --block-tint: #FFF7ED; --block-accent: #EA580C; --block-shadow: #C2410C; }
+.keytop-block--step-7 { --block-bg: #A78BFA; --block-tint: #F5F3FF; --block-accent: #7C3AED; --block-shadow: #6D28D9; }
+.keytop-block--step-8 { --block-bg: #FB7185; --block-tint: #FFF1F2; --block-accent: #E11D48; --block-shadow: #BE123C; }
+
+/* タワーの段差幅（PC幅で積み上げたシルエットに） */
+@media (min-width: 641px) {
+    .keytop-block--step-1,
+    .keytop-block--step-2,
+    .keytop-block--step-3,
+    .keytop-block--step-4 {
+        width: 100%;
+        max-width: 740px;
+    }
+    .keytop-block--step-5,
+    .keytop-block--step-6 {
+        width: 92%;
+        max-width: 680px;
+    }
+    .keytop-block--step-7 {
+        width: 86%;
+        max-width: 636px;
+    }
+    .keytop-block--step-8 {
+        width: 82%;
+        max-width: 606px;
+    }
+}
+
+/* 3Dキートップ積み木ブロック（2層キートップ構造） */
+.keytop-block {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 6px 6px 8px 6px;
+    border-radius: 22px;
+    text-decoration: none;
+    color: #1E293B;
+    transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, border-color var(--dur-instant) ease;
+}
+
+.keytop-cap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 17px;
+    background: #FFFFFF;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* 状態1：クリア済み（つめた！） */
+.keytop-block--cleared {
+    background: var(--block-bg);
+    box-shadow: 0 7px 0 var(--block-shadow), 0 12px 20px rgba(30, 41, 59, 0.1);
+}
+.keytop-block--cleared .keytop-cap {
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--block-tint) 100%);
+}
+.keytop-block--cleared:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 0 var(--block-shadow), 0 14px 24px rgba(30, 41, 59, 0.13);
+}
+.keytop-block--cleared:active {
+    transform: translateY(4px);
+    box-shadow: 0 3px 0 var(--block-shadow);
+}
+
+/* 状態2：つぎに つむ！（主役フォーカス） */
+.keytop-block--next {
+    background: var(--block-bg);
+    box-shadow: 0 8px 0 var(--block-shadow), 0 0 0 4px rgba(250, 204, 21, 0.55), 0 14px 24px rgba(30, 41, 59, 0.14);
+}
+.keytop-block--next .keytop-cap {
+    background: #FFFFFF;
+}
+.keytop-block--next:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 11px 0 var(--block-shadow), 0 0 0 5px rgba(250, 204, 21, 0.65), 0 16px 26px rgba(30, 41, 59, 0.16);
+}
+.keytop-block--next:active {
+    transform: translateY(4px);
+    box-shadow: 0 4px 0 var(--block-shadow), 0 0 0 4px rgba(250, 204, 21, 0.55);
+}
+
+/* 状態3：これから つむ（設計図スタイル） */
+.keytop-block--blueprint {
+    background: rgba(255, 252, 244, 0.85);
+    border: 2.5px dashed #D7B989;
+    padding: 5px 5px 6px 5px;
+    box-shadow: 0 5px 0 rgba(215, 185, 137, 0.45);
+}
+.keytop-block--blueprint .keytop-cap {
+    background: rgba(255, 255, 255, 0.9);
+}
+.keytop-block--blueprint:hover {
+    transform: translateY(-2px);
+    border-style: solid;
+    border-color: var(--block-bg);
+    box-shadow: 0 7px 0 rgba(215, 185, 137, 0.55);
+}
+.keytop-block--blueprint:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(215, 185, 137, 0.45);
+}
+
+/* 左上「つぎは これ！」フラッグバッジ */
+.keytop-next-flag {
+    position: absolute;
+    top: -13px;
+    left: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 12px;
+    border-radius: 9999px;
+    background: #FACC15;
+    border: 2px solid #FFFFFF;
+    color: #451A03;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 3px 0 #CA8A04;
+    z-index: 3;
+}
+
+/* 階数バッジ（1F〜8F） */
+.keytop-floor-badge {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+    font-weight: 800;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    background: var(--block-accent);
+    color: #FFFFFF;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 3px 0 var(--block-shadow);
+}
+
+.keytop-block--blueprint .keytop-floor-badge {
+    background: var(--block-tint);
+    color: var(--block-accent);
+    border: 2px solid var(--block-bg);
+    box-shadow: none;
+}
+
+.keytop-floor-num {
+    font-size: 18px;
+}
+.keytop-floor-unit {
+    font-size: 10px;
+    opacity: 0.92;
+}
+
+/* カラフルSVGアイコンバッジ */
+.keytop-icon-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--block-tint);
+    border: 2px solid var(--block-bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* 中央テキスト */
+.keytop-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: left;
+}
+
+.keytop-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    color: #1E293B;
+    line-height: 1.25;
+}
+
+.keytop-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.keytop-desc {
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+    margin: 0;
+}
+
+.keytop-device {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: #FEF7E8;
+    border: 1px solid #EAD5B0;
+    color: #5C4321;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* 右側アクション・状態スタンプ */
+.keytop-action {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.keytop-action--cleared {
+    background: #FEF08A;
+    border: 2px solid #EAB308;
+    color: #451A03;
+    box-shadow: 0 3px 0 #CA8A04;
+}
+
+.keytop-action--next {
+    background: var(--block-accent);
+    color: #FFFFFF;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 3px 0 var(--block-shadow);
+}
+
+.keytop-action--blueprint {
+    background: #FFF9EB;
+    border: 2px solid #E5CFA9;
+    color: #6B4E23;
+}
+
+/* 1Fの下の若草土台 */
+.tower-ground-base {
+    width: 100%;
+    max-width: 780px;
+    height: 36px;
+    border-radius: 22px 22px 16px 16px;
+    background: linear-gradient(180deg, #86EFAC 0%, #4ADE80 100%);
+    border: 3px solid #22C55E;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 7px 0 #15803D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #14532D;
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   7. ゲーム表紙カード＆3Dキートップ（roman2.html 代表試作）
+   --------------------------------------------------------------------- */
+.tower-game-card {
+    width: 100%;
+    max-width: 600px;
+    background: #FFFFFF;
+    border-radius: 28px;
+    border: 3px solid #EAD5B0;
+    box-shadow: 0 8px 0 rgba(223, 198, 160, 0.7), 0 16px 32px rgba(30, 41, 59, 0.08);
+    overflow: hidden;
+    text-align: center;
+    margin: 0 auto;
+}
+
+.tower-card-banner {
+    position: relative;
+    padding: 20px 24px 22px 24px;
+    background: linear-gradient(135deg, #F43F5E 0%, #FB7185 55%, #FB923C 100%);
+    color: #FFFFFF;
+    border-bottom: 4px solid #BE123C;
+    overflow: hidden;
+}
+
+.tower-card-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2px);
+    background-size: 18px 18px;
+    pointer-events: none;
+}
+
+.tower-banner-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.tower-banner-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 14px;
+    border-radius: 9999px;
+    background: #FEF08A;
+    border: 2px solid #FFFFFF;
+    color: #451A03;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 3px 0 rgba(161, 98, 7, 0.35);
+}
+
+.tower-banner-title {
+    margin: 0;
+    font-size: clamp(28px, 6vw, 38px);
+    font-weight: 800;
+    color: #FFFFFF;
+    text-shadow: 0 3px 0 rgba(159, 18, 57, 0.45);
+    line-height: 1.2;
+}
+
+.tower-card-body {
+    padding: 22px 24px 26px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+/* 3Dキートップ視覚プレビュー */
+.tower-preview-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: 20px;
+    background: #FFF8E7;
+    border: 2.5px solid #ECC98E;
+    box-shadow: inset 0 2px 6px rgba(212, 168, 102, 0.16);
+}
+
+.kana-tile-preview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 54px;
+    height: 54px;
+    padding: 0 12px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: 800;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 5px 0 #9F1239;
+}
+
+.keycap-preview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 50px;
+    height: 50px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-size: 22px;
+    font-weight: 800;
+    border: 2px solid #DFC6A0;
+    border-bottom: 6px solid #CFAF80;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+
+.tower-preview-arrow {
+    font-size: 20px;
+    font-weight: 800;
+    color: #B45309;
+}
+
+/* スタートCTA（roman2 表紙用） */
+.tower-start-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 340px;
+    min-height: 64px;
+    padding: 14px 32px;
+    border-radius: 22px;
+    border: none;
+    background: linear-gradient(180deg, #0EA5E9 0%, #0277BD 100%);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 6px 0 #035388, 0 10px 20px rgba(2, 119, 189, 0.25);
+    transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, filter var(--dur-instant) ease;
+}
+
+.tower-start-btn:hover {
+    filter: brightness(1.04);
+}
+
+.tower-start-btn:active {
+    transform: translateY(3px);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 3px 0 #035388;
+}
+
+/* プレイ画面：ぷっくりHUD & 空の建築フィールド */
+.tower-hud-bar {
+    width: 100%;
+    max-width: 470px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.tower-hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 2.5px solid #EAD5B0;
+    box-shadow: 0 3px 0 rgba(223, 198, 160, 0.65);
+    font-size: 16px;
+    font-weight: 800;
+    color: #1E293B;
+    white-space: nowrap;
+}
+
+.tower-hud-pill--timer {
+    background: #FFFBEB;
+    border-color: #FCD34D;
+    color: #92400E;
+    box-shadow: 0 3px 0 rgba(217, 119, 6, 0.25);
+}
+
+.tower-hud-pill--score {
+    background: #F0F9FF;
+    border-color: #7DD3FC;
+    color: #0369A1;
+    box-shadow: 0 3px 0 rgba(2, 132, 199, 0.25);
+}
+
+#game-container.tower-playfield {
+    background: linear-gradient(180deg, #DCF2FF 0%, #F0F9FF 45%, #FFF8E7 100%) !important;
+    border: 4px solid #DFC6A0 !important;
+    border-radius: 26px !important;
+    box-shadow: 0 8px 0 rgba(215, 185, 137, 0.65), 0 14px 26px rgba(30, 41, 59, 0.08) !important;
+}
+
+#game-container.tower-playfield::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.85) 24px, transparent 25px),
+        radial-gradient(circle at 24% 20%, rgba(255, 255, 255, 0.85) 18px, transparent 19px),
+        radial-gradient(circle at 78% 16%, rgba(255, 255, 255, 0.78) 28px, transparent 29px),
+        radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.78) 20px, transparent 21px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+#game-container.tower-playfield .block {
+    border-radius: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 5px 0 rgba(30, 41, 59, 0.22);
+}
+
+#keyboard-area.tower-keyboard {
+    background: #FFF4DC !important;
+    border: 2.5px solid #EAD5B0 !important;
+    border-radius: 22px !important;
+    padding: 12px 10px !important;
+    box-shadow: 0 5px 0 rgba(223, 198, 160, 0.55) !important;
+}
+
+#keyboard-area.tower-keyboard .key {
+    background: #FFFFFF;
+    border-width: 2px 2px 5px 2px;
+    border-radius: 10px;
+}
+
+/* リザルトカード（tower仕様） */
+.tower-result-card {
+    background: #FFFFFF;
+    padding: 24px;
+    border-radius: 28px;
+    border: 3px solid #EAD5B0;
+    box-shadow: 0 8px 0 rgba(223, 198, 160, 0.7), 0 16px 32px rgba(30, 41, 59, 0.08);
+    width: 100%;
+    max-width: 480px;
+    text-align: left;
+}
+
+.tower-result-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 2px solid #FCD34D;
+    margin-bottom: 16px;
+}
+
+.tower-result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: #FEF08A;
+    border: 1.5px solid #EAB308;
+    color: #451A03;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+/* ---------------------------------------------------------------------
+   8. レスポンシブ（モバイル幅 390px 対応）
+   --------------------------------------------------------------------- */
+@media (max-width: 640px) {
+    .tower-header-inner {
+        padding: 10px 12px;
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    .tower-brand-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+
+    .tower-brand-title {
+        font-size: 17px;
+    }
+
+    .tower-header-actions {
+        margin-left: auto;
+    }
+
+    .tower-progress-pill {
+        min-height: 40px;
+        padding: 4px 10px;
+        font-size: 13px;
+    }
+
+    .tower-header .sound-toggle-btn {
+        min-height: 40px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    .tower-main {
+        padding: 14px 12px 36px 12px;
+        gap: 16px;
+    }
+
+    .tower-hero-card {
+        padding: 16px 14px;
+        border-radius: 24px;
+    }
+
+    .tower-hero-guide {
+        flex-basis: 100%;
+    }
+
+    .mascot-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+    }
+
+    .mascot-avatar--lg {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+    }
+
+    .tower-hero-title {
+        font-size: 20px;
+    }
+
+    .tower-hero-cta {
+        width: 100%;
+        min-height: 58px;
+        font-size: 18px;
+    }
+
+    .mini-tower-meter {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .mini-tower-blocks {
+        gap: 4px;
+    }
+
+    .keytop-block {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .keytop-cap {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px 12px;
+    }
+
+    .keytop-floor-badge {
+        width: 44px;
+        height: 44px;
+    }
+
+    .keytop-icon-badge {
+        width: 42px;
+        height: 42px;
+    }
+
+    .keytop-title {
+        font-size: 17px;
+    }
+
+    .keytop-action {
+        width: 100%;
+        justify-content: center;
+        min-height: 38px;
+        padding: 6px 12px;
+    }
+
+    .tower-card-body {
+        padding: 18px 16px 22px 16px;
+    }
+
+    .tower-hud-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    #game-container.tower-playfield {
+        width: 100% !important;
+        max-width: 450px;
+    }
+}
+
+/* ---------------------------------------------------------------------
+   9. モーション軽減対応（v3 §3.6）
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .keytop-block,
+    .tower-hero-cta,
+    .tower-start-btn,
+    .mini-block-node {
+        transition: none !important;
+    }
+    .keytop-block:hover,
+    .mini-block-node:hover {
+        transform: none !important;
+    }
+}
+
+/* =====================================================================
+   10. 2カラム・マスター／ディテール構成（index.html 新レイアウト）
+   左カラム：1画面に収まるキートップ・タワー選択リスト（8F → 1F）
+   右カラム：上＝選択中ステップ詳細＆開始CTA ／ 下＝これまでクリアしたところ
+   ===================================================================== */
+.tower-workspace {
+    flex: 1;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 16px 26px 16px;
+    display: grid;
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+/* 左カラム：タワー選択パネル */
+.tower-selector-panel {
+    background: rgba(255, 253, 246, 0.92);
+    border: 2.5px solid #EAD5B0;
+    border-radius: 26px;
+    padding: 14px 14px 16px 14px;
+    box-shadow: 0 7px 0 rgba(223, 198, 160, 0.55), 0 12px 24px rgba(30, 41, 59, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.tower-mini-filter {
+    display: flex;
+    width: 100%;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 13px;
+    background: #FEF3D8;
+    border: 2px solid #EAD5B0;
+}
+
+.tower-mini-filter-btn {
+    flex: 1;
+    min-height: 40px;
+    padding: 4px 6px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: #6B4E23;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
+}
+
+.tower-mini-filter-btn.active {
+    background: #FFFFFF;
+    color: #0277BD;
+    box-shadow: 0 2px 5px rgba(30, 41, 59, 0.08);
+}
+
+.tower-crown-mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    border: 2px dashed #E0BE7D;
+    background: rgba(255, 252, 240, 0.92);
+    color: #6B4E23;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.tower-crown-mini--complete {
+    border-style: solid;
+    border-color: #EAB308;
+    background: linear-gradient(180deg, #FEF9C3 0%, #FEF08A 100%);
+    color: #451A03;
+    box-shadow: 0 3px 0 #CA8A04;
+}
+
+.tower-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+}
+
+/* タワー各段の色変数（選択グラデーション付き：WCAG AA 白文字適合） */
+.keytop-row--step-1 { --block-bg: #38BDF8; --block-tint: #F0F9FF; --block-accent: #0284C7; --block-shadow: #0369A1; --block-selected-grad: linear-gradient(135deg, #0277BD 0%, #0284C7 100%); }
+.keytop-row--step-2 { --block-bg: #22D3EE; --block-tint: #ECFEFF; --block-accent: #0891B2; --block-shadow: #0E7490; --block-selected-grad: linear-gradient(135deg, #0E7490 0%, #0891B2 100%); }
+.keytop-row--step-3 { --block-bg: #4ADE80; --block-tint: #F0FDF4; --block-accent: #16A34A; --block-shadow: #15803D; --block-selected-grad: linear-gradient(135deg, #15803D 0%, #168A42 100%); }
+.keytop-row--step-4 { --block-bg: #2DD4BF; --block-tint: #F0FDFA; --block-accent: #0D9488; --block-shadow: #0F766E; --block-selected-grad: linear-gradient(135deg, #0F766E 0%, #0D857B 100%); }
+.keytop-row--step-5 { --block-bg: #FBBF24; --block-tint: #FFFBEB; --block-accent: #B45309; --block-shadow: #92400E; --block-selected-grad: linear-gradient(135deg, #B45309 0%, #C75D0A 100%); }
+.keytop-row--step-6 { --block-bg: #FB923C; --block-tint: #FFF7ED; --block-accent: #EA580C; --block-shadow: #C2410C; --block-selected-grad: linear-gradient(135deg, #C2410C 0%, #D94E0F 100%); }
+.keytop-row--step-7 { --block-bg: #A78BFA; --block-tint: #F5F3FF; --block-accent: #7C3AED; --block-shadow: #6D28D9; --block-selected-grad: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%); }
+.keytop-row--step-8 { --block-bg: #FB7185; --block-tint: #FFF1F2; --block-accent: #E11D48; --block-shadow: #BE123C; --block-selected-grad: linear-gradient(135deg, #BE123C 0%, #E11D48 100%); }
+
+/* 左カラム：全8段の左右端を1直線に揃える */
+.keytop-row--step-1,
+.keytop-row--step-2,
+.keytop-row--step-3,
+.keytop-row--step-4,
+.keytop-row--step-5,
+.keytop-row--step-6,
+.keytop-row--step-7,
+.keytop-row--step-8 { width: 100%; }
+
+.keytop-row {
+    position: relative;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 4px 5px 6px 5px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, opacity var(--dur-instant) ease;
+}
+
+.keytop-row-cap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85);
+}
+
+.keytop-row--cleared {
+    background: var(--block-bg);
+    box-shadow: 0 4px 0 var(--block-shadow);
+}
+.keytop-row--cleared .keytop-row-cap {
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--block-tint) 100%);
+}
+
+.keytop-row--next {
+    background: var(--block-bg);
+    box-shadow: 0 4px 0 var(--block-shadow);
+}
+
+.keytop-row--played {
+    background: var(--block-tint);
+    border: 2px solid var(--block-bg);
+    padding: 3px 4px 4px 4px;
+    box-shadow: 0 3px 0 rgba(215, 185, 137, 0.55);
+}
+
+.keytop-row--blueprint {
+    background: rgba(255, 252, 244, 0.9);
+    border: 2px dashed #D7B989;
+    padding: 3px 4px 4px 4px;
+    box-shadow: 0 3px 0 rgba(215, 185, 137, 0.42);
+}
+
+.keytop-row:hover:not(.keytop-row--selected) {
+    transform: translateY(-1px);
+}
+.keytop-row:hover:not(.keytop-row--selected) .keytop-row-cap {
+    background: var(--block-tint);
+}
+
+.keytop-row--selected {
+    background: var(--block-bg) !important;
+    border: none !important;
+    padding: 4px 5px 6px 5px !important;
+    box-shadow: 0 0 0 4px #FACC15, 0 0 18px rgba(250, 204, 21, 0.72), 0 5px 0 var(--block-shadow) !important;
+    transform: none;
+    z-index: 3;
+}
+.keytop-row--selected .keytop-row-cap {
+    background: var(--block-selected-grad) !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.keytop-row--selected .keytop-row-title {
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+}
+.keytop-row--selected .keytop-row-floor {
+    background: #FFFFFF !important;
+    color: var(--block-accent) !important;
+    border: none !important;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.14);
+}
+.keytop-row--selected .keytop-row-icon {
+    background: #FFFFFF;
+    border-radius: 9px;
+    padding: 2px;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.12);
+}
+
+.keytop-row--dimmed {
+    opacity: 0.42;
+}
+.keytop-row--dimmed.keytop-row--selected {
+    opacity: 1;
+}
+
+.keytop-row-floor {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+    background: var(--block-accent);
+    color: #FFFFFF;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+
+.keytop-row--blueprint:not(.keytop-row--selected) .keytop-row-floor {
+    background: var(--block-tint);
+    color: var(--block-accent);
+    border: 1.5px solid var(--block-bg);
+    box-shadow: none;
+}
+
+.keytop-row-icon {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.keytop-row-icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.keytop-row-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #1E293B;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.keytop-row-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.keytop-row-badge--selected {
+    background: #FEF08A;
+    color: #451A03;
+    border: 1.5px solid #FFFFFF;
+    box-shadow: 0 2px 0 rgba(161, 98, 7, 0.35);
+}
+
+.keytop-row-badge--cleared {
+    background: #FEF08A;
+    border: 1.5px solid #EAB308;
+    color: #451A03;
+}
+
+.keytop-row-badge--next {
+    background: #FEF08A;
+    border: 1.5px solid #CA8A04;
+    color: #451A03;
+}
+
+.keytop-row-badge--played {
+    background: #E0F2FE;
+    border: 1.5px solid #7DD3FC;
+    color: #0369A1;
+}
+
+.keytop-row-badge--perfect {
+    background: #FEF08A;
+    border: 1.5px solid #D97706;
+    color: #451A03;
+}
+
+.tower-ground-mini {
+    width: 100%;
+    height: 24px;
+    border-radius: 14px 14px 10px 10px;
+    background: linear-gradient(180deg, #86EFAC 0%, #4ADE80 100%);
+    border: 2.5px solid #22C55E;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 4px 0 #15803D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #14532D;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* 右カラム：選択中ステップ詳細 ＋ これまでクリアしたところ */
+.tower-detail-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.step-detail-card {
+    background: #FFFFFF;
+    border-radius: 26px;
+    border: 3px solid #EAD5B0;
+    box-shadow: 0 7px 0 rgba(223, 198, 160, 0.65), 0 14px 28px rgba(30, 41, 59, 0.08);
+    overflow: hidden;
+}
+
+.step-detail-banner {
+    position: relative;
+    padding: 18px 22px;
+    background: var(--detail-grad, linear-gradient(135deg, #0284C7 0%, #38BDF8 100%));
+    border-bottom: 4px solid var(--detail-border, #0369A1);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    overflow: hidden;
+}
+
+.step-detail-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2px);
+    background-size: 18px 18px;
+    pointer-events: none;
+}
+
+.step-detail-banner-left {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.step-detail-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.step-detail-zone-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.24);
+    border: 1.5px solid rgba(255, 255, 255, 0.6);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.step-detail-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: #FEF08A;
+    border: 1.5px solid #FFFFFF;
+    color: #451A03;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 2px 0 rgba(161, 98, 7, 0.35);
+}
+
+.step-detail-title {
+    margin: 0;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 800;
+    color: #FFFFFF;
+    text-shadow: 0 2px 0 rgba(15, 23, 42, 0.26);
+    line-height: 1.2;
+}
+
+.step-detail-icon-wrap {
+    position: relative;
+    z-index: 1;
+    width: 66px;
+    height: 66px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 5px 0 rgba(15, 23, 42, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.step-detail-icon-wrap svg {
+    width: 40px;
+    height: 40px;
+}
+
+.step-detail-body {
+    padding: 20px 22px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.step-detail-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.step-detail-desc {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #1E293B;
+}
+
+.step-detail-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: #FFF8E7;
+    border: 2px solid #ECC98E;
+}
+
+.detail-chip-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 11px;
+    border-radius: 11px;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-size: 18px;
+    font-weight: 800;
+    border: 2px solid #DFC6A0;
+    border-bottom: 5px solid #CFAF80;
+}
+
+.detail-chip-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: var(--detail-tile-bg, #0284C7);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 4px 0 var(--detail-border, #0369A1);
+}
+
+.detail-chip-op {
+    font-size: 18px;
+    font-weight: 800;
+    color: #B45309;
+}
+
+.step-detail-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 60px;
+    padding: 14px 26px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #0EA5E9 0%, #0277BD 100%);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 6px 0 #035388, 0 10px 18px rgba(2, 119, 189, 0.24);
+    transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, filter var(--dur-instant) ease;
+}
+
+.step-detail-cta:hover {
+    filter: brightness(1.04);
+}
+.step-detail-cta:active {
+    transform: translateY(3px);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 3px 0 #035388;
+}
+
+/* 右カラム上段：4種あしあと達成バー */
+.step-achieve-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+}
+
+.achieve-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 4px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.achieve-pill--on.achieve-pill--play {
+    background: #E0F2FE;
+    border: 2px solid #38BDF8;
+    color: #0369A1;
+}
+
+.achieve-pill--on.achieve-pill--clear {
+    background: #DCFCE7;
+    border: 2px solid #22C55E;
+    color: #166534;
+}
+
+.achieve-pill--on.achieve-pill--all {
+    background: #EDE9FE;
+    border: 2px solid #8B5CF6;
+    color: #5B21B6;
+}
+
+.achieve-pill--on.achieve-pill--perfect {
+    background: #FEF9C3;
+    border: 2px solid #EAB308;
+    color: #451A03;
+}
+
+.achieve-pill--off {
+    background: #FFFBF0;
+    border: 1.5px dashed #DFC6A0;
+    color: #9A8463;
+}
+
+.achieve-pill--off svg {
+    opacity: 0.35;
+    filter: grayscale(1);
+}
+
+/* これまで クリアしたところ（4種あしあとスタンプ帳カード） */
+.cleared-summary-card {
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 2.5px solid #EAD5B0;
+    padding: 15px 18px 16px 18px;
+    box-shadow: 0 6px 0 rgba(223, 198, 160, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cleared-summary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cleared-summary-counts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cleared-summary-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #1E293B;
+}
+
+.cleared-summary-count {
+    font-size: 12px;
+    font-weight: 800;
+    color: #166534;
+    background: #DCFCE7;
+    border: 1.5px solid #22C55E;
+    border-radius: 9999px;
+    padding: 2px 10px;
+}
+
+.cleared-summary-count--gold {
+    color: #451A03;
+    background: #FEF08A;
+    border-color: #EAB308;
+}
+
+.cleared-medal-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.medal-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 76px;
+    padding: 7px 4px;
+    border-radius: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
+}
+
+.medal-slot:hover {
+    transform: translateY(-2px);
+}
+
+.medal-slot--perfect {
+    background: linear-gradient(180deg, #FEFCE8 0%, #FEF08A 100%);
+    border: 2.5px solid #EAB308;
+    box-shadow: 0 3px 0 #CA8A04;
+    color: #451A03;
+}
+
+.medal-slot--cleared {
+    background: var(--slot-tint, #F0FDF4);
+    border: 2.5px solid var(--slot-bg, #4ADE80);
+    box-shadow: 0 3px 0 var(--slot-shadow, #15803D);
+    color: #1E293B;
+}
+
+.medal-slot--played {
+    background: #F0F9FF;
+    border: 2px solid #7DD3FC;
+    box-shadow: 0 2px 0 rgba(2, 132, 199, 0.25);
+    color: #0369A1;
+}
+
+.medal-slot--empty {
+    background: #FFFBF0;
+    border: 2px dashed #DFC6A0;
+    color: #7C6545;
+}
+
+.medal-slot--selected {
+    box-shadow: 0 0 0 3px #FACC15, 0 3px 0 rgba(202, 138, 4, 0.45) !important;
+}
+
+.medal-slot-floor {
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    line-height: 1.1;
+}
+
+.medal-pips {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+.medal-pip {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(15, 23, 42, 0.14);
+    background: #E2E8F0;
+    display: inline-block;
+}
+
+.medal-pip--play.on { background: #0EA5E9; border-color: #0369A1; }
+.medal-pip--clear.on { background: #22C55E; border-color: #15803D; }
+.medal-pip--all.on { background: #8B5CF6; border-color: #5B21B6; }
+.medal-pip--perfect.on { background: #FACC15; border-color: #A16207; }
+
+.medal-slot-name {
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.medal-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding-top: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #5C4321;
+}
+
+.medal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+/* モバイル（768px以下）：詳細→タワー→スタンプ帳の自然順 */
+@media (max-width: 768px) {
+    .tower-workspace {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 12px 12px 26px 12px;
+    }
+
+    .tower-detail-col {
+        display: contents;
+    }
+
+    .step-detail-card {
+        order: 1;
+    }
+
+    .tower-selector-panel {
+        order: 2;
+        padding: 12px 10px 14px 10px;
+    }
+
+    .cleared-summary-card {
+        order: 3;
+    }
+
+    .keytop-row {
+        width: 100% !important;
+    }
+
+    .keytop-row--selected {
+        transform: none;
+    }
+
+    .step-detail-banner {
+        padding: 15px 16px;
+    }
+
+    .step-detail-icon-wrap {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+    }
+
+    .step-detail-icon-wrap svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    .step-detail-body {
+        padding: 16px 16px 18px 16px;
+    }
+
+    .step-achieve-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cleared-medal-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .medal-slot {
+        min-height: 68px;
+        padding: 6px 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .keytop-row,
+    .medal-slot,
+    .step-detail-cta {
+        transition: none !important;
+    }
+    .keytop-row:hover,
+    .medal-slot:hover {
+        transform: none !important;
+    }
+}
+
+/* =====================================================================
+   11. 全8アプリ共通 表紙バナー・タイル色・シームレス枠（キーボードへのみち）
+   ===================================================================== */
+.tower-card-banner--step-1 { background: linear-gradient(135deg, #0277BD 0%, #38BDF8 100%) !important; border-bottom-color: #0369A1 !important; }
+.tower-card-banner--step-2 { background: linear-gradient(135deg, #0E7490 0%, #22D3EE 100%) !important; border-bottom-color: #155E75 !important; }
+.tower-card-banner--step-3 { background: linear-gradient(135deg, #15803D 0%, #22C55E 100%) !important; border-bottom-color: #166534 !important; }
+.tower-card-banner--step-4 { background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%) !important; border-bottom-color: #115E59 !important; }
+.tower-card-banner--step-5 { background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%) !important; border-bottom-color: #92400E !important; }
+.tower-card-banner--step-6 { background: linear-gradient(135deg, #EA580C 0%, #FB923C 100%) !important; border-bottom-color: #9A3412 !important; }
+.tower-card-banner--step-7 { background: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%) !important; border-bottom-color: #5B21B6 !important; }
+.tower-card-banner--step-8 { background: linear-gradient(135deg, #E11D48 0%, #FB7185 55%, #FB923C 100%) !important; border-bottom-color: #BE123C !important; }
+
+.kana-tile-preview--step-1 { background: linear-gradient(180deg, #38BDF8 0%, #0277BD 100%) !important; box-shadow: 0 5px 0 #035388 !important; }
+.kana-tile-preview--step-2 { background: linear-gradient(180deg, #22D3EE 0%, #0E7490 100%) !important; box-shadow: 0 5px 0 #155E75 !important; }
+.kana-tile-preview--step-3 { background: linear-gradient(180deg, #4ADE80 0%, #15803D 100%) !important; box-shadow: 0 5px 0 #14532D !important; }
+.kana-tile-preview--step-4 { background: linear-gradient(180deg, #2DD4BF 0%, #0F766E 100%) !important; box-shadow: 0 5px 0 #115E59 !important; }
+.kana-tile-preview--step-5 { background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%) !important; box-shadow: 0 5px 0 #92400E !important; }
+.kana-tile-preview--step-6 { background: linear-gradient(180deg, #FB923C 0%, #EA580C 100%) !important; box-shadow: 0 5px 0 #9A3412 !important; }
+.kana-tile-preview--step-7 { background: linear-gradient(180deg, #A78BFA 0%, #6D28D9 100%) !important; box-shadow: 0 5px 0 #4C1D95 !important; }
+.kana-tile-preview--step-8 { background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%) !important; box-shadow: 0 5px 0 #9F1239 !important; }
+
+/* .container 内スタート画面用のシームレス表紙バナー */
+.container.tower-container {
+    overflow: hidden;
+    border-radius: 28px;
+    border: 3px solid #EAD5B0;
+    box-shadow: 0 8px 0 rgba(223, 198, 160, 0.7), 0 16px 32px rgba(30, 41, 59, 0.08);
+    position: relative;
+    z-index: 2;
+}
+
+.tower-inline-banner {
+    width: calc(100% + 50px);
+    margin: -25px -25px 18px -25px;
+    border-radius: 24px 24px 0 0;
+}
+
+@media (max-width: 480px) {
+    .tower-inline-banner {
+        width: calc(100% + 30px);
+        margin: -15px -15px 16px -15px;
+    }
+}
+
+.tower-cover-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.tower-result-hero--compact {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto 14px auto;
+}
