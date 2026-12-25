@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>アルファベット・クエスト</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="js/common.js"></script>
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            touch-action: manipulation;
+        }
+        
+        /* ゲーム操作部 */
+        .question-area { margin: 15px 0; text-align: center; min-height: 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .speaker-btn { 
+            min-width: 128px; height: 64px; padding: 0 24px; border-radius: 9999px; background: var(--primary); 
+            color: #FFFFFF; font-family: inherit; font-size: 18px; font-weight: 800; gap: 8px;
+            border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 0 5px 0 var(--primary-hover); transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease; margin-bottom: 10px;
+        }
+        .speaker-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--primary-hover); }
+        .speaker-icon { display: inline-flex; align-items: center; justify-content: center; color: white; }
+
+        #reading-display { 
+            font-size: 24px; font-weight: bold; color: #555; height: 38px; 
+            margin-top: 3px; background: #fff; padding: 4px 20px; border-radius: 30px;
+            display: inline-block; min-width: 120px; border: 2px solid #eee;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* 4択グリッド */
+        .choices-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; max-width: 420px; padding: 0 5px; margin: 0 auto; }
+        .choice-card { 
+            background: white; border: 3px solid #eee; border-radius: 16px; padding: 22px 0;
+            font-size: 34px; font-weight: 800; color: #444; cursor: pointer; transition: 0.15s;
+            text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        /* モバイルでのタップ感(アクティブ状態) */
+        .choice-card:active { transform: scale(0.95); border-color: var(--primary); }
+        .choice-card.correct { background: var(--success); color: white; border-color: var(--success); animation: pop 0.3s forwards; }
+        .choice-card.wrong { background: var(--miss); color: white; border-color: var(--miss); }
+
+        @keyframes pop { 50% { transform: scale(1.08); } }
+        
+        #status-msg { font-size: 18px; font-weight: bold; color: #7f8c8d; margin-top: 12px; height: 24px; text-align: center; }
+
+        /* リザルト画面・分析パーツ */
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            border: 2px solid #e1e8ed;
+            width: 100%;
+            max-width: 450px;
+            margin: 15px auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        /* アプリ別テーマカラー（A-Z = Blue） */
+        .collection-container {
+            background: #eff6ff !important;
+            border: 2px solid #bfdbfe;
+            box-shadow: none !important;
+        }
+        .chart-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 15px 0;
+        }
+        /* CSSドーナツ円グラフ */
+        .donut-chart {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) 0% 0%, #ffeaa7 0% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05), 0 4px 10px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+        }
+        .donut-chart::before {
+            content: "";
+            position: absolute;
+            width: 95px;
+            height: 95px;
+            background: white;
+            border-radius: 50%;
+        }
+        .donut-center-text {
+            position: absolute;
+            font-size: 26px;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            line-height: 1.1;
+        }
+        .donut-center-text span {
+            font-size: 11px;
+            color: #7f8c8d;
+            display: block;
+            margin-top: 2px;
+        }
+        .legend-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            font-size: 13px;
+            font-weight: bold;
+            color: #555;
+            border-top: 1px dashed #eee;
+            padding-top: 10px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+        .legend-color.ok { background-color: var(--success); }
+        .legend-color.retry { background-color: #ffeaa7; }
+
+        /* にがてなもじ（えらびなおしたもじ）エリア */
+        .weak-letters-container {
+            margin-top: 15px;
+            text-align: center;
+            width: 100%;
+        }
+        .weak-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+        .weak-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+        .weak-slot {
+            width: 32px;
+            height: 40px;
+            background: #fff;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+            position: relative;
+        }
+        .weak-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: var(--miss);
+            color: white;
+            font-size: 9px;
+            border-radius: 10px;
+            padding: 1px 4px;
+            font-weight: bold;
+        }
+        .perfect-badge {
+            font-size: 40px;
+            margin: 10px 0;
+            animation: bounce 0.5s 2 alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-8px); }
+        }
+
+        /* スマホ縦画面での微調整 (メディアクエリ) */
+        @media (max-width: 480px) {
+            .setting-selector { margin-bottom: 20px; padding: 4px; }
+            
+            .char-slot { 
+                width: calc((100vw - 60px) / 13); /* 画面幅に合わせて自動縮小 */
+                max-width: 26px; 
+                height: 32px; 
+                font-size: 11px; 
+                border-width: 1.5px;
+            }
+            .collection-container { padding: 8px; border-radius: 15px; }
+            .layout-switch-btn { padding: 4px 8px; font-size: 10px; }
+            
+            .question-area { min-height: 110px; margin: 10px 0; }
+            .speaker-btn { width: 70px; height: 70px; margin-bottom: 5px; }
+            .speaker-icon { font-size: 32px; }
+            #reading-display { font-size: 20px; height: 32px; padding: 2px 15px; min-width: 100px; }
+            
+            .choices-grid { gap: 10px; }
+            .choice-card { padding: 16px 0; font-size: 30px; border-radius: 12px; border-width: 2px; }
+            #status-msg { font-size: 16px; margin-top: 8px; }
+            
+            .result-card { padding: 15px; }
+            .donut-chart { width: 120px; height: 120px; }
+            .donut-chart::before { width: 80px; height: 80px; }
+            .donut-center-text { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="start-screen" class="screen screen-active">
+            <div class="start-hero">
+                <h1 class="main-title" style="margin: 4px 0 0 0;">アルファベット A-Z</h1>
+                <div class="start-preview" aria-label="おとをきいて もじをえらぶ">
+                    <span class="preview-chip"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>おと</span></span>
+                    <span class="preview-op" aria-hidden="true">→</span>
+                    <span class="preview-chip">A</span>
+                    <span class="preview-chip">B</span>
+                    <span class="preview-chip">C</span>
+                    <span class="preview-chip">D</span>
+                </div>
+                <button class="start-primary-btn" onclick="initGame()">はじめる</button>
+                <div class="settings-summary-bar">
+                    <span class="settings-summary-text" id="settings-summary">にほんご ・ 26もん</span>
+                    <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せってい をかえる</button>
+                </div>
+                <div class="settings-collapsible hidden" id="settings-panel">
+                    <div class="settings-card" style="text-align: left; max-width: none;">
+                        <div class="settings-row">
+                            <span class="settings-label">こえの しゅるい</span>
+                            <div class="toggle-group">
+                                <button id="mode-kana" class="toggle-item active" onclick="setVoiceMode('kana')">にほんご</button>
+                                <button id="mode-native" class="toggle-item" onclick="setVoiceMode('native')">ネイティブ（えいご）</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-row">
+                            <span class="settings-label">もんだいの かず</span>
+                            <div class="toggle-group">
+                                <button id="q-5" class="toggle-item" onclick="setQuestionCount(5)">5もん</button>
+                                <button id="q-10" class="toggle-item" onclick="setQuestionCount(10)">10もん</button>
+                                <button id="q-all" class="toggle-item active" onclick="setQuestionCount(26)">ぜんぶ (26もん)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <div id="q-counter">もんだい: 1 / 26</div>
+                <div id="score-counter">1かいで OK: 0</div>
+                <button type="button" class="game-quit-btn" onclick="Navigation.showQuitModal(() => goHome())">おわる</button>
+            </div>
+
+            <div class="question-area">
+                <button class="speaker-btn" id="speakerBtn" onclick="playCurrentTarget()">
+                    <span class="speaker-icon" aria-hidden="true">
+                        <svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    </span>
+                    <span>きく</span>
+                </button>
+                <div id="reading-display">？</div>
+            </div>
+
+            <div class="choices-grid" id="choicesGrid"></div>
+            <div id="status-msg"></div>
+
+            <div class="collection-container" id="collectionContainer">
+                <div class="collection-header">
+                    <div style="font-size: 11px; color: var(--text-sub); font-weight: bold; letter-spacing: 0.5px;">こたえたアルファベット</div>
+                    <div>
+                        <button id="layoutHideBtn" class="layout-switch-btn" onclick="switchMapLayout('hide')">かくす</button>
+                        <button id="layoutAbcBtn" class="layout-switch-btn active" onclick="switchMapLayout('abc')">ABC</button>
+                        <button id="layoutKbdBtn" class="layout-switch-btn" onclick="switchMapLayout('keyboard')">キーボード</button>
+                    </div>
+                </div>
+                <div class="collection-grid" id="collectionGrid"></div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <h2 class="result-title" style="font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 20px;">けっか</h2>
+            <div id="result-content" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+            <div class="btn-action-group" style="margin-top: 20px;">
+                <button class="btn-pop btn-pop-success" style="font-size: 20px; padding: 14px 45px; margin-right: 10px;" onclick="initGame()">もういちど</button>
+                <button class="btn-pop btn-pop-gray" style="font-size: 20px; padding: 14px 45px;" onclick="goHome()">せっていへ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const charData = {
+            'A': { read: 'えー', finger: 'pinky-l', fill: 'fill-a' },
+            'B': { read: 'びー', finger: 'index-l' },
+            'C': { read: 'しー', finger: 'middle-l' },
+            'D': { read: 'でー', finger: 'middle-l' },
+            'E': { read: 'いー', finger: 'middle-l', fill: 'fill-e' },
+            'F': { read: 'えふ', finger: 'index-l' },
+            'G': { read: 'じー', finger: 'index-l' },
+            'H': { read: 'えいち', finger: 'index-r' },
+            'I': { read: 'あい', finger: 'middle-r', fill: 'fill-i' },
+            'J': { read: 'じぇー', finger: 'index-r' },
+            'K': { read: 'けー', finger: 'middle-r' },
+            'L': { read: 'える', finger: 'ring-r' },
+            'M': { read: 'えむ', finger: 'index-r' },
+            'N': { read: 'えぬ', finger: 'index-r' },
+            'O': { read: 'おー', finger: 'ring-r', fill: 'fill-o' },
+            'P': { read: 'ぴー', finger: 'pinky-r' },
+            'Q': { read: 'きゅー', finger: 'pinky-l' },
+            'R': { read: 'あーる', finger: 'index-l' },
+            'S': { read: 'えす', finger: 'ring-l' },
+            'T': { read: 'てぃー', finger: 'index-l' },
+            'U': { read: 'ゆー', finger: 'index-r', fill: 'fill-u' },
+            'V': { read: 'ぶい', finger: 'index-l' },
+            'W': { read: 'だぶりゅー', finger: 'ring-l' },
+            'X': { read: 'えっくす', finger: 'ring-l' },
+            'Y': { read: 'わい', finger: 'index-r' },
+            'Z': { read: 'ぜっと', finger: 'pinky-l' }
+        };
+
+        const kbdRows = [
+            ["Q","W","E","R","T","Y","U","I","O","P"],
+            ["A","S","D","F","G","H","J","K","L"],
+            ["Z","X","C","V","B","N","M"]
+        ];
+
+        const alphaKeys = Object.keys(charData);
+        let cleared = new Set(); // 永続的な全体のクリア記録
+        let sessionCleared = new Set(); // 今プレイ中のクリア記録
+        
+        let currentTarget = "";
+        
+        // localStorageから初期ボイスモードを読み込む
+        let voiceMode = SettingsManager.get('voiceMode') === 'en' ? 'native' : 'kana';
+        let currentLayout = 'abc';
+        
+        // プレイ中の統計用変数
+        let totalQuestions = 26; // 今回の最大問題数
+        let currentQuestionsList = []; // 出題配列
+        let currentQuestionIndex = 0; // 今何問目か
+        let firstTryCorrectCount = 0; // 一発正解数
+        let currentTargetMistakes = 0; // 現在の問題のミスカウント
+        let mistakesMap = {}; // 間違えたアルファベットの回数をカウント
+
+        function updateSettingsSummary() {
+            const el = document.getElementById('settings-summary');
+            if (!el) return;
+            const voiceLabel = voiceMode === 'native' ? 'えいご' : 'にほんご';
+            const qLabel = totalQuestions === 26 ? 'ぜんぶ (26もん)' : `${totalQuestions}もん`;
+            el.textContent = `${voiceLabel} ・ ${qLabel}`;
+        }
+
+        function setVoiceMode(mode, shouldSpeak = true) {
+            voiceMode = mode;
+            document.getElementById('mode-native').classList.toggle('active', mode === 'native');
+            document.getElementById('mode-kana').classList.toggle('active', mode === 'kana');
+            
+            // 共通設定に反映
+            SettingsManager.set('voiceMode', mode === 'native' ? 'en' : 'ja');
+            updateSettingsSummary();
+            if (shouldSpeak) {
+                SpeechManager.unlock();
+                SpeechManager.speak(mode === 'native' ? "Ready" : "スタート");
+            }
+        }
+
+        // もんだい数を選択する
+        function setQuestionCount(count) {
+            totalQuestions = count;
+            document.getElementById('q-5').classList.toggle('active', count === 5);
+            document.getElementById('q-10').classList.toggle('active', count === 10);
+            document.getElementById('q-all').classList.toggle('active', count === 26);
+            updateSettingsSummary();
+            SpeechManager.unlock();
+        }
+
+        function switchMapLayout(layout, shouldSave = true) {
+            currentLayout = layout;
+            const container = document.getElementById('collectionContainer');
+            
+            document.getElementById('layoutHideBtn').classList.toggle('active', layout === 'hide');
+            document.getElementById('layoutAbcBtn').classList.toggle('active', layout === 'abc');
+            document.getElementById('layoutKbdBtn').classList.toggle('active', layout === 'keyboard');
+            
+            if (layout === 'hide') {
+                container.classList.add('map-hidden');
+            } else {
+                container.classList.remove('map-hidden');
+                renderCollectionMap();
+            }
+            if (shouldSave) {
+                SettingsManager.setMapLayout('abc_b', layout);
+            }
+        }
+
+        function createSlot(c) {
+            const s = document.createElement('div');
+            const data = charData[c];
+            // 全体または今セッションでクリアされたら点灯
+            const isActive = cleared.has(c) || sessionCleared.has(c);
+            s.className = `char-slot f-${data.finger} ${isActive ? 'active' : ''} ${data.fill || ''}`;
+            s.textContent = c;
+            return s;
+        }
+
+        function renderCollectionMap() {
+            if (currentLayout === 'hide') return;
+            const grid = document.getElementById('collectionGrid');
+            grid.innerHTML = "";
+            
+            if (currentLayout === 'abc') {
+                const row = document.createElement('div'); row.className = 'kbd-row';
+                alphaKeys.forEach(c => {
+                    row.appendChild(createSlot(c));
+                    if(c === 'M') { grid.appendChild(row.cloneNode(true)); row.innerHTML = ""; }
+                });
+                grid.appendChild(row);
+            } else {
+                kbdRows.forEach(rowArr => {
+                    const rowDiv = document.createElement('div'); rowDiv.className = 'kbd-row';
+                    rowArr.forEach(c => { rowDiv.appendChild(createSlot(c)); });
+                    grid.appendChild(rowDiv);
+                });
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('screen-active'));
+            document.getElementById(screenId).classList.add('screen-active');
+        }
+
+        function goHome() {
+            SpeechManager.cancel();
+            showScreen('start-screen');
+        }
+
+        function initGame() {
+            SpeechManager.unlock();
+            
+            // プレイデータ初期化
+            sessionCleared.clear();
+            currentQuestionIndex = 0;
+            firstTryCorrectCount = 0;
+            mistakesMap = {};
+            
+            // ランダムに問題を選び出す
+            const shuffled = [...alphaKeys].sort(() => Math.random() - 0.5);
+            currentQuestionsList = shuffled.slice(0, Math.min(totalQuestions, alphaKeys.length));
+            totalQuestions = currentQuestionsList.length; // 念のため実際のリストの長さで合わせる
+
+            showScreen('game-screen');
+            renderCollectionMap();
+            nextQuestion();
+        }
+
+        function playCurrentTarget() {
+            if (!currentTarget) return;
+            if (!SoundController.isEnabled()) {
+                const notice = document.querySelector('#game-screen .sound-off-notice');
+                if (notice) {
+                    const btn = notice.querySelector('.inline-notice-action');
+                    if (btn) btn.focus();
+                }
+                return;
+            }
+            SpeechManager.unlock();
+            
+            if (voiceMode === 'native') {
+                SpeechManager.speak(currentTarget, 'en');
+            } else {
+                SpeechManager.speak(charData[currentTarget].read, 'ja');
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex >= currentQuestionsList.length) {
+                return showResult();
+            }
+
+            document.getElementById('status-msg').textContent = "";
+            currentTarget = currentQuestionsList[currentQuestionIndex];
+            currentTargetMistakes = 0;
+            
+            document.getElementById('q-counter').innerText = `もんだい: ${currentQuestionIndex + 1} / ${totalQuestions}`;
+            document.getElementById('score-counter').innerText = `1かいで OK: ${firstTryCorrectCount}`;
+            document.getElementById('reading-display').textContent = charData[currentTarget].read;
+            
+            let choices = [currentTarget];
+            while(choices.length < 4) {
+                let randomChar = alphaKeys[Math.floor(Math.random() * alphaKeys.length)];
+                if(!choices.includes(randomChar)) choices.push(randomChar);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            const grid = document.getElementById('choicesGrid');
+            grid.innerHTML = "";
+            choices.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'choice-card';
+                card.textContent = c;
+                
+                let answered = false;
+                const handleAnswer = (e) => {
+                    e.preventDefault();
+                    if (answered) return;
+                    answered = true;
+                    checkAnswer(c, card);
+                };
+                card.addEventListener('touchend', handleAnswer, { passive: false });
+                card.addEventListener('click', handleAnswer);
+                grid.appendChild(card);
+            });
+
+            setTimeout(playCurrentTarget, 400);
+        }
+
+        function checkAnswer(selected, element) {
+            SpeechManager.unlock();
+            if (selected === currentTarget) {
+                element.classList.add('correct');
+                
+                // 初回正解数をカウント
+                if (currentTargetMistakes === 0) {
+                    firstTryCorrectCount++;
+                }
+                
+                cleared.add(currentTarget);
+                sessionCleared.add(currentTarget);
+                renderCollectionMap();
+                
+                document.getElementById('status-msg').textContent = "すごい！";
+                AudioManager.play('ok');
+                
+                currentQuestionIndex++;
+                setTimeout(nextQuestion, 1200);
+            } else {
+                element.classList.add('wrong');
+                currentTargetMistakes++;
+                
+                // 苦手な文字のミス回数を記録
+                mistakesMap[currentTarget] = (mistakesMap[currentTarget] || 0) + 1;
+                
+                document.getElementById('status-msg').textContent = "えらびなおそう!";
+                AudioManager.play('ng');
+                setTimeout(() => {
+                    element.classList.remove('wrong');
+                }, 600);
+            }
+        }
+
+        function showResult() {
+            const resScreen = document.getElementById('result-screen');
+            const resContent = document.getElementById('result-content');
+            showScreen('result-screen');
+            
+            // 一発正解率（できた％）を計算
+            const firstTryPercent = Math.round((firstTryCorrectCount / totalQuestions) * 100);
+            const retryPercent = 100 - firstTryPercent;
+            const retryCount = totalQuestions - firstTryCorrectCount;
+
+            // にがてな文字（えらびなおしが多かった順にソート）
+            const sortedMistakes = Object.entries(mistakesMap).sort((a, b) => b[1] - a[1]);
+            
+            let weakLettersHTML = "";
+            if (sortedMistakes.length > 0) {
+                weakLettersHTML = `
+                    <div class="weak-letters-container">
+                        <div class="weak-title">⭐ このもじを たしかめておいてね！</div>
+                        <div class="weak-grid">
+                `;
+                sortedMistakes.forEach(([char, count]) => {
+                    const data = charData[char];
+                    weakLettersHTML += `
+                        <div class="weak-slot f-${data.finger}">
+                            ${char}
+                            <span class="weak-badge">${count}</span>
+                        </div>
+                    `;
+                });
+                weakLettersHTML += `
+                        </div>
+                    </div>
+                `;
+            } else {
+                // ノーミスの場合
+                weakLettersHTML = `
+                    <div class="perfect-badge">👑</div>
+                    <p style="font-size: 16px; font-weight: bold; color: var(--gold); margin-top: 5px;">ぜんぶ いっぱつで できたよ！パーフェクト！</p>
+                `;
+                AudioManager.play('perfect');
+            }
+
+            resContent.innerHTML = `
+                <div class="main-title" style="color:var(--gold); margin-bottom:10px;">できたよ！</div>
+                
+                <div class="result-card">
+                    <div class="chart-section">
+                        <!-- CSSドーナツ円グラフ -->
+                        <div class="donut-chart" id="resultChart">
+                            <div class="donut-center-text">
+                                ${firstTryPercent}%
+                                <span>いっぱつせいかい</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 凡例 -->
+                        <div class="legend-container">
+                            <div class="legend-item">
+                                <span class="legend-color ok"></span>
+                                <span>できた: ${firstTryCorrectCount}もん</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color retry"></span>
+                                <span>えらびなおし: ${retryCount}もん</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${weakLettersHTML}
+                </div>
+            `;
+
+            // ドーナツグラフのConic Gradientを設定
+            const resultChart = document.getElementById('resultChart');
+            if (resultChart) {
+                // もしパーフェクト（100%）なら全体をsuccess色に、そうでなければ比率分
+                resultChart.style.background = `conic-gradient(var(--success) 0% ${firstTryPercent}%, #ffeaa7 ${firstTryPercent}% 100%)`;
+            }
+
+            if (sortedMistakes.length > 0) {
+                AudioManager.play('clear');
+            }
+            const progressInfo = ProgressManager.markCleared('abc_b');
+            CelebrationManager.celebrate(progressInfo);
+            AppShell.mountResultNav('#result-screen', 'abc_b');
+        }
+
+        // 初期設定の読み込み
+        window.addEventListener('DOMContentLoaded', () => {
+            AppShell.init('abc_b', {
+                isPlaying: () => document.getElementById('game-screen').classList.contains('screen-active'),
+                hasProgress: () => currentQuestionIndex > 0
+            });
+            AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
+            AppShell.mountSoundNotice('#start-screen .start-primary-btn', 'いま おとが OFF です。おとを きいて あそぶ ステップだよ！');
+            AppShell.mountSoundNotice('#game-screen .question-area', 'いま おとが OFF です。おとを きいて こたえてね！');
+            const mode = SettingsManager.get('voiceMode') === 'en' ? 'native' : 'kana';
+            setVoiceMode(mode, false);
+            switchMapLayout(SettingsManager.getMapLayout('abc_b', 'abc'), false);
+        });
+    </script>
+</body>
+</html>

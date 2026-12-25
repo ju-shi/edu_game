@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>もじあつめ ローマ字パズル</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <script src="js/common.js"></script>
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Kosugi Maru', sans-serif;
+      background: var(--bg-color);
+      user-select: none;
+      -webkit-user-select: none;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .bubble-float { animation: none; }
+    .bubble-float:nth-child(even) { animation: none; }
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.2s ease-out forwards; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(217, 119, 6, 0); }
+    }
+    .next-target-pulse {
+      animation: pulseGlow 1.2s 3;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.35);
+      border-color: #d97706 !important;
+      background-color: #fef3c7 !important;
+      color: #b45309 !important;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .shake-anim { animation: shake 0.2s ease-in-out 2; }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      background-color: #86efac;
+      padding: 6px;
+      border-radius: 1.5rem;
+      border: 4px solid #4ade80;
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.08);
+      position: relative;
+    }
+    .map-cell {
+      background-color: #bbf7d0;
+      border-radius: 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.45rem;
+      position: relative;
+      transition: background-color 0.15s;
+    }
+    .map-cell.obstacle { background-color: #86efac; }
+    .player-token {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      z-index: 10;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+    /* flexとhiddenが競合した際に確実に非表示にするための上書き */
+    .hidden { display: none !important; }
+    /* カスタムトグルスイッチ用 */
+    .toggle-checkbox:checked { right: 0; border-color: #0ea5e9; }
+    .toggle-checkbox:checked + .toggle-label { background-color: #0ea5e9; }
+    .toggle-label { width: 3rem; height: 1.5rem; background-color: #cbd5e1; border-radius: 9999px; position: relative; cursor: pointer; transition: background-color 0.2s; }
+    .toggle-circle { width: 1.25rem; height: 1.25rem; background-color: white; border-radius: 50%; position: absolute; top: 0.125rem; left: 0.125rem; transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+    .toggle-checkbox:checked + .toggle-label .toggle-circle { transform: translateX(1.5rem); }
+    kbd {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: inherit !important;
+      font-weight: 800;
+      color: #475569;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start gap-2 sm:gap-3 p-3 sm:p-5 min-h-screen">
+
+  <!-- 1. スタート画面 -->
+  <section id="start-screen" class="w-full max-w-xl bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center my-auto">
+    <div class="start-hero">
+      <h1 class="main-title" style="margin: 4px 0 0 0;">もじあつめ パズル</h1>
+      <div class="start-preview" aria-label="たんごの もじを じゅんばんに あつめる">
+        <span class="preview-chip">🐱 ねこ</span>
+        <span class="preview-op" aria-hidden="true">→</span>
+        <span class="preview-chip">N</span>
+        <span class="preview-chip">E</span>
+        <span class="preview-chip">K</span>
+        <span class="preview-chip">O</span>
+      </div>
+      <button onclick="startGame()" class="start-primary-btn w-full">
+        <span>はじめる</span>
+        <span class="text-[11px] bg-white/25 text-white px-2 py-0.5 rounded-md ml-1 hidden sm:inline">Enter</span>
+      </button>
+      <div class="settings-summary-bar">
+        <span class="settings-summary-text" id="settings-summary">どうぶつ ・ ヒントなし</span>
+        <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せってい をかえる</button>
+      </div>
+      <div class="settings-collapsible hidden" id="settings-panel">
+        <div class="flex flex-col gap-3 text-left">
+          <!-- ジャンル選択 -->
+          <div class="w-full">
+            <label class="block text-xs font-extrabold text-slate-600 mb-1.5">もんだいの ジャンル</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="genre-selector">
+              <button onclick="selectGenre('animal')" data-genre="animal" class="genre-btn active p-2.5 sm:p-3 rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                <span>🐱</span> どうぶつ
+              </button>
+              <button onclick="selectGenre('food')" data-genre="food" class="genre-btn p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 hover:border-amber-300 text-slate-700 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                <span>🍎</span> たべもの
+              </button>
+              <button onclick="selectGenre('vehicle')" data-genre="vehicle" class="genre-btn p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 hover:border-amber-300 text-slate-700 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                <span>🚗</span> のりもの
+              </button>
+              <button onclick="selectGenre('school')" data-genre="school" class="genre-btn p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 hover:border-amber-300 text-slate-700 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                <span>✏️</span> がっこう
+              </button>
+              <button onclick="selectGenre('all')" data-genre="all" class="genre-btn col-span-2 sm:col-span-2 p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 hover:border-amber-300 text-slate-700 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                <span>🎲</span> ぜんぶミックス
+              </button>
+            </div>
+          </div>
+
+          <!-- ヒント設定 -->
+          <div class="w-full bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-200">
+            <label class="block text-xs font-extrabold text-slate-600 mb-2">ヒントの せってい</label>
+            <div class="flex flex-col gap-2.5 pl-1">
+              <label class="flex items-center justify-between cursor-pointer group">
+                <span class="text-xs font-bold text-slate-700">こたえの ローマじを みせる</span>
+                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                  <input type="checkbox" id="setting-spell" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer hidden"/>
+                  <div class="toggle-label flex items-center h-6 w-12 rounded-full shadow-inner bg-slate-300 transition-colors">
+                    <div class="toggle-circle w-5 h-5 bg-white rounded-full shadow transform transition-transform"></div>
+                  </div>
+                </div>
+              </label>
+              
+              <label class="flex items-center justify-between cursor-pointer group">
+                <span class="text-xs font-bold text-slate-700">つぎの もじを ひからせる</span>
+                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                  <input type="checkbox" id="setting-guide" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer hidden"/>
+                  <div class="toggle-label flex items-center h-6 w-12 rounded-full shadow-inner bg-slate-300 transition-colors">
+                    <div class="toggle-circle w-5 h-5 bg-white rounded-full shadow transform transition-transform"></div>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ゲームプレイ画面（PC・横向きタブレットは2カラムで1画面フィット） -->
+  <main id="game-screen" class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 gap-4 items-start hidden">
+    <!-- 左カラム：お題カード ＆ 入力スロット ＆ 操作ガイド -->
+    <div class="md:col-span-5 flex flex-col gap-3">
+      <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col items-center relative overflow-hidden">
+        <!-- お題エリア -->
+        <div class="flex items-center justify-center gap-3.5 w-full">
+          <div id="target-emoji" class="text-6xl drop-shadow transition-transform duration-300">🐱</div>
+          <div class="text-left flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span id="target-kana" class="text-3xl font-black text-slate-800 tracking-wider">ねこ</span>
+                <span id="target-hint" class="text-xs bg-amber-100 text-amber-800 font-extrabold px-2.5 py-0.5 rounded-full">4もじ</span>
+              </div>
+              <div id="stage-badge-container" class="hidden text-right shrink-0 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
+                <span class="text-[10px] text-slate-500 font-bold block leading-none">ステージ</span>
+                <span id="stage-indicator" class="font-black text-slate-800 text-sm leading-tight">1 / 5</span>
+              </div>
+            </div>
+            <p id="route-guidance" class="text-xs sm:text-sm text-sky-700 font-bold mt-1">
+              つぎの もじ: <span id="next-needed-char" class="bg-amber-500 text-white px-2 py-0.5 rounded-md font-extrabold text-sm">N</span> を さがそう
+            </p>
+          </div>
+        </div>
+        
+        <hr class="w-full border-slate-100 my-3.5">
+        
+        <!-- 入力スロットエリア -->
+        <div class="w-full text-center">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-xs font-bold text-slate-500">あつめた もじ</span>
+            <span id="combo-badge" class="text-xs font-black text-amber-700 hidden">じゅんばん OK</span>
+          </div>
+          <div id="slots-container" class="flex justify-center items-center gap-2 min-h-[58px] flex-wrap">
+            <!-- JSでスロット生成 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 操作ガイド（左カラム下） -->
+      <section class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-slate-200 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex flex-col gap-1 text-xs font-bold text-slate-600">
+          <span class="flex items-center gap-1.5"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> キーで うごく</span>
+          <span class="flex items-center gap-1.5"><kbd>Space</kbd> で 1つもどす</span>
+        </div>
+        <span id="step-counter" class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-lg font-black text-xs">あるいたかず: 0 ほ</span>
+      </section>
+    </div>
+
+    <!-- 右カラム：6×6マップステージ -->
+    <section class="md:col-span-7 bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col items-center justify-center">
+      <!-- グリッドマップ -->
+      <div id="map-grid" class="map-grid" style="max-width: 410px;">
+        <div id="player-token" class="player-token">🐱</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3. モーダル -->
+  <div id="success-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full text-center shadow-2xl pop-in border border-slate-200 flex flex-col items-center">
+      <div id="modal-stars" class="text-2xl font-black mb-1" style="color: var(--success);">クリア</div>
+      <h2 id="modal-title" class="text-2xl font-black text-slate-800 mb-0.5">だいせいかい！</h2>
+      <div id="modal-word-display" class="text-4xl font-extrabold text-sky-600 tracking-wider my-1.5">NEKO</div>
+      <p id="modal-desc" class="text-sm font-bold text-slate-500 mb-2">「ねこ」の ローマじが できたよ！</p>
+      
+      <!-- 歩数＆近道メッセージカード -->
+      <div class="w-full bg-slate-50 border border-slate-100 rounded-2xl p-3 my-2 text-left flex flex-col gap-1.5">
+        <div id="modal-step-info" class="text-xs sm:text-sm font-black text-slate-700 flex items-center gap-1.5">
+          <span>🐾</span> あるいたかず: <span id="modal-step-count" class="text-sky-600 text-base">0</span> ほ
+        </div>
+        <div id="modal-shortcut-tip" class="text-xs font-bold text-slate-600 bg-white p-2 rounded-xl border border-slate-200">
+          💡 ひみつの ちかみち メモ: じつは【12ほ】で いける みちも あったよ！
+        </div>
+      </div>
+      
+      <!-- 特別バッジ（最短達成時） -->
+      <div id="modal-bonus" class="text-xs font-extrabold text-amber-700 bg-amber-100 py-1.5 px-3 rounded-xl mb-3 hidden">
+        👑 ちかみち大せいこう！ぴったりゴール！
+      </div>
+
+      <div class="w-full flex flex-col gap-2.5 mt-1">
+        <button id="next-btn" onclick="nextStage()" onmouseenter="setModalSelection(0)" class="btn-pop w-full py-3 px-4 rounded-2xl font-black text-base sm:text-lg flex items-center justify-between" style="background-color: var(--primary); box-shadow: 0 3px 0 var(--primary-hover);">
+          <span class="flex items-center gap-1.5"><span id="next-indicator">▶</span> <span id="next-btn-text">つぎの もんだいへ ➔</span></span>
+          <span id="next-key-badge" class="text-[10px] bg-white/25 text-white px-2 py-0.5 rounded font-bold">Enter</span>
+        </button>
+        <button id="retry-map-btn" onclick="retryCurrentMap()" onmouseenter="setModalSelection(1)" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm active:scale-95 transition-all duration-150 flex items-center justify-between border border-slate-200">
+          <span class="flex items-center gap-1.5"><span id="retry-indicator" class="opacity-0">▶</span> <span>🔁</span> このマップで もういちど ちかみちを さがす</span>
+          <span id="retry-key-badge" class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold hidden">Enter</span>
+        </button>
+      </div>
+
+      <div id="modal-unified-nav" class="w-full flex flex-col gap-2 mt-3 pt-3 border-t border-slate-200 hidden">
+        <a href="roman1.html" class="result-nav-btn result-nav-btn--primary" style="width: 100%; min-height: 44px; font-size: 14px;">
+          <span>つぎへ：ステップ7 ローマじ AIUEO</span>
+          <span aria-hidden="true">➔</span>
+        </a>
+        <a href="index.html" class="result-nav-btn result-nav-btn--secondary" style="width: 100%; min-height: 40px; font-size: 13px;">
+          ホームへ もどる
+        </a>
+      </div>
+
+      <div class="mt-2 text-[11px] font-bold text-slate-400 flex items-center gap-2">
+        <span><kbd>↑</kbd><kbd>↓</kbd> で えらぶ</span>
+        <span>/</span>
+        <span><kbd>Enter</kbd> で けってい</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // カスタムトグルスイッチ制御
+    document.querySelectorAll('.toggle-checkbox').forEach(cb => {
+      cb.addEventListener('change', (e) => {
+        const label = e.target.nextElementSibling;
+        const circle = label.querySelector('.toggle-circle');
+        if (e.target.checked) {
+          label.classList.replace('bg-slate-300', 'bg-sky-500');
+          circle.classList.add('translate-x-6');
+        } else {
+          label.classList.replace('bg-sky-500', 'bg-slate-300');
+          circle.classList.remove('translate-x-6');
+        }
+      });
+    });
+
+    const QUESTION_DATABASE = {
+      animal: [
+        { emoji: '🐱', kana: 'ねこ', romaji: 'NEKO', dummies: ['A', 'S', 'U'] },
+        { emoji: '🐶', kana: 'いぬ', romaji: 'INU', dummies: ['O', 'K', 'T'] },
+        { emoji: '🐯', kana: 'とら', romaji: 'TORA', dummies: ['I', 'E', 'N'] },
+        { emoji: '🐎', kana: 'うま', romaji: 'UMA', dummies: ['O', 'K', 'R'] },
+        { emoji: '🐢', kana: 'かめ', romaji: 'KAME', dummies: ['I', 'O', 'T'] },
+        { emoji: '🐵', kana: 'さる', romaji: 'SARU', dummies: ['O', 'I', 'N'] }
+      ],
+      food: [
+        { emoji: '🍎', kana: 'りんご', romaji: 'RINGO', dummies: ['U', 'E', 'B'] },
+        { emoji: '🍉', kana: 'すいか', romaji: 'SUIKA', dummies: ['O', 'N', 'E'] },
+        { emoji: '🍈', kana: 'めろん', romaji: 'MERON', dummies: ['A', 'U', 'K'] },
+        { emoji: '🍞', kana: 'ぱん', romaji: 'PAN', dummies: ['E', 'O', 'T'] },
+        { emoji: '🍣', kana: 'すし', romaji: 'SUSHI', dummies: ['A', 'O', 'K'] },
+        { emoji: '🌰', kana: 'くり', romaji: 'KURI', dummies: ['A', 'E', 'O'] }
+      ],
+      vehicle: [
+        { emoji: '🚗', kana: 'くるま', romaji: 'KURUMA', dummies: ['I', 'O', 'T'] },
+        { emoji: '🚢', kana: 'ふね', romaji: 'FUNE', dummies: ['A', 'O', 'K'] },
+        { emoji: '🚌', kana: 'ばす', romaji: 'BASU', dummies: ['I', 'E', 'O'] },
+        { emoji: '🛞', kana: 'たいや', romaji: 'TAIYA', dummies: ['O', 'U', 'K'] },
+        { emoji: '🚀', kana: 'ろけっと', romaji: 'ROKETTO', dummies: ['A', 'I', 'U'] }
+      ],
+      school: [
+        { emoji: '📖', kana: 'ほん', romaji: 'HON', dummies: ['A', 'U', 'K'] },
+        { emoji: '🪑', kana: 'いす', romaji: 'ISU', dummies: ['O', 'E', 'T'] },
+        { emoji: '🌸', kana: 'はな', romaji: 'HANA', dummies: ['O', 'I', 'E'] },
+        { emoji: '☁️', kana: 'そら', romaji: 'SORA', dummies: ['I', 'U', 'N'] },
+        { emoji: '✏️', kana: 'えんぴつ', romaji: 'ENPITSU', dummies: ['A', 'O', 'K'] }
+      ]
+    };
+
+    const GameSound = {
+      get enabled() { return typeof SettingsManager !== 'undefined' ? Boolean(SettingsManager.get('soundEnabled')) : false; },
+      init() { if (typeof AudioManager !== 'undefined') AudioManager.init(); },
+      playCollect(isCorrectOrder = false) {
+        if (!this.enabled || typeof AudioManager === 'undefined') return;
+        if (isCorrectOrder) {
+          AudioManager.playTone(523.25, 'triangle', 0.08, 0.1);
+          setTimeout(() => AudioManager.playTone(659.25, 'triangle', 0.12, 0.1), 60);
+        } else {
+          AudioManager.playTone(440, 'sine', 0.08, 0.1);
+        }
+      },
+      playStep() { if (this.enabled && typeof AudioManager !== 'undefined') AudioManager.playTone(330, 'sine', 0.03, 0.05); },
+      playSuccess() {
+        if (!this.enabled || typeof AudioManager === 'undefined') return;
+        if (typeof AudioManager.play === 'function') {
+          AudioManager.play('clear');
+        }
+      },
+      playMiss() {
+        if (!this.enabled || typeof AudioManager === 'undefined') return;
+        if (typeof AudioManager.play === 'function') {
+          AudioManager.play('ng');
+        }
+      },
+      speak(text) {
+        if (this.enabled && typeof SpeechManager !== 'undefined') {
+          SpeechManager.speak(text, 'ja');
+        }
+      }
+    };
+
+    // ゲーム状態
+    let selectedGenre = 'animal';
+    let settingSpellHint = false;
+    let settingGuideGlow = false;
+    
+    let currentQuestions = [];
+    let currentIdx = 0;
+    let stepCount = 0;
+    
+    // 入力状態の管理
+    let placedSlots = [];
+    let isPerfectRoute = true;
+    
+    const GRID_SIZE = 6;
+    let playerPos = { x: 0, y: 0 };
+    let mapItems = [];
+    let obstacles = [];
+
+    function updateSettingsSummary() {
+      const el = document.getElementById('settings-summary');
+      if (!el) return;
+      const genreNames = {
+        animal: 'どうぶつ',
+        food: 'たべもの',
+        vehicle: 'のりもの',
+        school: 'がっこう',
+        all: 'ぜんぶミックス'
+      };
+      const spellOn = document.getElementById('setting-spell')?.checked;
+      const guideOn = document.getElementById('setting-guide')?.checked;
+      const hintParts = [];
+      if (spellOn) hintParts.push('おてほん');
+      if (guideOn) hintParts.push('ひかるガイド');
+      const hintLabel = hintParts.length > 0 ? hintParts.join('+') : 'ヒントなし';
+      el.textContent = `${genreNames[selectedGenre] || 'どうぶつ'} ・ ${hintLabel}`;
+    }
+
+    function selectGenre(genre) {
+      selectedGenre = genre;
+      document.querySelectorAll('#genre-selector .genre-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-genre') === genre;
+        btn.classList.toggle('active', isMatch);
+        btn.classList.toggle('border-amber-400', isMatch);
+        btn.classList.toggle('bg-amber-50', isMatch);
+        btn.classList.toggle('text-amber-900', isMatch);
+        btn.classList.toggle('border-slate-200', !isMatch);
+      });
+      updateSettingsSummary();
+      GameSound.playStep();
+    }
+
+    function startGame() {
+      GameSound.init();
+      settingSpellHint = document.getElementById('setting-spell').checked;
+      settingGuideGlow = document.getElementById('setting-guide').checked;
+
+      if (selectedGenre === 'all') {
+        const allList = [];
+        Object.values(QUESTION_DATABASE).forEach(list => allList.push(...list));
+        currentQuestions = [...allList].sort(() => Math.random() - 0.5).slice(0, 5);
+      } else {
+        currentQuestions = [...QUESTION_DATABASE[selectedGenre]].sort(() => Math.random() - 0.5);
+      }
+      currentIdx = 0;
+      
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('stage-badge-container').classList.remove('hidden');
+      
+      loadStage(currentIdx);
+    }
+
+    function loadStage(index) {
+      const q = currentQuestions[index];
+      document.getElementById('stage-indicator').textContent = `${index + 1} / ${currentQuestions.length}`;
+      document.getElementById('target-emoji').textContent = q.emoji;
+      document.getElementById('target-kana').textContent = q.kana;
+      document.getElementById('target-hint').textContent = `${q.romaji.length}もじ`;
+      document.getElementById('combo-badge').classList.add('hidden');
+
+      placedSlots = new Array(q.romaji.length).fill(null);
+      isPerfectRoute = true;
+      stepCount = 0;
+
+      GameSound.speak(q.kana);
+      updateSlots();
+      updateNextTargetGuide();
+      initMapStage(q);
+    }
+
+    function updateNextTargetGuide() {
+      const q = currentQuestions[currentIdx];
+      const nextIndex = placedSlots.findIndex(s => s === null);
+      const guidanceEl = document.getElementById('route-guidance');
+      const nextCharEl = document.getElementById('next-needed-char');
+      
+      if (settingGuideGlow && nextIndex !== -1 && nextIndex < q.romaji.length) {
+        guidanceEl.classList.remove('hidden');
+        nextCharEl.textContent = q.romaji[nextIndex];
+      } else {
+        guidanceEl.classList.add('hidden');
+      }
+    }
+
+    let currentMapShortestSteps = 0; // 現在のマップの理論上の最短歩数
+    let savedStageBackup = null;     // 同じマップで近道に挑戦するためのバックアップ
+
+    // 2点間の最短距離をBFSで計測 (到達できない場合は -1)
+    function getShortestDistance(start, target, blockedCells) {
+      if (start.x === target.x && start.y === target.y) return 0;
+      const visited = new Set();
+      const queue = [{ x: start.x, y: start.y, dist: 0 }];
+      visited.add(`${start.x},${start.y}`);
+
+      const dirs = [
+        { dx: 0, dy: -1 },
+        { dx: 0, dy: 1 },
+        { dx: -1, dy: 0 },
+        { dx: 1, dy: 0 }
+      ];
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        if (cur.x === target.x && cur.y === target.y) return cur.dist;
+
+        for (const dir of dirs) {
+          const nx = cur.x + dir.dx;
+          const ny = cur.y + dir.dy;
+
+          if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) continue;
+          const key = `${nx},${ny}`;
+          if (visited.has(key)) continue;
+
+          // 目標マス以外で、ブロックマスに入っている場合は通れない
+          if (!(nx === target.x && ny === target.y) && blockedCells.has(key)) continue;
+
+          visited.add(key);
+          queue.push({ x: nx, y: ny, dist: cur.dist + 1 });
+        }
+      }
+      return -1;
+    }
+
+    // 正しい順番（0 -> 1 -> ... -> N-1）で回収した場合の最短歩数を合算（解けない場合は -1）
+    function calculateShortestRoute(targets, dummies, obsList) {
+      let currentPos = { x: 0, y: 0 };
+      let totalDist = 0;
+
+      for (let i = 0; i < targets.length; i++) {
+        const target = targets[i];
+        
+        // 壁となるマスの集合：障害物 + ダミー + 「自分以外の未回収ターゲット」
+        const blockedCells = new Set();
+        obsList.forEach(o => blockedCells.add(`${o.x},${o.y}`));
+        dummies.forEach(d => blockedCells.add(`${d.x},${d.y}`));
+        
+        // 未回収の先のターゲットを壁にする
+        for (let j = i + 1; j < targets.length; j++) {
+          blockedCells.add(`${targets[j].x},${targets[j].y}`);
+        }
+
+        const dist = getShortestDistance(currentPos, target, blockedCells);
+        if (dist === -1) {
+          return -1; // ルートが存在しない
+        }
+
+        totalDist += dist;
+        currentPos = { x: target.x, y: target.y };
+      }
+
+      return totalDist;
+    }
+
+    function initMapStage(q) {
+      document.getElementById('step-counter').textContent = `あるいたかず: ${stepCount} ほ`;
+      document.getElementById('player-token').textContent = q.emoji;
+
+      const dummyCount = Math.min(3, q.dummies.length);
+      const targetCount = q.romaji.length;
+
+      let candidateTargets = [];
+      let candidateDummies = [];
+      let candidateObs = [];
+      let shortestSteps = -1;
+
+      // 解ける配置が見つかるまで試行 (最大100回)
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const availableCells = [];
+        for (let y = 0; y < GRID_SIZE; y++) {
+          for (let x = 0; x < GRID_SIZE; x++) {
+            // スタート位置 (0,0) と その隣接 (1,0), (0,1) は出入口として必ず空きマスにする
+            if ((x === 0 && y === 0) || (x === 1 && y === 0) || (x === 0 && y === 1)) continue;
+            availableCells.push({ x, y });
+          }
+        }
+        availableCells.sort(() => Math.random() - 0.5);
+
+        candidateTargets = [];
+        q.romaji.split('').forEach((char, i) => {
+          const cell = availableCells.pop();
+          candidateTargets.push({ id: `target-${i}`, x: cell.x, y: cell.y, char: char, isTarget: true, targetIndex: i });
+        });
+
+        candidateDummies = [];
+        for (let i = 0; i < dummyCount; i++) {
+          const cell = availableCells.pop();
+          candidateDummies.push({ id: `dummy-${i}`, x: cell.x, y: cell.y, char: q.dummies[i], isTarget: false, targetIndex: -1 });
+        }
+
+        candidateObs = [];
+        const obsCount = attempt < 50 ? 2 : 0;
+        for (let i = 0; i < obsCount; i++) {
+          if (availableCells.length > 0) candidateObs.push(availableCells.pop());
+        }
+
+        shortestSteps = calculateShortestRoute(candidateTargets, candidateDummies, candidateObs);
+        if (shortestSteps !== -1) {
+          currentMapShortestSteps = shortestSteps;
+          break;
+        }
+      }
+
+      // 万が一100回試行しても解が見つからなかった場合の安全フォールバック
+      if (shortestSteps === -1) {
+        currentMapShortestSteps = targetCount * 3;
+      }
+
+      mapItems = [...candidateTargets, ...candidateDummies];
+      obstacles = candidateObs;
+      playerPos = { x: 0, y: 0 };
+
+      // 「このマップでもう一度挑戦」用のバックアップを保存
+      savedStageBackup = {
+        q: q,
+        mapItems: JSON.parse(JSON.stringify(mapItems)),
+        obstacles: JSON.parse(JSON.stringify(obstacles)),
+        shortestSteps: currentMapShortestSteps
+      };
+
+      renderMapGrid();
+    }
+
+    function renderMapGrid() {
+      const gridEl = document.getElementById('map-grid');
+      gridEl.querySelectorAll('.map-cell').forEach(c => c.remove());
+      const nextTargetIndex = placedSlots.findIndex(s => s === null);
+      const q = currentQuestions[currentIdx];
+      const nextChar = nextTargetIndex !== -1 ? q.romaji[nextTargetIndex] : null;
+
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const cellEl = document.createElement('div');
+          cellEl.className = 'map-cell';
+          const isObstacle = obstacles.some(o => o.x === x && o.y === y);
+          if (isObstacle) {
+            cellEl.classList.add('obstacle');
+            cellEl.textContent = '🌳';
+          }
+          
+          const item = mapItems.find(it => it.x === x && it.y === y);
+          if (item) {
+            cellEl.textContent = item.char;
+            cellEl.classList.add('font-extrabold', 'text-sky-700', 'bg-white', 'shadow-sm');
+            if (settingGuideGlow && item.isTarget && item.char === nextChar && item.targetIndex === nextTargetIndex) {
+              cellEl.classList.add('next-target-pulse');
+            }
+          }
+          gridEl.appendChild(cellEl);
+        }
+      }
+      updatePlayerTokenVisual();
+    }
+
+    function updatePlayerTokenVisual() {
+      const token = document.getElementById('player-token');
+      const cellPercent = 100 / GRID_SIZE;
+      token.style.left = `${playerPos.x * cellPercent}%`;
+      token.style.top = `${playerPos.y * cellPercent}%`;
+      token.style.width = `${cellPercent}%`;
+      token.style.height = `${cellPercent}%`;
+    }
+
+    function movePlayer(dx, dy) {
+      if(placedSlots.every(s => s !== null)) return; // 既に全部埋まっていたら移動不可
+      
+      const newX = playerPos.x + dx;
+      const newY = playerPos.y + dy;
+      if (newX < 0 || newX >= GRID_SIZE || newY < 0 || newY >= GRID_SIZE) return;
+      if (obstacles.some(o => o.x === newX && o.y === newY)) {
+        GameSound.playMiss();
+        return;
+      }
+      playerPos.x = newX;
+      playerPos.y = newY;
+      stepCount++;
+      document.getElementById('step-counter').textContent = `あるいたかず: ${stepCount} ほ`;
+      GameSound.playStep();
+      updatePlayerTokenVisual();
+
+      const itemIdx = mapItems.findIndex(it => it.x === playerPos.x && it.y === playerPos.y);
+      if (itemIdx !== -1) {
+        onItemCollected(mapItems[itemIdx]);
+        mapItems.splice(itemIdx, 1);
+      }
+      renderMapGrid();
+    }
+
+    function onItemCollected(item) {
+      const q = currentQuestions[currentIdx];
+      const nextEmptyIdx = placedSlots.findIndex(s => s === null);
+      if (nextEmptyIdx === -1) return; // 空きがない場合は拾えない
+
+      placedSlots[nextEmptyIdx] = item;
+      
+      // 正しい順序か判定
+      if (item.isTarget && item.char === q.romaji[nextEmptyIdx]) {
+        GameSound.playCollect(true);
+        if (settingGuideGlow) document.getElementById('combo-badge').classList.remove('hidden');
+      } else {
+        isPerfectRoute = false;
+        GameSound.playCollect(false);
+        document.getElementById('combo-badge').classList.add('hidden');
+      }
+      
+      updateSlots();
+      updateNextTargetGuide();
+      
+      // すべて埋まったら自動判定
+      if (placedSlots.every(s => s !== null)) {
+        setTimeout(checkAnswer, 200);
+      }
+    }
+
+    // Space/Backspaceキーでの取り消し処理
+    function undoLastItem() {
+      let lastFilledIdx = -1;
+      for (let i = placedSlots.length - 1; i >= 0; i--) {
+        if (placedSlots[i] !== null) {
+          lastFilledIdx = i;
+          break;
+        }
+      }
+      if (lastFilledIdx === -1) return; // 何も入っていない
+
+      const item = placedSlots[lastFilledIdx];
+      placedSlots[lastFilledIdx] = null; // スロットから削除
+      mapItems.push(item);               // マップに復活
+      
+      GameSound.playStep();
+      updateSlots();
+      updateNextTargetGuide();
+      renderMapGrid();
+    }
+
+    function updateSlots() {
+      const container = document.getElementById('slots-container');
+      container.innerHTML = '';
+      const q = currentQuestions[currentIdx];
+      const targetLength = q.romaji.length;
+      for (let i = 0; i < targetLength; i++) {
+        const item = placedSlots[i];
+        const slotEl = document.createElement('div');
+        slotEl.className = 'w-12 h-12 sm:w-15 sm:h-15 md:w-16 md:h-16 rounded-2xl flex items-center justify-center font-extrabold text-2xl sm:text-3xl md:text-4xl transition border-2';
+        if (item) {
+          slotEl.className += ' bg-amber-400 border-amber-500 text-white shadow-md pop-in';
+          slotEl.textContent = item.char;
+        } else {
+          slotEl.className += ' bg-slate-100/80 border-dashed border-slate-300 select-none';
+          if (settingSpellHint) {
+            // ヒントON時: 枠内にうすく正解の文字を表示（見逃し防止）
+            slotEl.className += ' text-slate-300';
+            slotEl.textContent = q.romaji[i];
+          } else {
+            // ヒントOFF時: 空欄プレースホルダー
+            slotEl.className += ' text-slate-300';
+            slotEl.textContent = '_';
+          }
+        }
+        container.appendChild(slotEl);
+      }
+    }
+
+    let modalSelectedOption = 0; // 0: 次へ, 1: もう一度リトライ
+
+    function setModalSelection(index) {
+      modalSelectedOption = index;
+      updateModalSelectionUI();
+    }
+
+    function updateModalSelectionUI() {
+      const nextBtn = document.getElementById('next-btn');
+      const retryBtn = document.getElementById('retry-map-btn');
+      const nextIndicator = document.getElementById('next-indicator');
+      const retryIndicator = document.getElementById('retry-indicator');
+      const nextKeyBadge = document.getElementById('next-key-badge');
+      const retryKeyBadge = document.getElementById('retry-key-badge');
+
+      if (!nextBtn || !retryBtn) return;
+
+      if (modalSelectedOption === 0) {
+        // 「つぎへ」を選択中
+        nextBtn.classList.add('ring-4', 'ring-amber-400', 'scale-[1.02]');
+        nextBtn.classList.remove('opacity-75');
+        if (nextIndicator) nextIndicator.classList.remove('opacity-0');
+        if (nextKeyBadge) nextKeyBadge.classList.remove('hidden');
+
+        retryBtn.classList.remove('ring-4', 'ring-amber-400', 'scale-[1.02]', 'bg-sky-100', 'text-sky-800');
+        retryBtn.classList.add('opacity-75');
+        if (retryIndicator) retryIndicator.classList.add('opacity-0');
+        if (retryKeyBadge) retryKeyBadge.classList.add('hidden');
+      } else {
+        // 「もう一度」を選択中
+        retryBtn.classList.add('ring-4', 'ring-amber-400', 'scale-[1.02]', 'bg-sky-100', 'text-sky-800');
+        retryBtn.classList.remove('opacity-75');
+        if (retryIndicator) retryIndicator.classList.remove('opacity-0');
+        if (retryKeyBadge) retryKeyBadge.classList.remove('hidden');
+
+        nextBtn.classList.remove('ring-4', 'ring-amber-400', 'scale-[1.02]');
+        nextBtn.classList.add('opacity-75');
+        if (nextIndicator) nextIndicator.classList.add('opacity-0');
+        if (nextKeyBadge) nextKeyBadge.classList.add('hidden');
+      }
+    }
+
+    function checkAnswer() {
+      const assembledWord = placedSlots.map(s => s ? s.char : '').join('');
+      const targetWord = currentQuestions[currentIdx].romaji;
+      
+      if (assembledWord === targetWord) {
+        GameSound.playSuccess();
+        document.getElementById('modal-word-display').textContent = targetWord;
+        document.getElementById('modal-desc').textContent = `『${currentQuestions[currentIdx].kana}』の ローマじが できたよ！`;
+        
+        // 歩数と近道ヒントの表示
+        document.getElementById('modal-step-count').textContent = stepCount;
+        const shortcutTip = document.getElementById('modal-shortcut-tip');
+        const bonusEl = document.getElementById('modal-bonus');
+
+        if (stepCount <= currentMapShortestSteps) {
+          // 最短ジャスト達成
+          bonusEl.textContent = '👑 ちかみち大せいこう！むだのない ぴったりゴール！';
+          bonusEl.className = 'text-xs font-extrabold text-amber-700 bg-amber-100 py-1.5 px-3 rounded-xl mb-3 inline-block';
+          bonusEl.classList.remove('hidden');
+          shortcutTip.innerHTML = `🌟 すばらしい！ <b>いちばん ちかい ${currentMapShortestSteps}ほ</b> ぴったりで ゴールできました！`;
+        } else if (stepCount <= currentMapShortestSteps + 2) {
+          // 最短＋2歩以内（ほぼ最短）
+          bonusEl.textContent = '👟 ちかみち名人！あとすこしで ぴったりゴール！';
+          bonusEl.className = 'text-xs font-extrabold text-teal-700 bg-teal-100 py-1.5 px-3 rounded-xl mb-3 inline-block';
+          bonusEl.classList.remove('hidden');
+          shortcutTip.innerHTML = `💡 すごい！ いちばん ちかい みちは <b>${currentMapShortestSteps}ほ</b> でした！`;
+        } else {
+          // 通常クリア（減点は一切せず、次の探究目標として提示）
+          bonusEl.classList.add('hidden');
+          shortcutTip.innerHTML = `💡 ひみつの ちかみち メモ: じつは <b>【${currentMapShortestSteps}ほ】</b> で いける みちも あったよ！`;
+        }
+        
+        const nextBtnText = document.getElementById('next-btn-text');
+        const unifiedNav = document.getElementById('modal-unified-nav');
+        if (currentIdx === currentQuestions.length - 1) {
+          document.getElementById('modal-title').textContent = 'ぜんぶ クリア！';
+          if (nextBtnText) nextBtnText.textContent = 'もういちど さいしょから ↺';
+          const progressInfo = ProgressManager.markCleared('roman_puzzle');
+          CelebrationManager.celebrate(progressInfo);
+          if (unifiedNav) unifiedNav.classList.remove('hidden');
+        } else {
+          document.getElementById('modal-title').textContent = 'だいせいかい！';
+          if (nextBtnText) nextBtnText.textContent = 'つぎの もんだいへ ➔';
+          if (unifiedNav) unifiedNav.classList.add('hidden');
+        }
+        
+        // モーダル選択の初期化
+        modalSelectedOption = 0;
+        updateModalSelectionUI();
+        document.getElementById('success-modal').classList.remove('hidden');
+      } else {
+        // 不正解の場合は揺らして知らせる（Spaceキーでの修正を促す）
+        GameSound.playMiss();
+        const slotsEl = document.getElementById('slots-container');
+        slotsEl.classList.remove('shake-anim');
+        void slotsEl.offsetWidth; // reflow
+        slotsEl.classList.add('shake-anim');
+      }
+    }
+
+    // 同じマップでもう一度 近道を探す（リトライ）
+    function retryCurrentMap() {
+      document.getElementById('success-modal').classList.add('hidden');
+      if (!savedStageBackup) return;
+      
+      const q = savedStageBackup.q;
+      stepCount = 0;
+      placedSlots = new Array(q.romaji.length).fill(null);
+      isPerfectRoute = true;
+      mapItems = JSON.parse(JSON.stringify(savedStageBackup.mapItems));
+      obstacles = JSON.parse(JSON.stringify(savedStageBackup.obstacles));
+      currentMapShortestSteps = savedStageBackup.shortestSteps;
+      playerPos = { x: 0, y: 0 };
+      
+      document.getElementById('step-counter').textContent = `あるいたかず: ${stepCount} ほ`;
+      document.getElementById('combo-badge').classList.add('hidden');
+      GameSound.speak(q.kana);
+      updateSlots();
+      updateNextTargetGuide();
+      renderMapGrid();
+    }
+
+    function nextStage() {
+      document.getElementById('success-modal').classList.add('hidden');
+      if (currentIdx === currentQuestions.length - 1) {
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+        document.getElementById('stage-badge-container').classList.add('hidden');
+      } else {
+        currentIdx++;
+        loadStage(currentIdx);
+      }
+    }
+
+    // キーボード操作対応（純粋なキーボード特化）
+    window.addEventListener('keydown', (e) => {
+      const gameScreen = document.getElementById('game-screen');
+      const startScreen = document.getElementById('start-screen');
+      const modal = document.getElementById('success-modal');
+      
+      // スタート画面でのEnter（ボタン・入力要素にフォーカス中は誤発火させない）
+      if (!startScreen.classList.contains('hidden') && (e.key === 'Enter' || e.key === ' ')) {
+        if (e.target && e.target.closest && e.target.closest('button, input, label, a')) {
+          return;
+        }
+        e.preventDefault();
+        startGame();
+        return;
+      }
+      
+      // モーダル表示中のキー操作 (↑↓で選択、Enter/Spaceで決定)
+      if (!modal.classList.contains('hidden')) {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          modalSelectedOption = 0;
+          updateModalSelectionUI();
+          GameSound.playStep();
+          return;
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          modalSelectedOption = 1;
+          updateModalSelectionUI();
+          GameSound.playStep();
+          return;
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (modalSelectedOption === 0) {
+            nextStage();
+          } else {
+            retryCurrentMap();
+          }
+          return;
+        }
+      }
+
+      // ゲーム画面表示中
+      if (!gameScreen.classList.contains('hidden') && modal.classList.contains('hidden')) {
+        // 移動
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); movePlayer(0, -1); }
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); movePlayer(0, 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); movePlayer(-1, 0); }
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); movePlayer(1, 0); }
+        // 取り消し (スペースキー、または Backspace)
+        else if (e.code === 'Space' || e.key === ' ' || e.key === 'Backspace') {
+          e.preventDefault();
+          undoLastItem();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      AppShell.init('roman_puzzle', {
+        isPlaying: () => !document.getElementById('game-screen').classList.contains('hidden'),
+        hasProgress: () => currentIdx > 0 || stepCount > 0
+      });
+      AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
+      document.querySelectorAll('#setting-spell, #setting-guide').forEach(cb => {
+        cb.addEventListener('change', updateSettingsSummary);
+      });
+      updateSettingsSummary();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+@import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap');
+
+:root {
+    /* 任天堂UIベース：無彩色（70〜80%）＋機能的なアクセントカラー */
+    --bg-color: #F5F5F7;
+    --surface: #FFFFFF;
+    --surface-subtle: #ECEEF2;
+    --border-color: #E2E5EB;
+    --text-main: #222222;
+    --text-sub: #5F6368;
+
+    --primary: #0066CC;
+    --primary-hover: #0052A3;
+    --primary-soft: #EBF4FF;
+    --success: #1E8E5A;
+    --success-hover: #177247;
+    --success-soft: #E8F5EE;
+    --caution: #D97706;
+    --caution-hover: #B45309;
+    --caution-bg: #FEF3C7;
+    --miss: #D97706;
+    --gold: #F1C40F;
+
+    /* 用途別トランジション時間トークン（v2 §1.3） */
+    --dur-instant: 120ms;
+    --dur-transition: 200ms;
+    --dur-progress: 300ms;
+
+    /* 指使いカラー（左右の手を色分け・キーボード学習機能用） */
+    --f-pinky-l: #ff5e57;   /* 左手小指：赤 */
+    --f-ring-l: #f1c40f;    /* 左手薬指：黄色 */
+    --f-middle-l: #2ecc71;  /* 左手中指：緑 */
+    --f-index-l: #00d2d3;   /* 左手人差し指：水色 */
+    --f-index-r: #3867d6;   /* 右手人差し指：青 */
+    --f-middle-r: #20bf6b;  /* 右手中指：深緑 */
+    --f-ring-r: #ff9f43;    /* 右手薬指：オレンジ */
+    --f-pinky-r: #fd79a8;   /* 右手小指：ピンク */
+}
+
+/* 全体の基本設定 */
+html,
+body {
+    font-family: 'M PLUS Rounded 1c', 'Kosugi Maru', sans-serif !important;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea,
+kbd {
+    font-family: inherit !important;
+}
+
+body.has-app-shell {
+    padding-top: 72px !important;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* タップ時の青いハイライトを無効化 */
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 全状態：非活性（v2 §1.6 Quiet Competence） */
+button:disabled,
+.btn-pop:disabled,
+a[aria-disabled="true"] {
+    opacity: 0.48;
+    cursor: not-allowed;
+    box-shadow: none !important;
+    transform: none !important;
+    pointer-events: none;
+}
+
+/* Switch風フォーカス視認性 */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* ==================================================
+   共通トップバー（AppShell）
+   ================================================== */
+.app-shell-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    z-index: 1500;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+}
+
+.app-shell-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--surface);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color var(--dur-instant) ease, border-color var(--dur-instant) ease, transform var(--dur-instant) ease;
+}
+.app-shell-back:hover {
+    background: var(--surface-subtle);
+    border-color: #CBD2DC;
+}
+.app-shell-back:active {
+    transform: scale(0.97);
+}
+
+.app-shell-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.app-shell-step-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.app-shell-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.app-shell-bar .sound-toggle-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+    .app-shell-bar {
+        padding: 0 8px;
+        gap: 6px;
+    }
+    .app-shell-back {
+        padding: 0 10px;
+        font-size: 12px;
+    }
+    .app-shell-title {
+        display: none;
+    }
+    .app-shell-step-badge {
+        font-size: 12px;
+        padding: 4px 10px;
+    }
+    .app-shell-bar .sound-toggle-btn {
+        padding: 0 10px;
+        font-size: 11px;
+    }
+}
+
+/* ==================================================
+   リザルト画面用ナビゲーションバー（次のステップ / ホーム）
+   ================================================== */
+.result-nav-bar {
+    width: 100%;
+    max-width: 480px;
+    margin: 20px auto 0 auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.result-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 10px 22px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-instant) ease, transform var(--dur-instant) ease, border-color var(--dur-instant) ease;
+    border: 1px solid transparent;
+}
+.result-nav-btn:active {
+    transform: scale(0.98);
+}
+
+.result-nav-btn--primary {
+    background: var(--primary);
+    color: #FFFFFF;
+    box-shadow: 0 2px 0 var(--primary-hover);
+    flex: 1 1 220px;
+}
+.result-nav-btn--primary:hover {
+    background: var(--primary-hover);
+}
+
+.result-nav-btn--secondary {
+    background: var(--surface);
+    color: var(--text-main);
+    border-color: var(--border-color);
+    flex: 0 1 auto;
+}
+.result-nav-btn--secondary:hover {
+    background: var(--surface-subtle);
+}
+
+/* ==================================================
+   統一UIデザイン（既存8アプリ互換）
+   ================================================== */
+.container {
+    width: 100%;
+    max-width: 600px;
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 25px 25px 30px 25px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--border-color);
+    text-align: center;
+    position: relative;
+    margin: 0 auto;
+}
+
+.screen { display: none; }
+.screen.screen-active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.game-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.0rem;
+    font-weight: 800;
+    color: var(--text-sub);
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+.game-quit-btn {
+    min-height: 34px;
+    padding: 4px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-subtle);
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease;
+}
+.game-quit-btn:hover {
+    background: #E2E5EB;
+    color: var(--text-main);
+}
+
+.ui-icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.main-title, h1 {
+    color: var(--text-main);
+    font-size: 2.1rem;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-weight: 800;
+}
+
+.sub-title, .subtitle {
+    font-size: 1.05rem;
+    color: var(--text-sub);
+    margin-bottom: 24px;
+    font-weight: 700;
+}
+
+/* 指使い枠線クラス */
+.f-pinky-l  { border-color: var(--f-pinky-l) !important; }
+.f-ring-l   { border-color: var(--f-ring-l) !important; }
+.f-middle-l { border-color: var(--f-middle-l) !important; }
+.f-index-l  { border-color: var(--f-index-l) !important; }
+.f-index-r  { border-color: var(--f-index-r) !important; }
+.f-middle-r { border-color: var(--f-middle-r) !important; }
+.f-ring-r   { border-color: var(--f-ring-r) !important; }
+.f-pinky-r  { border-color: var(--f-pinky-r) !important; }
+
+/* 統一ボタン */
+.btn-pop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: inherit;
+    color: #FFFFFF;
+    background-color: var(--primary);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--primary-hover);
+    transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, background-color var(--dur-instant) ease;
+    text-decoration: none;
+}
+.btn-pop:hover {
+    background-color: var(--primary-hover);
+}
+.btn-pop:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--primary-hover);
+}
+
+.btn-pop-success {
+    background-color: var(--success);
+    box-shadow: 0 4px 0 var(--success-hover);
+}
+.btn-pop-success:hover {
+    background-color: var(--success-hover);
+}
+.btn-pop-success:active {
+    box-shadow: 0 1px 0 var(--success-hover);
+}
+
+/* 強い原色赤を避けた落ち着いたトーン */
+.btn-pop-danger {
+    background-color: #C2410C;
+    box-shadow: 0 4px 0 #9A3412;
+}
+.btn-pop-danger:hover {
+    background-color: #9A3412;
+}
+.btn-pop-danger:active {
+    box-shadow: 0 1px 0 #7C2D12;
+}
+
+.btn-pop-gray {
+    background-color: var(--surface-subtle);
+    color: var(--text-main);
+    box-shadow: 0 4px 0 #D1D5DB;
+}
+.btn-pop-gray:hover {
+    background-color: #E2E5EB;
+}
+.btn-pop-gray:active {
+    box-shadow: 0 1px 0 #CBD5E1;
+}
+
+/* 設定カード */
+.settings-card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    border: 1px solid var(--border-color);
+    max-width: 500px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.settings-row {
+    margin-bottom: 18px;
+}
+.settings-row:last-child {
+    margin-bottom: 0;
+}
+.settings-label {
+    display: block;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: var(--text-sub);
+    font-size: 14px;
+}
+
+/* トグルボタン（セグメントコントロール） */
+.toggle-group {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-subtle);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+.toggle-item {
+    flex: 1;
+    padding: 10px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
+    font-size: 13px;
+    text-align: center;
+}
+.toggle-item.active {
+    background: var(--surface);
+    color: var(--primary);
+    font-weight: 800;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* 確認モーダル（穏やか・軽快 180ms） */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(17, 24, 39, 0.45);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 2000;
+    animation: fadeIn var(--dur-transition) ease-out;
+}
+.modal-content {
+    background: var(--surface);
+    color: var(--text-main);
+    padding: 26px 24px;
+    border-radius: 22px;
+    max-width: 100%;
+    width: 380px;
+    text-align: center;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
+    border: 1px solid var(--border-color);
+    animation: scaleUp var(--dur-transition) ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes scaleUp {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* コレクションマップ＆キーボードの共通ベース（プレイ画面下部配置用） */
+.collection-container {
+    background: var(--surface-subtle);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: none;
+    border: 1px solid var(--border-color);
+    width: 100%;
+    max-width: 480px;
+    margin: 18px auto 0 auto;
+}
+.collection-container.map-hidden .collection-grid {
+    display: none;
+}
+.collection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.layout-switch-btn {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+.layout-switch-btn.active {
+    background: var(--primary);
+    color: #FFFFFF;
+    border-color: var(--primary);
+}
+.layout-switch-btn:active {
+    transform: scale(0.96);
+}
+.kbd-row {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+.char-slot {
+    width: 32px;
+    height: 40px;
+    font-size: 15px;
+    background: var(--surface);
+    border: 2px solid #D1D5DB;
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 800;
+    color: #9CA3AF;
+    transition: all 180ms ease;
+}
+.char-slot.active {
+    color: #222222;
+    background: var(--gold);
+    border-color: #D97706;
+    transform: scale(1.04);
+}
+
+/* 母音アクティブ時の指使い連動塗りつぶし */
+.char-slot.active.fill-a { background: var(--f-pinky-l) !important; border-color: var(--f-pinky-l); color: #FFFFFF; }
+.char-slot.active.fill-e { background: var(--f-middle-l) !important; border-color: var(--f-middle-l); color: #FFFFFF; }
+.char-slot.active.fill-u { background: var(--f-index-r) !important; border-color: var(--f-index-r); color: #FFFFFF; }
+.char-slot.active.fill-i { background: var(--f-middle-r) !important; border-color: var(--f-middle-r); color: #FFFFFF; }
+.char-slot.active.fill-o { background: var(--f-ring-r) !important; border-color: var(--f-ring-r); color: #FFFFFF; }
+
+/* 共通サウンド切り替えボタン */
+.sound-toggle-btn {
+    cursor: pointer;
+    font-weight: 800;
+    font-family: inherit;
+    user-select: none;
+    transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease, border-color var(--dur-instant) ease, transform var(--dur-instant) ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.sound-toggle-btn:not(.sound-off) {
+    background: var(--success-soft) !important;
+    color: var(--success) !important;
+    border-color: #A7D7BE !important;
+}
+.sound-toggle-btn.btn-pop:not(.sound-off) {
+    background: var(--success) !important;
+    color: #FFFFFF !important;
+    border-color: var(--success-hover) !important;
+    box-shadow: 0 3px 0 var(--success-hover) !important;
+}
+.sound-toggle-btn.btn-pop:not(.sound-off):active {
+    transform: translateY(2px) !important;
+    box-shadow: 0 1px 0 var(--success-hover) !important;
+}
+.sound-toggle-btn.sound-off {
+    background: var(--surface-subtle) !important;
+    color: var(--text-sub) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: none !important;
+}
+#soundMasterBtn.active {
+    background: var(--success) !important;
+    color: #FFFFFF !important;
+}
+
+/* ==================================================
+   穏やかなインライン案内バナー（原因＋即修正アクション）
+   ================================================== */
+.inline-notice-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto 14px auto;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--caution-bg);
+    border: 1.5px solid #F59E0B;
+    color: #78350F;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.45;
+    text-align: left;
+}
+.inline-notice-banner.hidden {
+    display: none !important;
+}
+.inline-notice-banner--top {
+    max-width: 680px;
+    margin: 0 auto 12px auto;
+}
+.inline-notice-text {
+    flex: 1 1 200px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.inline-notice-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: none;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color var(--dur-instant) ease, transform var(--dur-instant) ease;
+}
+.inline-notice-action:hover {
+    background: var(--primary-hover);
+}
+.inline-notice-action:active {
+    transform: scale(0.97);
+}
+.inline-notice-action--ghost {
+    background: rgba(255, 255, 255, 0.85);
+    color: #78350F;
+    border: 1px solid #F59E0B;
+}
+.inline-notice-action--ghost:hover {
+    background: #FFFFFF;
+}
+
+/* ==================================================
+   Undoトースト（不可逆操作後の復元導線）
+   ================================================== */
+.undo-toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2100;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100vw - 24px);
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: #222222;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    animation: toastFadeIn var(--dur-transition) ease-out;
+}
+@keyframes toastFadeIn {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+.undo-toast-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--dur-instant) ease;
+}
+.undo-toast-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+/* ==================================================
+   モーション軽減対応（v2 §2.6 WCAG 2.2.2 / 2.3.3）
+   ================================================== */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ==================================================
+   スタート画面：主役ファースト＆設定折りたたみ（優先度A）
+   ================================================== */
+.start-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.start-preview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 14px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.preview-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--surface);
+    border: 1.5px solid #D1D5DB;
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.preview-op {
+    color: var(--text-sub);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.start-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 240px;
+    min-height: 54px;
+    padding: 12px 36px;
+    font-size: 20px;
+    font-weight: 800;
+    font-family: inherit;
+    color: #FFFFFF;
+    background: var(--primary);
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--primary-hover);
+    transition: background-color var(--dur-instant) ease, transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
+    text-decoration: none;
+}
+.start-primary-btn:hover {
+    background: var(--primary-hover);
+}
+.start-primary-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--primary-hover);
+}
+
+.settings-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    text-align: left;
+}
+
+.settings-summary-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    min-width: 0;
+    flex: 1;
+}
+
+.settings-disclosure-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color var(--dur-instant) ease, border-color var(--dur-instant) ease;
+}
+.settings-disclosure-btn:hover {
+    background: #E2E5EB;
+}
+
+.settings-collapsible {
+    width: 100%;
+    animation: fadeIn var(--dur-transition) ease-out;
+}
+.settings-collapsible.hidden {
+    display: none !important;
+}
+
+/* リザルト詳細分析の折りたたみ */
+.result-details-wrap {
+    width: 100%;
+    margin-top: 12px;
+    text-align: center;
+}
+.result-details-toggle {
+    min-height: 38px;
+    padding: 6px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color var(--dur-instant) ease;
+}
+.result-details-toggle:hover {
+    background: #E2E5EB;
+}
+.result-details-panel {
+    width: 100%;
+    margin-top: 12px;
+    text-align: left;
+    animation: fadeIn var(--dur-transition) ease-out;
+}

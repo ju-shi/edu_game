@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ローマじ・ますたー Pro</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="js/common.js"></script>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+        }
+        .screen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 800px; animation: fadeIn 0.3s ease-out; }
+        .active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: clamp(32px, 8vw, 48px); color: #2c3e50; text-shadow: 2px 2px 0px #fff; margin-bottom: 15px; }
+        
+        .check-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; background: #f8f9fa; padding: 15px; border-radius: 10px; border: 1px solid #ddd; }
+        .check-item { display: flex; align-items: center; font-size: 14px; cursor: pointer; }
+        .check-item input { margin-right: 5px; cursor: pointer; width: 18px; height: 18px; }
+
+        /* げーむのがめん */
+        #game-container { 
+            position: relative; width: 450px; height: 400px; 
+            background: #fff; border: 6px solid #333; border-radius: 20px; 
+            overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* ミスゾーンのスタイル（落ち着いたアンバー系） */
+        #judgment-zone { 
+            position: absolute; bottom: 0; width: 100%; height: 100px; 
+            background: rgba(217, 119, 6, 0.10); border-top: 3px dashed #d97706; 
+            z-index: 1; 
+        }
+
+        #judgment-zone::after {
+            content: '▲ ここからしたは うちのがし ▲';
+            position: absolute;
+            right: 15px;
+            top: 6px;
+            font-size: 11px;
+            color: #b45309;
+            font-weight: bold;
+            opacity: 0.95;
+            letter-spacing: 0.5px;
+        }
+
+        .block { 
+            position: absolute; width: 75px; height: 85px; border-radius: 12px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            font-weight: 800; color: white; z-index: 2; transition: transform 0.1s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .block.waiting-vowel { border: 4px solid #fff; box-shadow: 0 0 15px rgba(255,255,255,0.8); transform: scale(1.1); }
+
+        .hit-effect {
+            position: absolute; font-size: 22px; font-weight: bold;
+            pointer-events: none; animation: floatUp 0.6s forwards; z-index: 10;
+            text-shadow: 2px 2px 0 white;
+        }
+        @keyframes floatUp { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-50px) scale(0.8); } }
+
+        /* きーぼーど */
+        #keyboard-area { margin-top: 15px; background: #dfe4ea; padding: 10px; border-radius: 15px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        .key-row { display: flex; justify-content: center; margin-bottom: 4px; }
+        .key { 
+            width: 36px; height: 42px; background: #fff; border-radius: 8px; margin: 2px; 
+            display: flex; align-items: center; justify-content: center; font-size: 13px; 
+            font-weight: 800; box-sizing: border-box;
+            border: 2px solid #bdc3c7;
+            transition: all 0.05s;
+        }
+        .pressed { transform: translateY(2px); background: #95a5a6 !important; color: white; border-color: #7f8c8d !important; }
+
+        #ui-layer { 
+            width: 450px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 5px; 
+            font-size: 20px; 
+            font-weight: bold; 
+        }
+        #combo-display { color: #e67e22; font-size: 24px; text-shadow: 1px 1px 0 white; min-height: 1.5em; text-align: center; width: 100%; }
+        #timer-display { color: #e74c3c; }
+
+        /* リザルト */
+        .result-card { background: white; padding: 25px; border-radius: 20px; border: 2px solid #ddd; width: 450px; text-align: left; }
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
+        .stat-box { background: #f8f9fa; padding: 10px; border-radius: 10px; border: 1px solid #eee; text-align: center; }
+        .stat-label { display: block; font-size: 13px; color: #7f8c8d; font-weight: bold; }
+        .stat-value { font-size: 20px; font-weight: bold; color: #2c3e50; }
+        .stat-bar-bg { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 5px; }
+        .stat-bar-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.8s ease-out; }
+        
+        .miss-tag { display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 4px 10px; border-radius: 20px; margin: 4px; font-size: 13px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- スタート画面 -->
+    <div id="title-screen" class="screen active">
+        <div class="start-hero">
+            <h1 class="main-title" style="margin: 4px 0 0 0;">ローマじ マスター</h1>
+            <div class="start-preview" aria-label="ひらがなの ローマじを キーでうつ">
+                <span class="preview-chip">か</span>
+                <span class="preview-op" aria-hidden="true">→</span>
+                <span class="preview-chip">K</span>
+                <span class="preview-chip">A</span>
+            </div>
+            <div id="row-empty-notice" class="inline-notice-banner hidden" role="status" style="max-width: none; margin: 0;">
+                <span class="inline-notice-text">れんしゅうする 行が 0こ です。1つ いじょう えらんでね！</span>
+                <button type="button" class="inline-notice-action" onclick="selectAllRows()">ぜんぶ えらぶ</button>
+            </div>
+            <button id="btn-start-main" onclick="startGame(config.playMode)" class="start-primary-btn">はじめる</button>
+            <div class="settings-summary-bar">
+                <span class="settings-summary-text" id="settings-summary">じかんせい ・ ふつう ・ 60びょう ・ 10行</span>
+                <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せってい をかえる</button>
+            </div>
+            <div class="settings-collapsible hidden" id="settings-panel">
+                <div class="settings-card" style="text-align: left; max-width: none;">
+                    <div class="settings-row">
+                        <span class="settings-label">あそびかた</span>
+                        <div class="toggle-group">
+                            <button id="opt-mode-time" class="toggle-item active" onclick="setPlayMode('time')">じかんせい</button>
+                            <button id="opt-mode-nomiss" class="toggle-item" onclick="setPlayMode('nomiss')">ノーミス</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-row">
+                        <span class="settings-label">スピード</span>
+                        <div class="toggle-group">
+                            <button id="opt-speed-slow" class="toggle-item" onclick="setSpeed('slow')">ゆっくり</button>
+                            <button id="opt-speed-normal" class="toggle-item" onclick="setSpeed('normal')">ふつう</button>
+                            <button id="opt-speed-fast" class="toggle-item" onclick="setSpeed('fast')">はやい</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-row" id="time-setting-row">
+                        <span class="settings-label">チャレンジ じかん</span>
+                        <div class="toggle-group">
+                            <button id="opt-time-30" class="toggle-item" onclick="setTime(30)">30びょう</button>
+                            <button id="opt-time-60" class="toggle-item" onclick="setTime(60)">60びょう</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-row">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span class="settings-label" style="margin-bottom:0">れんしゅうする 行</span>
+                            <button type="button" class="settings-disclosure-btn" style="min-height:30px; padding:4px 10px;" onclick="toggleAllCheckboxes()">すべて / リセット</button>
+                        </div>
+                        <div class="check-grid" id="consonant-options">
+                            <label class="check-item"><input type="checkbox" value="" checked>あ行</label>
+                            <label class="check-item"><input type="checkbox" value="k" checked>か行</label>
+                            <label class="check-item"><input type="checkbox" value="s" checked>さ行</label>
+                            <label class="check-item"><input type="checkbox" value="t" checked>た行</label>
+                            <label class="check-item"><input type="checkbox" value="n" checked>な行</label>
+                            <label class="check-item"><input type="checkbox" value="h" checked>は行</label>
+                            <label class="check-item"><input type="checkbox" value="m" checked>ま行</label>
+                            <label class="check-item"><input type="checkbox" value="y" checked>や行</label>
+                            <label class="check-item"><input type="checkbox" value="r" checked>ら行</label>
+                            <label class="check-item"><input type="checkbox" value="w" checked>わ行</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ゲーム画面 -->
+    <div id="game-screen" class="screen">
+        <div id="ui-layer">
+            <div id="timer-display">のこり: 60</div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button class="btn-pop btn-pop-gray" style="padding: 6px 16px; font-size: 14px;" onclick="Navigation.showQuitModal(() => endLevel(true))">おわる</button>
+            </div>
+            <div id="score-display">00000</div>
+        </div>
+        <div id="combo-display"></div>
+        <div id="game-container">
+            <div id="judgment-zone"></div>
+        </div>
+        <div id="keyboard-area"></div>
+    </div>
+
+    <!-- リザルト画面（共通3ブロック構成） -->
+    <div id="result-screen" class="screen">
+        <div class="result-card">
+            <h2 id="result-title" style="font-size:24px; font-weight:bold; color:var(--text-main); margin-bottom:15px; text-align:center;">けっか</h2>
+            
+            <!-- ブロック1：達成サマリー（主役4指標＋肯定メッセージ） -->
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <span class="stat-label">うてた かず</span>
+                    <span class="stat-value" id="res-chars">0 こ</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">とくてん</span>
+                    <span class="stat-value" id="res-score">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">つづいた かず</span>
+                    <span class="stat-value" id="res-max-combo">0 こ</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">タイム</span>
+                    <span class="stat-value" id="res-time">0 びょう</span>
+                </div>
+            </div>
+
+            <p id="feedback-text" style="font-size: 15px; font-weight: bold; color: var(--text-sub); text-align: center; margin-bottom: 16px; line-height: 1.5;"></p>
+
+            <!-- ブロック2：つぎにためすキー ＋ 詳細分析（折りたたみ） -->
+            <div style="font-size: 13px; font-weight: bold; color: var(--text-sub); margin-bottom: 6px; text-align: center;">つぎに ためす キー</div>
+            <div id="miss-list" style="margin-bottom: 10px; text-align: center;"></div>
+
+            <div class="result-details-wrap">
+                <button type="button" class="result-details-toggle" id="result-details-btn" aria-expanded="false">くわしく みる</button>
+                <div class="result-details-panel hidden" id="result-details-panel">
+                    <div class="stat-grid" style="margin-bottom: 12px;">
+                        <div class="stat-box">
+                            <span class="stat-label">まちがえた かず</span>
+                            <span class="stat-value" id="res-misses">0 かい</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">つぎに チャレンジ</span>
+                            <span class="stat-value" id="res-thru">0 こ</span>
+                        </div>
+                    </div>
+
+                    <div style="font-size: 13px; font-weight: bold; color: var(--text-sub); margin-bottom: 6px;">ぼいん の せいかいりつ</div>
+                    <div class="stat-grid" id="vowel-stats" style="grid-template-columns: repeat(5, 1fr);"></div>
+
+                    <div style="font-size: 13px; font-weight: bold; color: var(--text-sub); margin-bottom: 6px; margin-top: 10px;">しいん の せいかいりつ</div>
+                    <div class="stat-grid" id="consonant-stats" style="grid-template-columns: repeat(3, 1fr);"></div>
+                </div>
+            </div>
+
+            <!-- ブロック3：次アクション -->
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px;">
+                <button class="btn-pop" style="font-size: 17px; padding: 10px 26px;" onclick="startGame(state.mode || config.playMode)">もういちど</button>
+                <button class="btn-pop btn-pop-gray" style="font-size: 17px; padding: 10px 26px;" onclick="switchScreen('title-screen')">せっていへ</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+const romanData = {
+    '': ['a','i','u','e','o'], 'k': ['a','i','u','e','o'], 's': ['a','i','u','e','o'],
+    't': ['a','i','u','e','o'], 'n': ['a','i','u','e','o'], 'h': ['a','i','u','e','o'],
+    'm': ['a','i','u','e','o'], 'y': ['a','u','o'], 'r': ['a','i','u','e','o'], 'w': ['a','o']
+};
+const jpMap = {
+    'a':'あ','i':'い','u':'う','e':'え','o':'お','ka':'か','ki':'き','ku':'く','ke':'け','ko':'こ','sa':'さ','si':'し','su':'す','se':'せ','so':'そ','ta':'た','ti':'ち','tu':'つ','te':'て','to':'と','na':'な','ni':'に','nu':'ぬ','ne':'ね','no':'の','ha':'は','hi':'ひ','hu':'ふ','he':'へ','ho':'ほ','ma':'ま','mi':'み','mu':'む','me':'め','mo':'も','ya':'や','yu':'ゆ','yo':'よ','ra':'ら','ri':'り','ru':'る','re':'れ','ro':'ろ','wa':'わ','wo':'を'
+};
+
+const fingerMap = {
+    'q': 'f-pinky-l', 'a': 'f-pinky-l', 'z': 'f-pinky-l',
+    'w': 'f-ring-l',  's': 'f-ring-l',  'x': 'f-ring-l',
+    'e': 'f-middle-l','d': 'f-middle-l','c': 'f-middle-l',
+    'r': 'f-index-l', 't': 'f-index-l', 'f': 'f-index-l', 'g': 'f-index-l', 'v': 'f-index-l', 'b': 'f-index-l',
+    'y': 'f-index-r', 'u': 'f-index-r', 'h': 'f-index-r', 'j': 'f-index-r', 'n': 'f-index-r', 'm': 'f-index-r',
+    'i': 'f-middle-r','k': 'f-middle-r',
+    'o': 'f-ring-r',  'l': 'f-ring-r',
+    'p': 'f-pinky-r'
+};
+const kbLayout = [["Q","W","E","R","T","Y","U","I","O","P"],["A","S","D","F","G","H","J","K","L"],["Z","X","C","V","B","N","M"]];
+
+let config = { playMode: 'time', speed: 1.5, speedKey: 'normal', time: 60, selectedRows: [] };
+let state = { 
+    mode: 'time', 
+    score:0, timer:0, combo:0, maxCombo:0, clearCount:0, 
+    missCount:0, 
+    thruCount:0, 
+    activeBlocks:[], interval:null, spawnInterval:null,
+    missMap:{}, stats: {},
+    elapsedTime: 0 
+};
+
+const kbArea = document.getElementById('keyboard-area');
+kbLayout.forEach(row => {
+    const rowDiv = document.createElement('div'); rowDiv.className = 'key-row';
+    row.forEach(k => {
+        const char = k.toLowerCase();
+        const div = document.createElement('div');
+        div.className = `key ${fingerMap[char] || ''}`;
+        div.id = `key-${char}`;
+        div.innerText = k;
+        rowDiv.appendChild(div);
+    });
+    kbArea.appendChild(rowDiv);
+});
+
+function updateSettingsSummary() {
+    const el = document.getElementById('settings-summary');
+    if (!el) return;
+    const speedLabel = config.speedKey === 'slow' ? 'ゆっくり' : config.speedKey === 'fast' ? 'はやい' : 'ふつう';
+    const selectedCount = document.querySelectorAll('#consonant-options input:checked').length;
+    if (config.playMode === 'nomiss') {
+        el.textContent = `ノーミス ・ ${speedLabel} ・ ${selectedCount}行`;
+    } else {
+        el.textContent = `じかんせい ・ ${speedLabel} ・ ${config.time}びょう ・ ${selectedCount}行`;
+    }
+}
+
+function setPlayMode(mode) {
+    config.playMode = mode;
+    document.getElementById('opt-mode-time').classList.toggle('active', mode === 'time');
+    document.getElementById('opt-mode-nomiss').classList.toggle('active', mode === 'nomiss');
+    const timeRow = document.getElementById('time-setting-row');
+    if (timeRow) timeRow.classList.toggle('hidden', mode === 'nomiss');
+    updateSettingsSummary();
+}
+
+function setSpeed(val) {
+    const speedMap = { slow: 0.8, normal: 1.5, fast: 2.5 };
+    config.speedKey = val;
+    config.speed = speedMap[val] || 1.5;
+    SettingsManager.set('speed', val);
+    
+    document.querySelectorAll('.toggle-item[id^="opt-speed-"]').forEach(el => el.classList.remove('active'));
+    document.getElementById(`opt-speed-${val}`).classList.add('active');
+    updateSettingsSummary();
+}
+
+function setTime(val) {
+    config.time = val;
+    SettingsManager.set('time', val);
+    document.querySelectorAll('.toggle-item[id^="opt-time-"]').forEach(el => el.classList.remove('active'));
+    document.getElementById(`opt-time-${val}`).classList.add('active');
+    updateSettingsSummary();
+}
+
+function selectAllRows() {
+    document.querySelectorAll('#consonant-options input').forEach(c => c.checked = true);
+    updateRowSelectionState();
+}
+
+function updateRowSelectionState() {
+    const selectedCount = document.querySelectorAll('#consonant-options input:checked').length;
+    const isEmpty = selectedCount === 0;
+    const notice = document.getElementById('row-empty-notice');
+    const btnMain = document.getElementById('btn-start-main');
+    if (notice) notice.classList.toggle('hidden', !isEmpty);
+    if (btnMain) btnMain.disabled = isEmpty;
+    updateSettingsSummary();
+    return selectedCount;
+}
+
+function toggleAllCheckboxes() {
+    const checks = document.querySelectorAll('#consonant-options input');
+    const allChecked = Array.from(checks).every(c => c.checked);
+    checks.forEach(c => c.checked = !allChecked);
+    updateRowSelectionState();
+}
+
+function startGame(mode = 'time') {
+    config.selectedRows = Array.from(document.querySelectorAll('#consonant-options input:checked')).map(c => c.value);
+    if(config.selectedRows.length === 0) { updateRowSelectionState(); return; }
+
+    state = { 
+        mode: mode,
+        score:0, timer:config.time, combo:0, maxCombo:0, clearCount:0, missCount:0, thruCount:0,
+        activeBlocks:[], interval:null, spawnInterval:null,
+        missMap:{}, stats: {},
+        elapsedTime: 0
+    };
+    
+    switchScreen('game-screen');
+    updateUI();
+
+    if (state.mode === 'nomiss') {
+        document.getElementById('timer-display').innerText = `ノーミス！ 0びょう`;
+    } else {
+        document.getElementById('timer-display').innerText = `のこり: ${state.timer}`;
+    }
+
+    startTimer();
+    
+    gameLoop();
+    state.spawnInterval = setInterval(() => {
+        if (!document.getElementById('quit-modal-common')) createBlock();
+    }, 2200 / (config.speed * 0.8));
+}
+
+function startTimer() {
+    state.interval = setInterval(() => {
+        if (!!document.getElementById('quit-modal-common')) return; 
+        
+        if (state.mode === 'time') {
+            state.timer--;
+            document.getElementById('timer-display').innerText = `のこり: ${state.timer}`;
+            if(state.timer <= 0) endLevel();
+        } else {
+            state.elapsedTime++;
+            document.getElementById('timer-display').innerText = `ノーミス！ ${state.elapsedTime}びょう`;
+        }
+    }, 1000);
+}
+
+function createBlock() {
+    const c = config.selectedRows[Math.floor(Math.random() * config.selectedRows.length)];
+    const vList = romanData[c];
+    const v = vList[Math.floor(Math.random() * vList.length)];
+    const comboText = c + v;
+
+    const el = document.createElement('div');
+    el.className = `block`;
+    el.style.backgroundColor = {a:'#ff5e57', i:'#48c1fb', u:'#feb72b', e:'#2ed573', o:'#a55eea'}[v];
+    
+    el.innerHTML = `
+        <div style="font-size:16px; opacity: 0.95; line-height: 1.2; margin-top: 2px;">${comboText.toUpperCase()}</div>
+        <div style="font-size:26px; font-weight: bold; line-height: 1.2; margin-bottom: 2px;">${jpMap[comboText]}</div>
+    `;
+    el.style.left = (Math.random() * 340 + 30) + 'px'; 
+    el.style.top = '-90px';
+    document.getElementById('game-container').appendChild(el);
+    
+    state.activeBlocks.push({
+        el: el, c: c, v: v, combo: comboText, y: -90, 
+        speed: config.speed, waitingVowel: (c === '')
+    });
+
+    if (c !== '') updateStat(c, 'total');
+    updateStat(v, 'total');
+}
+
+function updateStat(key, type) {
+    const k = key.toUpperCase() || 'A';
+    if (!state.stats[k]) state.stats[k] = { total: 0, success: 0 };
+    if (type === 'total') state.stats[k].total++;
+    if (type === 'success') state.stats[k].success++;
+}
+
+function gameLoop() {
+    if(!document.getElementById('game-screen').classList.contains('active') || !!document.getElementById('quit-modal-common')) return;
+    for(let i=state.activeBlocks.length-1; i>=0; i--) {
+        const b = state.activeBlocks[i];
+        b.y += b.speed; b.el.style.top = b.y + 'px';
+        
+        if(b.y >= 300) {
+            handleThru(b.waitingVowel ? b.v : b.c);
+            removeBlock(i);
+        }
+    }
+    requestAnimationFrame(gameLoop);
+}
+
+function handleMiss(char) {
+    state.missCount++;
+    state.combo = 0;
+    const k = char.toUpperCase() || 'A';
+    state.missMap[k] = (state.missMap[k] || 0) + 1;
+    updateUI();
+    AudioManager.play('ng');
+    showEffect("おしい！", 310, "#e67e22"); 
+ 
+    if (state.mode === 'nomiss') {
+        endLevel();
+    }
+}
+ 
+function handleThru(char) {
+    state.thruCount++;
+    state.combo = 0;
+    const k = char.toUpperCase() || 'A';
+    state.missMap[k] = (state.missMap[k] || 0) + 1;
+    updateUI();
+    AudioManager.play('ng');
+    showEffect("うちのがした！", 310, "#e74c3c"); 
+ 
+    if (state.mode === 'nomiss') {
+        endLevel();
+    }
+}
+
+function showEffect(text, y, color) {
+    const eff = document.createElement('div');
+    eff.className = 'hit-effect';
+    eff.innerText = text;
+    eff.style.left = '50%';
+    eff.style.top = y + 'px';
+    eff.style.color = color;
+    document.getElementById('game-container').appendChild(eff);
+    setTimeout(() => eff.remove(), 500);
+}
+
+window.addEventListener('keydown', (e) => {
+    if(!document.getElementById('game-screen').classList.contains('active') || !!document.getElementById('quit-modal-common')) return;
+    const key = e.key.toLowerCase();
+    
+    const keyEl = document.getElementById(`key-${key}`);
+    if(keyEl) {
+        keyEl.classList.add('pressed');
+        setTimeout(() => keyEl.classList.remove('pressed'), 80);
+    }
+
+    const hitIdx = state.activeBlocks.findIndex(b => b.y > -90 && b.y < 300);
+    if(hitIdx === -1) return;
+    
+    const target = state.activeBlocks[hitIdx];
+    
+    if(!target.waitingVowel) {
+        if(key === target.c) { 
+            updateStat(target.c, 'success');
+            target.waitingVowel = true; 
+            target.el.classList.add('waiting-vowel'); 
+            AudioManager.play('ok');
+            showEffect("OK!", target.y, "#3498db");
+        } else if(key.length === 1) { 
+            handleMiss(target.c); 
+        }
+    } else {
+        if(key === target.v) {
+            updateStat(target.v, 'success');
+            state.combo++;
+            if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+            let points = 100;
+            let msg = "いいかんじ！";
+            if(target.y > 220 && target.y < 300) { points = 200; msg = "すごい！"; }
+            
+            state.score += (points + (state.combo * 10)) * config.speed;
+            state.clearCount++;
+            AudioManager.play('ok');
+            showEffect(msg, target.y, "#2ecc71");
+            removeBlock(hitIdx);
+            updateUI();
+        } else if(key.length === 1) { 
+            handleMiss(target.v); 
+        }
+    }
+});
+
+function updateUI() {
+    document.getElementById('score-display').innerText = Math.floor(state.score).toString().padStart(5, '0');
+    const comboEl = document.getElementById('combo-display');
+    comboEl.innerText = state.combo > 1 ? `${state.combo} つづいたよ！` : "";
+}
+
+function removeBlock(index) {
+    const b = state.activeBlocks[index];
+    if(b.el.parentNode) b.el.parentNode.removeChild(b.el);
+    state.activeBlocks.splice(index, 1);
+}
+
+// やめる（ポーズ）モーダルをだす
+function showQuitConfirm() {
+    state.isPaused = true;
+    document.getElementById('quit-modal').style.display = 'flex';
+}
+
+// ゲームを再開する
+function resumeGame() {
+    state.isPaused = false;
+    document.getElementById('quit-modal').style.display = 'none';
+    gameLoop(); // ループ再開
+}
+
+// ほんとうにやめる（タイトルにもどる）
+function confirmQuit() {
+    state.isPaused = false;
+    document.getElementById('quit-modal').style.display = 'none';
+    endLevel(true);
+}
+
+function endLevel(forceQuit = false) {
+    clearInterval(state.interval); 
+    clearInterval(state.spawnInterval);
+    
+    // コンテナ内のブロックをクリーンアップ
+    const container = document.getElementById('game-container');
+    while(container.children.length > 1) {
+        if(container.lastChild.id !== 'judgment-zone') container.removeChild(container.lastChild);
+        else break;
+    }
+
+    if (forceQuit) {
+        switchScreen('title-screen');
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    switchScreen('result-screen');
+    document.getElementById('res-chars').innerText = `${state.clearCount} こ`;
+    document.getElementById('res-score').innerText = Math.floor(state.score);
+    document.getElementById('res-misses').innerText = `${state.missCount} かい`;
+    document.getElementById('res-thru').innerText = `${state.thruCount} こ`;
+    document.getElementById('res-max-combo').innerText = `${state.maxCombo} こ`;
+    
+    const playTime = state.mode === 'time' ? config.time : state.elapsedTime;
+    document.getElementById('res-time').innerText = `${playTime} びょう`;
+
+    const titleEl = document.getElementById('result-title');
+    if (state.mode === 'time') {
+        const speedLabel = config.speed === 0.8 ? 'ゆっくり' : config.speed === 2.5 ? 'はやい' : 'ふつう';
+        titleEl.innerText = `けっか (${speedLabel})`;
+    } else {
+        titleEl.innerText = `ノーミス モード けっか`;
+    }
+    
+    const vowelArea = document.getElementById('vowel-stats');
+    const consonantArea = document.getElementById('consonant-stats');
+    vowelArea.innerHTML = ""; consonantArea.innerHTML = "";
+
+    const vowels = ['A', 'I', 'U', 'E', 'O'];
+    const consonants = ['K', 'S', 'T', 'N', 'H', 'M', 'Y', 'R', 'W'];
+
+    vowels.forEach(v => renderStatBox(v, vowelArea));
+    consonants.forEach(c => {
+        if (config.selectedRows.some(row => row.toUpperCase() === c)) renderStatBox(c, consonantArea);
+    });
+
+    const missList = document.getElementById('miss-list');
+    missList.innerHTML = "";
+    const sortedMisses = Object.entries(state.missMap).sort((a,b) => b[1] - a[1]);
+    
+    if(sortedMisses.length === 0 && state.missCount === 0 && state.thruCount === 0) {
+        missList.innerHTML = "なし！はなまる！";
+        document.getElementById('feedback-text').innerText = "ぜんぶ せいかい！ すごいね！ はなまる 100てんだよ！ つぎは もっと はやく してみる？";
+        AudioManager.play('perfect');
+    } else {
+        sortedMisses.slice(0, 5).forEach(([char, count]) => {
+            const span = document.createElement('span'); span.className = 'miss-tag';
+            span.innerText = `${char} (${count})`; missList.appendChild(span);
+        });
+        const worstKey = sortedMisses[0] ? sortedMisses[0][0] : '';
+        if (worstKey) {
+            document.getElementById('feedback-text').innerText = `「${worstKey}」が すこし むずかしかったかな？ きーぼーどの いろを みて、つぎも がんばろう！ てを リラックスさせてね。`;
+        } else {
+            document.getElementById('feedback-text').innerText = `いいかんじ！ つぎは もっと たくさん あてられるように がんばろう！`;
+        }
+        AudioManager.play('clear');
+    }
+    const detailsPanel = document.getElementById('result-details-panel');
+    const detailsBtn = document.getElementById('result-details-btn');
+    if (detailsPanel) detailsPanel.classList.add('hidden');
+    if (detailsBtn) {
+        detailsBtn.setAttribute('aria-expanded', 'false');
+        detailsBtn.textContent = 'くわしく みる';
+    }
+    const progressInfo = ProgressManager.markCleared('roman2');
+    CelebrationManager.celebrate(progressInfo);
+    AppShell.mountResultNav('#result-screen', 'roman2');
+}
+
+function renderStatBox(key, container) {
+    const data = state.stats[key] || { total: 0, success: 0 };
+    const percent = data.total > 0 ? Math.round((data.success / data.total) * 100) : 0;
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    box.innerHTML = `<span class="stat-label">${key}</span><span class="stat-value">${percent}%</span>
+        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 0%;"></div></div>`;
+    container.appendChild(box);
+    setTimeout(() => {
+        const fill = box.querySelector('.stat-bar-fill');
+        fill.style.width = percent + '%';
+        if (percent < 70) fill.style.background = 'var(--danger)';
+        else if (percent < 90) fill.style.background = 'var(--color-u)';
+    }, 100);
+}
+
+function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// 初期ロード時の設定同期
+window.addEventListener('DOMContentLoaded', () => {
+    AppShell.init('roman2', {
+        isPlaying: () => document.getElementById('game-screen').classList.contains('active'),
+        hasProgress: () => state.clearCount > 0 || state.missCount > 0
+    });
+    AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
+    AppShell.bindDisclosure('#result-details-btn', '#result-details-panel', 'くわしく みる', 'くわしく とじる');
+    document.querySelectorAll('#consonant-options input').forEach(cb => {
+        cb.addEventListener('change', updateRowSelectionState);
+    });
+    const globalSpeed = SettingsManager.get('speed') || 'normal';
+    setSpeed(globalSpeed);
+    updateRowSelectionState();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ローマじ・AIUEO</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="js/common.js"></script>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+        }
+        .screen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 800px; animation: fadeIn 0.3s ease-out; }
+        .active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: clamp(32px, 8vw, 56px); color: #2c3e50; text-shadow: 3px 3px 0px #fff; margin-bottom: 20px; }
+        
+        .settings-card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 90%; max-width: 500px; margin-bottom: 20px; }
+        
+        .howto-card-simple {
+            background: #e8f4fd; 
+            padding: 15px; 
+            border-radius: 16px; 
+            margin-bottom: 20px; 
+            border: 2px dashed var(--primary);
+            width: 90%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+        .howto-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2980b9;
+            margin-bottom: 8px;
+            display: block;
+            text-align: center;
+        }
+        .howto-text {
+            font-size: 15px;
+            margin: 0;
+            line-height: 1.6;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        /* ゲーム画面 */
+        #game-container { 
+            position: relative; width: 450px; height: 400px; 
+            background: #fff; border: 6px solid #333; border-radius: 20px; 
+            overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #judgment-zone { 
+            position: absolute; bottom: 0; width: 100%; height: 100px; 
+            background: rgba(217, 119, 6, 0.10); border-top: 3px dashed #d97706; 
+            z-index: 1; 
+        }
+        #judgment-zone::after {
+            content: '▲ ここから下は うちのがし ▲';
+            position: absolute;
+            right: 15px;
+            top: 6px;
+            font-size: 11px;
+            color: #b45309;
+            font-weight: bold;
+            opacity: 0.95;
+        }
+
+        .block { 
+            position: absolute; width: 70px; height: 80px; border-radius: 12px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            font-weight: 800; color: white; z-index: 2; transition: transform 0.1s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .hit-effect {
+            position: absolute; font-size: 22px; font-weight: bold;
+            pointer-events: none; animation: floatUp 0.6s forwards; z-index: 10;
+            text-shadow: 2px 2px 0 white;
+        }
+        @keyframes floatUp { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-50px) scale(0.8); } }
+
+        /* 結果画面・分析パーツ */
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            border: 2px solid #e1e8ed;
+            width: 100%;
+            max-width: 450px;
+            margin: 15px 0;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: bold;
+            color: #555;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        .vowel-analysis {
+            width: 100%;
+            margin-top: 20px;
+            text-align: left;
+        }
+        .v-bar-container {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 6px 0 15px 0;
+        }
+        .v-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.8s ease-out;
+        }
+
+        /* 落ちる母音ターゲットの色 */
+        .target-a { background-color: var(--f-pinky-l); }
+        .target-i { background-color: var(--f-middle-r); }
+        .target-u { background-color: var(--f-index-r); }
+        .target-e { background-color: var(--f-middle-l); }
+        .target-o { background-color: var(--f-ring-r); }
+
+        .key-row { display: flex; justify-content: center; margin-bottom: 4px; }
+        .key {
+            width: 36px; height: 42px; background: #fff; border-radius: 8px; margin: 2px;
+            display: flex; align-items: center; justify-content: center; font-size: 13px;
+            font-weight: 800; box-sizing: border-box;
+            border: 2px solid #bdc3c7;
+            transition: all 0.05s;
+        }
+        .pressed { transform: translateY(2px); background: #95a5a6 !important; color: white; border-color: #7f8c8d !important; }
+        #keyboard-area { margin-top: 15px; background: #dfe4ea; padding: 10px; border-radius: 15px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+
+        #ui-layer { 
+            width: 450px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 5px; 
+            font-size: 20px; 
+            font-weight: bold; 
+        }
+        #combo-display { color: #e67e22; font-size: 24px; text-shadow: 1px 1px 0 white; min-height: 1.5em; }
+        #timer-display { color: #b45309; }
+    </style>
+</head>
+<body>
+
+    <!-- タイトル画面 -->
+    <div id="title-screen" class="screen active">
+        <div class="start-hero">
+            <h1 class="main-title" style="margin: 4px 0 0 0;">ローマじ AIUEO</h1>
+            <div class="start-preview" aria-label="あいうえお を キーでうつ">
+                <span class="preview-chip">あ</span>
+                <span class="preview-chip">い</span>
+                <span class="preview-chip">う</span>
+                <span class="preview-chip">え</span>
+                <span class="preview-chip">お</span>
+                <span class="preview-op" aria-hidden="true">→</span>
+                <span class="preview-chip">A I U E O</span>
+            </div>
+            <button class="start-primary-btn" onclick="startGame(config.playMode)">はじめる</button>
+            <div class="settings-summary-bar">
+                <span class="settings-summary-text" id="settings-summary">じかんせい ・ ふつう ・ 60びょう</span>
+                <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せってい をかえる</button>
+            </div>
+            <div class="settings-collapsible hidden" id="settings-panel">
+                <div class="settings-card" style="text-align: left; max-width: none;">
+                    <div class="settings-row">
+                        <span class="settings-label">あそびかた</span>
+                        <div class="toggle-group">
+                            <button id="playmode-time" class="toggle-item active" onclick="setPlayMode('time')">じかんせい</button>
+                            <button id="playmode-nomiss" class="toggle-item" onclick="setPlayMode('nomiss')">ノーミス</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-row">
+                        <span class="settings-label">スピード</span>
+                        <div class="toggle-group">
+                            <button id="speed-slow" class="toggle-item" onclick="setSpeed('slow')">ゆっくり</button>
+                            <button id="speed-normal" class="toggle-item active" onclick="setSpeed('normal')">ふつう</button>
+                            <button id="speed-fast" class="toggle-item" onclick="setSpeed('fast')">はやい</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-row" id="time-setting-row">
+                        <span class="settings-label">チャレンジ じかん</span>
+                        <div class="toggle-group">
+                            <button id="time-30" class="toggle-item" onclick="setTime(30)">30びょう</button>
+                            <button id="time-60" class="toggle-item active" onclick="setTime(60)">60びょう</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ゲーム画面 -->
+    <div id="game-screen" class="screen">
+        <div id="ui-layer">
+            <div id="timer-display">のこり: 60</div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button class="btn-pop btn-pop-gray" style="padding: 6px 16px; font-size: 14px;" onclick="Navigation.showQuitModal(confirmQuit)">おわる</button>
+            </div>
+            <div id="score-display">00000</div>
+        </div>
+        <div id="combo-display"></div>
+        <div id="game-container">
+            <div id="judgment-zone"></div>
+        </div>
+        <div id="keyboard-area"></div>
+    </div>
+
+    <!-- リザルト画面（共通3ブロック構成） -->
+    <div id="result-screen" class="screen">
+        <div class="result-card">
+            <h2 id="result-title" class="text-2xl font-bold mb-4" style="text-align: center;">けっか</h2>
+            <div id="stats-area"></div>
+            <div class="result-details-wrap">
+                <button type="button" class="result-details-toggle" id="result-details-btn" aria-expanded="false">くわしく みる</button>
+                <div class="result-details-panel hidden" id="result-details-panel">
+                    <div class="vowel-analysis" id="analysis-area"></div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+                <button class="btn-pop" style="font-size: 17px; padding: 10px 26px;" onclick="startGame(state.mode || config.playMode)">もういちど</button>
+                <button class="btn-pop btn-pop-gray" style="font-size: 17px; padding: 10px 26px;" onclick="showTitle()">せっていへ</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+const romanMap = {'ka':'か','ki':'き','ku':'く','ke':'け','ko':'こ','sa':'さ','si':'し','su':'す','se':'せ','so':'そ','ta':'た','ti':'ち','tu':'つ','te':'て','to':'と','na':'な','ni':'に','nu':'ぬ','ne':'ね','no':'の','ha':'は','hi':'ひ','hu':'ふ','he':'へ','ho':'ほ','ma':'ま','mi':'み','mu':'む','me':'め','mo':'も','ra':'ら','ri':'り','ru':'る','re':'れ','ro':'ろ'};
+const vowels = ['a','i','u','e','o'];
+const consonants = ['k','s','t','n','h','m','r'];
+
+const fingerClassMap = {
+    'q': 'f-pinky-l', 'a': 'f-pinky-l', 'z': 'f-pinky-l',
+    'w': 'f-ring-l', 's': 'f-ring-l', 'x': 'f-ring-l',
+    'e': 'f-middle-l', 'd': 'f-middle-l', 'c': 'f-middle-l',
+    'r': 'f-index-l', 't': 'f-index-l', 'f': 'f-index-l', 'g': 'f-index-l', 'v': 'f-index-l', 'b': 'f-index-l',
+    'y': 'f-index-r', 'u': 'f-index-r', 'h': 'f-index-r', 'j': 'f-index-r', 'n': 'f-index-r', 'm': 'f-index-r',
+    'i': 'f-middle-r', 'k': 'f-middle-r',
+    'o': 'f-ring-r', 'l': 'f-ring-r',
+    'p': 'f-pinky-r'
+};
+
+const kbLayout = [["Q","W","E","R","T","Y","U","I","O","P"],["A","S","D","F","G","H","J","K","L"],["Z","X","C","V","B","N","M"]];
+
+let config = {
+    playMode: 'time',
+    speed: 'normal',
+    time: 60
+};
+
+let state = {
+    mode: '', score: 0, combo: 0, maxCombo: 0,
+    missCount: 0,
+    thruCount: 0,
+    clearCount: 0,
+    timer: 60, interval: null, spawnTimer: null, 
+    vowelMisses: {a:0, i:0, u:0, e:0, o:0}, 
+    vowelTotal: {a:0, i:0, u:0, e:0, o:0},
+    activeBlocks: [], startTime: 0, isGameActive: false,
+    isPaused: false
+};
+
+// キーボード生成
+const kbArea = document.getElementById('keyboard-area');
+kbLayout.forEach(row => {
+    const rowDiv = document.createElement('div'); rowDiv.className = 'key-row';
+    row.forEach(k => {
+        const char = k.toLowerCase();
+        const div = document.createElement('div');
+        div.className = `key ${fingerClassMap[char] || ''}`;
+        div.id = `key-${char}`;
+        if(vowels.includes(char)) div.classList.add(`target-${char}`);
+        div.innerText = k;
+        rowDiv.appendChild(div);
+    });
+    kbArea.appendChild(rowDiv);
+});
+
+function updateSettingsSummary() {
+    const el = document.getElementById('settings-summary');
+    if (!el) return;
+    const speedLabel = config.speed === 'slow' ? 'ゆっくり' : config.speed === 'fast' ? 'はやい' : 'ふつう';
+    if (config.playMode === 'nomiss') {
+        el.textContent = `ノーミス ・ ${speedLabel}`;
+    } else {
+        el.textContent = `じかんせい ・ ${speedLabel} ・ ${config.time}びょう`;
+    }
+}
+
+function setPlayMode(mode) {
+    config.playMode = mode;
+    document.getElementById('playmode-time').classList.toggle('active', mode === 'time');
+    document.getElementById('playmode-nomiss').classList.toggle('active', mode === 'nomiss');
+    const timeRow = document.getElementById('time-setting-row');
+    if (timeRow) timeRow.classList.toggle('hidden', mode === 'nomiss');
+    updateSettingsSummary();
+}
+
+function setSpeed(val) {
+    config.speed = val;
+    SettingsManager.set('speed', val);
+    document.querySelectorAll('[id^="speed-"]').forEach(el => el.classList.remove('active'));
+    document.getElementById(`speed-${val}`).classList.add('active');
+    updateSettingsSummary();
+}
+
+function setTime(val) {
+    config.time = val;
+    document.querySelectorAll('[id^="time-"]').forEach(el => el.classList.remove('active'));
+    document.getElementById(`time-${val}`).classList.add('active');
+    updateSettingsSummary();
+}
+
+function startGame(mode) {
+    SpeechManager.unlock();
+    state = {
+        mode: mode, score: 0, combo: 0, maxCombo: 0,
+        missCount: 0, thruCount: 0, clearCount: 0, 
+        timer: config.time, vowelMisses: {a:0, i:0, u:0, e:0, o:0}, 
+        vowelTotal: {a:0, i:0, u:0, e:0, o:0},
+        activeBlocks: [], startTime: Date.now(), isGameActive: true,
+        isPaused: false
+    };
+    
+    switchScreen('game-screen');
+    updateUI();
+
+    startTimer();
+    gameLoop();
+    scheduleNextSpawn();
+}
+
+function startTimer() {
+    if(state.mode === 'time') {
+        state.interval = setInterval(() => {
+            if(!!document.getElementById('quit-modal-common')) return; // 一時停止
+            state.timer--;
+            document.getElementById('timer-display').innerText = `のこり: ${state.timer}`;
+            if(state.timer <= 0) endGame();
+        }, 1000);
+    } else {
+        document.getElementById('timer-display').innerText = `ノーミス！`;
+    }
+}
+
+function scheduleNextSpawn() {
+    if(!state.isGameActive) return;
+    
+    if(!!document.getElementById('quit-modal-common')) {
+        state.spawnTimer = setTimeout(scheduleNextSpawn, 500);
+        return;
+    }
+
+    createBlock();
+    
+    let nextTime;
+    if(config.speed === 'slow') {
+        nextTime = 2000;
+    } else {
+        let baseInterval = config.speed === 'fast' ? 1000 : 1500;
+        nextTime = Math.max(800, baseInterval - (state.clearCount * 20));
+    }
+
+    state.spawnTimer = setTimeout(scheduleNextSpawn, nextTime);
+}
+
+function createBlock() {
+    const c = consonants[Math.floor(Math.random()*consonants.length)];
+    const v = vowels[Math.floor(Math.random()*vowels.length)];
+    const comboText = c + v;
+    const el = document.createElement('div');
+    el.className = `block target-${v}`;
+    
+    el.innerHTML = `
+        <div style="font-size:16px; opacity: 0.95; line-height: 1.2; margin-top: 2px;">${comboText.toUpperCase()}</div>
+        <div style="font-size:26px; font-weight: bold; line-height: 1.2; margin-bottom: 2px;">${romanMap[comboText]}</div>
+    `;
+    
+    el.style.left = (Math.random() * 360 + 10) + 'px';
+    el.style.top = '-90px';
+    document.getElementById('game-container').appendChild(el);
+    
+    state.vowelTotal[v]++;
+    
+    let blockSpeed;
+    if(config.speed === 'slow') {
+        blockSpeed = 0.8;
+    } else {
+        let baseSpeed = config.speed === 'fast' ? 3.2 : 2.0;
+        blockSpeed = baseSpeed + (state.clearCount * 0.05) + Math.random();
+    }
+
+    state.activeBlocks.push({
+        el: el, v: v, y: -90, 
+        speed: blockSpeed
+    });
+}
+
+function gameLoop() {
+    if(!state.isGameActive || !!document.getElementById('quit-modal-common')) return; 
+
+    for(let i = state.activeBlocks.length - 1; i >= 0; i--) {
+        const b = state.activeBlocks[i];
+        b.y += b.speed;
+        b.el.style.top = b.y + 'px';
+
+        if(b.y >= 300) {
+            handleThru(b.v, b.y);
+            removeBlock(i);
+            if(state.mode === 'nomiss') endGame();
+        }
+    }
+    requestAnimationFrame(gameLoop);
+}
+
+function handleMiss(v) {
+    state.missCount++;
+    state.combo = 0;
+    state.vowelMisses[v]++;
+    updateUI();
+    AudioManager.play('ng');
+    showEffect("うちまちがい！", 310, "#e67e22"); 
+}
+
+function handleThru(v, blockY) {
+    state.thruCount++;
+    state.combo = 0;
+    state.vowelMisses[v]++;
+    updateUI();
+    AudioManager.play('ng');
+    showEffect("うちのがした！", 310, "#e74c3c"); 
+}
+
+function removeBlock(index) {
+    const b = state.activeBlocks[index];
+    if(b.el.parentNode) b.el.parentNode.removeChild(b.el);
+    state.activeBlocks.splice(index, 1);
+}
+
+function showEffect(text, y, color) {
+    const eff = document.createElement('div');
+    eff.className = 'hit-effect';
+    eff.innerText = text;
+    eff.style.left = '50%';
+    eff.style.top = y + 'px';
+    eff.style.color = color;
+    document.getElementById('game-container').appendChild(eff);
+    setTimeout(() => eff.remove(), 600);
+}
+
+function confirmQuit() {
+    state.isGameActive = false;
+    clearInterval(state.interval);
+    clearTimeout(state.spawnTimer);
+    
+    const container = document.getElementById('game-container');
+    while(container.children.length > 1) {
+        if(container.lastChild.id !== 'judgment-zone') container.removeChild(container.lastChild);
+        else break;
+    }
+    showTitle();
+}
+
+window.addEventListener('keydown', (e) => {
+    if(!state.isGameActive || !!document.getElementById('quit-modal-common')) return; 
+    const key = e.key.toLowerCase();
+    const keyEl = document.getElementById(`key-${key}`);
+    
+    if(keyEl) {
+        keyEl.classList.add('pressed');
+        setTimeout(() => keyEl.classList.remove('pressed'), 100);
+    }
+
+    if(vowels.includes(key)) {
+        const hitIdx = state.activeBlocks.findIndex(b => b.v === key && b.y > -90 && b.y < 300);
+        
+        if(hitIdx !== -1) {
+            const b = state.activeBlocks[hitIdx];
+            let points = 100;
+            let msg = "GOOD!";
+            let textColor = "#3498db"; 
+
+            state.combo++;
+            state.maxCombo = Math.max(state.maxCombo, state.combo); 
+            state.score += points + (state.combo * 10);
+            state.clearCount++;
+            AudioManager.play('ok');
+            showEffect(msg, b.y, textColor);
+            removeBlock(hitIdx);
+        } else {
+            handleMiss(key);
+            if(state.mode === 'nomiss') endGame();
+        }
+        updateUI();
+    }
+});
+
+function updateUI() {
+    document.getElementById('score-display').innerText = state.score.toString().padStart(5, '0');
+    const comboEl = document.getElementById('combo-display');
+    comboEl.innerText = state.combo > 1 ? `${state.combo} コンボ!` : "";
+}
+
+function endGame() {
+    state.isGameActive = false;
+    clearInterval(state.interval);
+    clearTimeout(state.spawnTimer);
+    
+    const container = document.getElementById('game-container');
+    while(container.children.length > 1) {
+        if(container.lastChild.id !== 'judgment-zone') container.removeChild(container.lastChild);
+        else break;
+    }
+    showResult();
+}
+
+function showResult() {
+    switchScreen('result-screen');
+    const stats = document.getElementById('stats-area');
+    const analysis = document.getElementById('analysis-area');
+    const playTime = Math.floor((Date.now() - state.startTime) / 1000);
+
+    const speedLabel = config.speed === 'slow' ? 'ゆっくり' : config.speed === 'fast' ? 'はやい' : 'ふつう';
+    document.getElementById('result-title').innerText = 
+        state.mode === 'time' ? `${config.time}びょう チャレンジ (${speedLabel})` : "ノーミス モード けっか";
+
+    stats.innerHTML = `
+        <div class="stat-row"><span>とくてん</span><b>${state.score}</b></div>
+        <div class="stat-row" style="color:var(--success);"><span>うてた かず</span><b>${state.clearCount}もん</b></div>
+        <div class="stat-row" style="color:var(--primary);"><span>つづいた かず</span><b>${state.maxCombo}こ</b></div>
+        <div class="stat-row" style="color:var(--caution);"><span>まちがえた かず</span><b>${state.missCount}かい</b></div>
+        <div class="stat-row" style="color:var(--text-sub);"><span>つぎに チャレンジ</span><b>${state.thruCount}もん</b></div>
+        ${state.mode === 'nomiss' ? `<div class="stat-row"><span>あそんだ じかん</span><b>${playTime}びょう</b></div>` : ""}
+    `;
+
+    analysis.innerHTML = `<h3 style="margin-bottom:10px; font-weight: bold;">つぎに ためす ぼいん</h3>`;
+    vowels.forEach(v => {
+        const miss = state.vowelMisses[v];
+        const total = state.vowelTotal[v] || 1;
+        const missRate = (miss / total) * 100;
+        
+        analysis.innerHTML += `
+            <div style="display:flex; justify-content:space-between; font-size:14px; font-weight: bold; margin-top: 10px;">
+                <span>${v.toUpperCase()} (うてなかった数: ${miss})</span>
+                <span>${Math.round(100 - missRate)}% せいかい</span>
+            </div>
+            <div class="v-bar-container">
+                <div class="v-bar target-${v}" id="bar-${v}"></div>
+            </div>
+        `;
+        setTimeout(() => {
+            const bar = document.getElementById(`bar-${v}`);
+            if(bar) bar.style.width = (100 - missRate) + "%";
+        }, 100);
+    });
+
+    if (state.missCount === 0 && state.thruCount === 0) {
+        AudioManager.play('perfect');
+    } else {
+        AudioManager.play('clear');
+    }
+    const detailsPanel = document.getElementById('result-details-panel');
+    const detailsBtn = document.getElementById('result-details-btn');
+    if (detailsPanel) detailsPanel.classList.add('hidden');
+    if (detailsBtn) {
+        detailsBtn.setAttribute('aria-expanded', 'false');
+        detailsBtn.textContent = 'くわしく みる';
+    }
+    const progressInfo = ProgressManager.markCleared('roman1');
+    CelebrationManager.celebrate(progressInfo);
+    AppShell.mountResultNav('#result-screen', 'roman1');
+}
+
+function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function showTitle() { switchScreen('title-screen'); }
+
+window.addEventListener('DOMContentLoaded', () => {
+    AppShell.init('roman1', {
+        isPlaying: () => document.getElementById('game-screen').classList.contains('active'),
+        hasProgress: () => state.clearCount > 0 || state.missCount > 0
+    });
+    AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
+    AppShell.bindDisclosure('#result-details-btn', '#result-details-panel', 'くわしく みる', 'くわしく とじる');
+    const globalSpeed = SettingsManager.get('speed') || 'normal';
+    setSpeed(globalSpeed);
+    updateSettingsSummary();
+});
+</script>
+</body>
+</html>
