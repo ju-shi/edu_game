@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>タイピング じゅんび ツール</title>
+    <title>タイピングするまえに 〜A-Zからローマじマスターまで〜 </title>
     <link rel="stylesheet" href="css/common.css">
     <script src="js/common.js"></script>
     <style>
@@ -25,6 +26,7 @@
             -webkit-backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--border-color);
         }
+
         .home-header-inner {
             max-width: 920px;
             margin: 0 auto;
@@ -34,6 +36,7 @@
             justify-content: space-between;
             gap: 10px;
         }
+
         .home-brand {
             font-size: 18px;
             font-weight: 800;
@@ -42,12 +45,14 @@
             letter-spacing: 0.01em;
             line-height: 1.25;
         }
+
         .home-header-actions {
             display: flex;
             align-items: center;
             gap: 8px;
             flex-shrink: 0;
         }
+
         .progress-pill {
             display: inline-flex;
             align-items: center;
@@ -60,6 +65,7 @@
             font-weight: 800;
             white-space: nowrap;
         }
+
         .home-header .sound-toggle-btn {
             min-height: 44px;
             padding: 0 12px;
@@ -91,6 +97,7 @@
             gap: 20px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
         }
+
         .hero-top {
             display: flex;
             align-items: center;
@@ -98,10 +105,12 @@
             gap: 20px;
             flex-wrap: wrap;
         }
+
         .hero-info {
             flex: 1 1 280px;
             min-width: 0;
         }
+
         .hero-eyebrow {
             display: inline-flex;
             align-items: center;
@@ -114,10 +123,12 @@
             border-radius: 9999px;
             margin-bottom: 10px;
         }
+
         .hero-eyebrow--done {
             color: var(--success);
             background: var(--success-soft);
         }
+
         .hero-title {
             display: flex;
             align-items: center;
@@ -128,6 +139,7 @@
             margin: 0 0 6px 0;
             line-height: 1.3;
         }
+
         .hero-icon-badge {
             display: inline-flex;
             align-items: center;
@@ -139,10 +151,12 @@
             color: var(--primary);
             flex-shrink: 0;
         }
+
         .hero-icon-badge--done {
             background: var(--success-soft);
             color: var(--success);
         }
+
         .hero-meta {
             display: flex;
             align-items: center;
@@ -152,6 +166,7 @@
             font-weight: 700;
             color: var(--text-sub);
         }
+
         .hero-cta {
             display: inline-flex;
             align-items: center;
@@ -170,9 +185,11 @@
             white-space: nowrap;
             flex-shrink: 0;
         }
+
         .hero-cta:hover {
             background: var(--primary-hover);
         }
+
         .hero-cta:active {
             transform: translateY(3px);
             box-shadow: 0 1px 0 var(--primary-hover);
@@ -185,15 +202,18 @@
             width: 100%;
             padding-top: 4px;
         }
+
         .stepper-item {
             display: flex;
             align-items: center;
             flex: 1;
             min-width: 0;
         }
+
         .stepper-item:last-child {
             flex: 0 0 auto;
         }
+
         .stepper-node {
             display: inline-flex;
             align-items: center;
@@ -210,21 +230,25 @@
             flex-shrink: 0;
             transition: transform var(--dur-instant) ease, background-color var(--dur-instant) ease, border-color var(--dur-instant) ease;
         }
+
         .stepper-node:hover {
             transform: scale(1.08);
             border-color: var(--primary);
         }
+
         .stepper-node--cleared {
             background: var(--success);
             border-color: var(--success);
             color: #FFFFFF;
         }
+
         .stepper-node--next {
             background: var(--primary);
             border-color: var(--primary);
             color: #FFFFFF;
             box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.16);
         }
+
         .stepper-line {
             flex: 1;
             height: 2px;
@@ -232,6 +256,7 @@
             margin: 0 4px;
             min-width: 6px;
         }
+
         .stepper-line--cleared {
             background: var(--success);
         }
@@ -244,6 +269,7 @@
             flex-wrap: wrap;
             gap: 10px;
         }
+
         .device-filter-group {
             display: inline-flex;
             gap: 4px;
@@ -252,6 +278,7 @@
             border-radius: 12px;
             border: 1px solid var(--border-color);
         }
+
         .device-filter-btn {
             display: inline-flex;
             align-items: center;
@@ -269,6 +296,7 @@
             white-space: nowrap;
             transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
         }
+
         .device-filter-btn.active {
             background: var(--surface);
             color: var(--primary);
@@ -281,6 +309,7 @@
             flex-direction: column;
             gap: 20px;
         }
+
         .stage-section {
             display: flex;
             flex-direction: column;
@@ -290,6 +319,7 @@
             border-radius: 20px;
             padding: 16px;
         }
+
         .stage-heading {
             font-size: 14px;
             font-weight: 800;
@@ -297,6 +327,7 @@
             margin: 0;
             padding-left: 4px;
         }
+
         .step-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -317,21 +348,26 @@
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
             transition: transform var(--dur-instant) ease, border-color var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
         }
+
         .step-card:hover {
             transform: translateY(-2px);
             border-color: #B9C2CF;
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
         }
+
         .step-card:active {
             transform: scale(0.99);
         }
+
         .step-card--next {
             border: 2px solid var(--primary);
             box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
         }
+
         .step-card--next:hover {
             border-color: var(--primary);
         }
+
         .step-card--cleared {
             border-color: #C7E3D4;
         }
@@ -342,12 +378,14 @@
             justify-content: space-between;
             gap: 8px;
         }
+
         .step-num-group {
             display: inline-flex;
             align-items: center;
             gap: 8px;
             min-width: 0;
         }
+
         .step-number {
             display: inline-flex;
             align-items: center;
@@ -361,23 +399,28 @@
             font-weight: 800;
             flex-shrink: 0;
         }
+
         .step-card--next .step-number {
             background: var(--primary);
             color: #FFFFFF;
         }
+
         .step-card--cleared .step-number {
             background: var(--success-soft);
             color: var(--success);
         }
+
         .step-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             color: var(--text-sub);
         }
+
         .step-card--next .step-icon {
             color: var(--primary);
         }
+
         .step-card--cleared .step-icon {
             color: var(--success);
         }
@@ -393,10 +436,12 @@
             white-space: nowrap;
             flex-shrink: 0;
         }
+
         .status-badge--next {
             background: var(--primary-soft);
             color: var(--primary);
         }
+
         .status-badge--cleared {
             background: var(--success-soft);
             color: var(--success);
@@ -407,6 +452,7 @@
             flex-direction: column;
             gap: 3px;
         }
+
         .step-title {
             font-size: 17px;
             font-weight: 800;
@@ -414,6 +460,7 @@
             margin: 0;
             line-height: 1.3;
         }
+
         .step-desc {
             font-size: 13px;
             font-weight: 700;
@@ -430,6 +477,7 @@
             margin-top: auto;
             padding-top: 4px;
         }
+
         .step-arrow {
             display: inline-flex;
             align-items: center;
@@ -440,13 +488,16 @@
             white-space: nowrap;
             transition: color var(--dur-instant) ease, transform var(--dur-instant) ease;
         }
+
         .step-card--next .step-arrow {
             color: var(--primary);
         }
+
         .step-card:hover .step-arrow {
             color: var(--primary);
             transform: translateX(2px);
         }
+
         .device-badge {
             display: inline-flex;
             align-items: center;
@@ -466,6 +517,7 @@
             border-top: 1px solid var(--border-color);
             background: var(--bg-color);
         }
+
         .home-footer-inner {
             max-width: 920px;
             margin: 0 auto;
@@ -479,6 +531,7 @@
             color: var(--text-sub);
             font-weight: 700;
         }
+
         .reset-ghost-btn {
             background: transparent;
             border: 1px solid transparent;
@@ -491,6 +544,7 @@
             cursor: pointer;
             transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease, border-color var(--dur-instant) ease;
         }
+
         .reset-ghost-btn:hover {
             background: var(--surface-subtle);
             color: var(--text-main);
@@ -501,47 +555,59 @@
             .home-header-inner {
                 padding: 10px 12px;
             }
+
             .home-brand {
                 font-size: 15px;
             }
+
             .progress-pill {
                 font-size: 12px;
                 padding: 5px 9px;
             }
+
             .home-main {
                 padding: 16px 12px 32px 12px;
                 gap: 20px;
             }
+
             .hero-card {
                 padding: 18px 16px 16px 16px;
             }
+
             .hero-title {
                 font-size: 21px;
             }
+
             .hero-cta {
                 width: 100%;
             }
+
             .stepper-node {
                 width: 26px;
                 height: 26px;
                 font-size: 11px;
             }
+
             .stepper-line {
                 margin: 0 2px;
             }
+
             .device-filter-group {
                 width: 100%;
                 justify-content: space-between;
             }
+
             .device-filter-btn {
                 flex: 1;
                 justify-content: center;
                 padding: 6px 8px;
                 font-size: 11px;
             }
+
             .step-grid {
                 grid-template-columns: 1fr;
             }
+
             .home-footer-inner {
                 flex-direction: column;
                 align-items: center;
@@ -550,11 +616,12 @@
         }
     </style>
 </head>
+
 <body>
 
     <header class="home-header">
         <div class="home-header-inner">
-            <h1 class="home-brand">タイピング じゅんび ツール</h1>
+            <h1 class="home-brand">タイピングするまえに</h1>
             <div class="home-header-actions">
                 <span class="progress-pill" id="header-progress">できた 0 / 8</span>
                 <button type="button" class="sound-toggle-btn" onclick="SoundController.toggle()">おと: OFF</button>
@@ -571,13 +638,16 @@
         <!-- 端末別フィルタ -->
         <div class="device-filter-bar">
             <div class="device-filter-group" role="tablist" aria-label="つかえる たんまつで しぼる">
-                <button type="button" class="device-filter-btn active" data-filter="all" role="tab" aria-selected="true">
+                <button type="button" class="device-filter-btn active" data-filter="all" role="tab"
+                    aria-selected="true">
                     <span>ぜんぶ (8)</span>
                 </button>
-                <button type="button" class="device-filter-btn" data-filter="touch" role="tab" aria-selected="false" id="filter-btn-touch">
+                <button type="button" class="device-filter-btn" data-filter="touch" role="tab" aria-selected="false"
+                    id="filter-btn-touch">
                     <span>タッチOK (1〜4)</span>
                 </button>
-                <button type="button" class="device-filter-btn" data-filter="keyboard" role="tab" aria-selected="false" id="filter-btn-keyboard">
+                <button type="button" class="device-filter-btn" data-filter="keyboard" role="tab" aria-selected="false"
+                    id="filter-btn-keyboard">
                     <span>キーボード (5〜8)</span>
                 </button>
             </div>
@@ -591,7 +661,6 @@
 
     <footer class="home-footer">
         <div class="home-footer-inner">
-            <span>&copy; パソコン市民講座 / スタープログラミングスクール</span>
             <button type="button" class="reset-ghost-btn" id="reset-progress-btn">きろくを リセット</button>
         </div>
     </footer>
@@ -610,22 +679,22 @@
             return `
                 <nav class="stepper" aria-label="ステップ しんちょく">
                     ${CURRICULUM.map((item, idx) => {
-                        const cleared = ProgressManager.isCleared(item.id);
-                        const isNext = nextStep && nextStep.id === item.id;
-                        const nodeCls = ['stepper-node'];
-                        if (cleared) nodeCls.push('stepper-node--cleared');
-                        else if (isNext) nodeCls.push('stepper-node--next');
-                        const content = cleared ? Icons.svg('check', 14) : String(item.step);
-                        const lineHtml = idx < CURRICULUM.length - 1
-                            ? `<span class="stepper-line ${cleared ? 'stepper-line--cleared' : ''}" aria-hidden="true"></span>`
-                            : '';
-                        return `
+                const cleared = ProgressManager.isCleared(item.id);
+                const isNext = nextStep && nextStep.id === item.id;
+                const nodeCls = ['stepper-node'];
+                if (cleared) nodeCls.push('stepper-node--cleared');
+                else if (isNext) nodeCls.push('stepper-node--next');
+                const content = cleared ? Icons.svg('check', 14) : String(item.step);
+                const lineHtml = idx < CURRICULUM.length - 1
+                    ? `<span class="stepper-line ${cleared ? 'stepper-line--cleared' : ''}" aria-hidden="true"></span>`
+                    : '';
+                return `
                             <div class="stepper-item">
                                 <a href="${item.file}" class="${nodeCls.join(' ')}" title="ステップ${item.step}：${item.title}" aria-label="ステップ${item.step} ${item.title}${cleared ? ' できた' : isNext ? ' おすすめ' : ''}">${content}</a>
                                 ${lineHtml}
                             </div>
                         `;
-                    }).join('')}
+            }).join('')}
                 </nav>
             `;
         }
@@ -808,4 +877,5 @@
         });
     </script>
 </body>
+
 </html>
