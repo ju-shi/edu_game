@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>キーボードへのみち 〜A-Zからローマじマスターまで〜</title>
-    <link rel="stylesheet" href="css/common.css?v=3.3">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
-    <script src="js/common.js?v=3.3"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.4">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.5">
+    <script src="js/common.js?v=3.4"></script>
     <style>
         .tower-footer {
             position: relative;
@@ -118,6 +118,9 @@
     <script>
         let currentDeviceFilter = 'all';
         let selectedStepId = null;
+        let lastStepTapId = null;
+        let lastStepTapTime = 0;
+        const DOUBLE_TAP_WINDOW_MS = 450;
 
         // ステップ別の見た目・見本プレビュー・ひと言メタ情報
         const STEP_META = {
@@ -349,6 +352,63 @@
                     <circle cx="49" cy="45" r="3.5" fill="#1E293B"/>
                     <ellipse cx="40" cy="52" rx="6" ry="4" fill="#FB923C" stroke="#C2410C" stroke-width="1.8"/>
                 </svg>`;
+            },
+            walkerKid() {
+                return `<svg class="walker-svg walker--jump" viewBox="0 0 32 34" fill="none" aria-hidden="true">
+                    <!-- 足元の影 -->
+                    <ellipse class="walker-shadow" cx="16" cy="32" rx="6.8" ry="1.8" fill="#3B2314"/>
+                    <g class="walker-body">
+                        <!-- 左脚（支点 13, 24）：ネイビーのズボン＋白スニーカー -->
+                        <g class="walker-leg-l">
+                            <rect x="11.1" y="23.4" width="3.8" height="5.3" rx="1.6" fill="#334155" stroke="#3B2314" stroke-width="1.2"/>
+                            <path d="M10.3 28.9C10.3 28.1 11 27.6 11.8 27.6H14.5C15.1 27.6 15.5 28.1 15.5 28.7V29.9C15.5 30.6 14.9 31.1 14.2 31.1H11.4C10.7 31.1 10.3 30.5 10.3 29.9V28.9Z" fill="#FFFFFF" stroke="#3B2314" stroke-width="1.15"/>
+                            <path d="M10.8 29.9H15" stroke="#64748B" stroke-width="1.05" stroke-linecap="round"/>
+                        </g>
+                        <!-- 右脚（支点 19, 24）：ネイビーのズボン＋白スニーカー -->
+                        <g class="walker-leg-r">
+                            <rect x="17.1" y="23.4" width="3.8" height="5.3" rx="1.6" fill="#334155" stroke="#3B2314" stroke-width="1.2"/>
+                            <path d="M16.5 28.7C16.5 28.1 16.9 27.6 17.5 27.6H20.2C21 27.6 21.7 28.1 21.7 28.9V29.9C21.7 30.5 21.3 31.1 20.6 31.1H17.8C17.1 31.1 16.5 30.6 16.5 29.9V28.7Z" fill="#FFFFFF" stroke="#3B2314" stroke-width="1.15"/>
+                            <path d="M17 29.9H21.2" stroke="#64748B" stroke-width="1.05" stroke-linecap="round"/>
+                        </g>
+                        <!-- 左腕（支点 10.5, 18）：オレンジ袖＋肌色の丸い手 -->
+                        <g class="walker-arm-l">
+                            <path d="M10.5 18L7.3 21.6" stroke="#3B2314" stroke-width="5.2" stroke-linecap="round"/>
+                            <path d="M10.5 18L8.4 20.4" stroke="#F97316" stroke-width="3.2" stroke-linecap="round"/>
+                            <circle cx="6.8" cy="22.1" r="1.9" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.15"/>
+                        </g>
+                        <!-- 右腕（支点 21.5, 18）：オレンジ袖＋肌色の丸い手 -->
+                        <g class="walker-arm-r">
+                            <path d="M21.5 18L24.7 21.6" stroke="#3B2314" stroke-width="5.2" stroke-linecap="round"/>
+                            <path d="M21.5 18L23.6 20.4" stroke="#F97316" stroke-width="3.2" stroke-linecap="round"/>
+                            <circle cx="25.2" cy="22.1" r="1.9" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.15"/>
+                        </g>
+                        <!-- 胴体：オレンジTシャツ（白襟付き）＋ネイビーのズボン腰回り -->
+                        <rect x="10.2" y="16.6" width="11.6" height="7.6" rx="3.4" fill="#F97316" stroke="#3B2314" stroke-width="1.35"/>
+                        <path d="M10.4 22.8H21.6V24.2C21.6 24.9 21 25.4 20.3 25.4H11.7C11 25.4 10.4 24.9 10.4 24.2V22.8Z" fill="#334155" stroke="#3B2314" stroke-width="1.25"/>
+                        <path d="M13.2 17.2C14 18.4 14.9 18.8 16 18.8C17.1 18.8 18 18.4 18.8 17.2" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+                        <!-- 後ろ髪シルエット（丸くやわらかいマッシュボブ） -->
+                        <path d="M7.6 11C7.3 5.2 10.9 2 16 2C21.1 2 24.7 5.2 24.4 11C24.2 13.4 23.2 14.5 22.1 14.5H9.9C8.8 14.5 7.8 13.4 7.6 11Z" fill="#3B2314"/>
+                        <!-- 小さな両耳 -->
+                        <circle cx="8.6" cy="11.4" r="1.65" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.15"/>
+                        <circle cx="23.4" cy="11.4" r="1.65" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.15"/>
+                        <!-- 丸い顔 -->
+                        <ellipse cx="16" cy="10.9" rx="7.2" ry="6.7" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.35"/>
+                        <!-- つぶらな瞳（小さな白ハイライト付き） -->
+                        <circle cx="13.2" cy="11.3" r="1.25" fill="#2D1B10"/>
+                        <circle cx="12.8" cy="10.85" r="0.38" fill="#FFFFFF"/>
+                        <circle cx="18.8" cy="11.3" r="1.25" fill="#2D1B10"/>
+                        <circle cx="18.4" cy="10.85" r="0.38" fill="#FFFFFF"/>
+                        <!-- ほっぺ -->
+                        <ellipse cx="10.9" cy="12.9" rx="1.25" ry="0.78" fill="#FB7185" opacity="0.55"/>
+                        <ellipse cx="21.1" cy="12.9" rx="1.25" ry="0.78" fill="#FB7185" opacity="0.55"/>
+                        <!-- にっこり笑顔 -->
+                        <path d="M14.3 13.6Q16 15.1 17.7 13.6" fill="none" stroke="#3B2314" stroke-width="1.25" stroke-linecap="round"/>
+                        <!-- こげ茶ショートマッシュ前髪（中央にわずかなすき間） -->
+                        <path d="M7.9 9.5C8 4.8 11.4 2.1 16 2.1C20.6 2.1 24 4.8 24.1 9.5C22.6 8 21.2 7.5 19.9 8.5C18.6 7.4 17.3 7.5 16.6 8.8C15.9 7.4 14.6 7.3 13.2 8.4C11.9 7.4 9.9 7.8 7.9 9.5Z" fill="#3B2314"/>
+                        <!-- 頭頂の淡いツヤハイライト -->
+                        <path d="M11.8 4.5C13.5 3.6 15.6 3.5 17.4 4" fill="none" stroke="#7A4E33" stroke-width="1.25" stroke-linecap="round" opacity="0.75"/>
+                    </g>
+                </svg>`;
             }
         };
 
@@ -364,9 +424,44 @@
             return (nextStep || CURRICULUM[CURRICULUM.length - 1]).id;
         }
 
-        function selectStep(stepId) {
+        function openStep(stepId) {
+            const item = CURRICULUM.find(c => c.id === stepId);
+            if (item && item.file) {
+                window.location.href = item.file;
+            }
+        }
+
+        function handleStepClick(stepId, event) {
+            const now = Date.now();
+            if (lastStepTapId === stepId && (now - lastStepTapTime) <= DOUBLE_TAP_WINDOW_MS) {
+                lastStepTapId = null;
+                lastStepTapTime = 0;
+                openStep(stepId);
+                return;
+            }
+            lastStepTapId = stepId;
+            lastStepTapTime = now;
+            selectStep(stepId, event);
+        }
+
+        function selectStep(stepId, event) {
+            const selectorPanel = document.getElementById('tower-selector');
+            const clickedInSelector = Boolean(
+                event && event.currentTarget && selectorPanel && selectorPanel.contains(event.currentTarget)
+            );
+            const prevTop = clickedInSelector ? selectorPanel.getBoundingClientRect().top : null;
             selectedStepId = stepId;
             renderHome();
+            if (clickedInSelector && prevTop !== null) {
+                const updatedPanel = document.getElementById('tower-selector');
+                if (updatedPanel) {
+                    const newTop = updatedPanel.getBoundingClientRect().top;
+                    const diff = newTop - prevTop;
+                    if (Math.abs(diff) > 1) {
+                        window.scrollBy(0, diff);
+                    }
+                }
+            }
         }
 
         function setDeviceFilter(filter) {
@@ -384,11 +479,19 @@
 
         function renderPreviewChips(meta) {
             if (!meta || !meta.preview) return '';
-            return meta.preview.map(p => {
+            const renderChipList = (items) => items.map(p => {
                 if (p.type === 'tile') return `<span class="detail-chip-tile">${p.text}</span>`;
                 if (p.type === 'key') return `<span class="detail-chip-key">${p.text}</span>`;
                 return `<span class="detail-chip-op" aria-hidden="true">${p.text}</span>`;
             }).join('');
+
+            const splitIdx = meta.preview.findIndex(p => p.type === 'op' && (p.text === '➜' || p.text === '＝'));
+            if (splitIdx === -1) {
+                return renderChipList(meta.preview);
+            }
+            const before = meta.preview.slice(0, splitIdx);
+            const afterIncludingOp = meta.preview.slice(splitIdx);
+            return `<span class="preview-group preview-group--before">${renderChipList(before)}</span><span class="preview-group preview-group--after">${renderChipList(afterIncludingOp)}</span>`;
         }
 
         function renderHome() {
@@ -412,9 +515,11 @@
             const selectorPanel = document.getElementById('tower-selector');
             if (selectorPanel) {
                 const rowsDesc = CURRICULUM.slice().sort((a, b) => b.step - a.step);
+                const currentPosStep = nextStep || CURRICULUM[CURRICULUM.length - 1];
                 const rowsHtml = rowsDesc.map(item => {
                     const rec = ProgressManager.getRecord(item.id);
                     const isNext = nextStep && nextStep.id === item.id;
+                    const isCurrentPos = currentPosStep && currentPosStep.id === item.id;
                     const isSelected = selectedStepId === item.id;
                     const isDimmed = currentDeviceFilter !== 'all' && item.device !== currentDeviceFilter;
 
@@ -423,25 +528,25 @@
                     else if (isNext) classes.push('keytop-row--next');
                     else if (rec.played) classes.push('keytop-row--played');
                     else classes.push('keytop-row--blueprint');
+                    if (isCurrentPos) classes.push('keytop-row--walker-here');
                     if (isSelected) classes.push('keytop-row--selected');
                     if (isDimmed) classes.push('keytop-row--dimmed');
 
+                    // 左メニューは現在地（こどもアイコン・特大・案C・アイコンのみ）を表示し、他バッジは省く
                     let badgeHtml = '';
-                    if (isSelected) {
-                        badgeHtml = `<span class="keytop-row-badge keytop-row-badge--selected">${rec.perfect ? '👑 えらびちゅう' : rec.cleared ? '★ えらびちゅう' : '▶ えらびちゅう'}</span>`;
-                    } else if (rec.perfect) {
-                        badgeHtml = `<span class="keytop-row-badge keytop-row-badge--perfect">${TowerIcons.crown(13, false)}</span>`;
-                    } else if (rec.cleared) {
-                        badgeHtml = `<span class="keytop-row-badge keytop-row-badge--cleared">${TowerIcons.star(12)}</span>`;
-                    } else if (rec.played) {
-                        badgeHtml = `<span class="keytop-row-badge keytop-row-badge--played">あそんだ</span>`;
-                    } else if (isNext) {
-                        badgeHtml = `<span class="keytop-row-badge keytop-row-badge--next">つぎ</span>`;
+                    if (isCurrentPos) {
+                        badgeHtml = `<span class="next-walker-badge" aria-hidden="true"><span class="walker-stage">${TowerIcons.walkerKid()}</span></span>`;
                     }
 
-                    const statusSr = rec.perfect ? 'パーフェクト' : rec.cleared ? 'クリアずみ' : rec.played ? 'プレイずみ' : isNext ? 'つぎのステップ' : '';
+                    const stateParts = [];
+                    if (isCurrentPos) stateParts.push('いまここにいるよ');
+                    if (rec.perfect) stateParts.push('パーフェクト');
+                    else if (rec.cleared) stateParts.push('クリアずみ');
+                    else if (rec.played) stateParts.push('プレイずみ');
+                    else if (isNext) stateParts.push('つぎのステップ');
+                    const statusSr = stateParts.join(' ');
                     return `
-                        <button type="button" class="${classes.join(' ')}" onclick="selectStep('${item.id}')" aria-pressed="${String(isSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
+                        <button type="button" class="${classes.join(' ')}" onclick="handleStepClick('${item.id}', event)" title="2かい おすと すぐ はじまるよ" aria-pressed="${String(isSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
                             <span class="keytop-row-cap">
                                 <span class="keytop-row-floor">${item.step}F</span>
                                 <span class="keytop-row-icon">${TowerIcons.step(item.id)}</span>
@@ -476,22 +581,17 @@
                 const isNext = nextStep && nextStep.id === selectedItem.id;
 
                 let statusPill = 'さきどり チャレンジ';
-                let ctaLabel = `${selectedItem.step}だんめに チャレンジ！`;
+                const ctaLabel = 'はじめる';
                 if (rec.perfect) {
                     statusPill = '👑 パーフェクト！';
-                    ctaLabel = `もういちど ${selectedItem.step}だんめを あそぶ！`;
                 } else if (rec.allChars) {
                     statusPill = '★ ぜんぶのもじ クリア！';
-                    ctaLabel = `パーフェクトを めざそう！`;
                 } else if (rec.cleared) {
                     statusPill = '★ クリアずみ';
-                    ctaLabel = `もういちど ${selectedItem.step}だんめを あそぶ！`;
                 } else if (rec.played) {
                     statusPill = 'プレイずみ（あとすこし！）';
-                    ctaLabel = `つづけて ${selectedItem.step}だんめを つむ！`;
                 } else if (isNext) {
                     statusPill = '🚩 つぎは これ！';
-                    ctaLabel = `${selectedItem.step}だんめを つむ！`;
                 }
 
                 detailCard.style.setProperty('--detail-grad', meta.bannerGrad);
@@ -577,7 +677,7 @@
 
                     const statusSr = `${rec.played ? 'プレイずみ ' : ''}${rec.cleared ? 'クリア ' : ''}${rec.allChars ? 'ぜんぶのもじ ' : ''}${rec.perfect ? 'パーフェクト' : ''}`.trim() || 'まだ';
                     return `
-                        <button type="button" class="${cls.join(' ')}" style="--slot-bg:${meta.bg}; --slot-tint:${meta.tint}; --slot-shadow:${meta.shadow};" onclick="selectStep('${item.id}')" aria-label="${item.step}F ${item.title} ${statusSr}">
+                        <button type="button" class="${cls.join(' ')}" style="--slot-bg:${meta.bg}; --slot-tint:${meta.tint}; --slot-shadow:${meta.shadow};" onclick="handleStepClick('${item.id}', event)" aria-label="${item.step}F ${item.title} ${statusSr}">
                             <span class="medal-slot-floor"><span>${item.step}F ${meta.shortTitle}</span></span>
                             <span class="medal-pips" aria-hidden="true">
                                 <span class="medal-pip medal-pip--play ${rec.played ? 'on' : ''}"></span>

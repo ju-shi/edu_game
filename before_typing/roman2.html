@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ローマじ マスター｜キーボードへのみち 8F</title>
-    <link rel="stylesheet" href="css/common.css?v=3.3">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
-    <script src="js/common.js?v=3.3"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.4">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
+    <script src="js/common.js?v=3.4"></script>
     <style>
         body {
             display: flex;
@@ -15,7 +15,7 @@
             justify-content: center;
             min-height: 100vh;
             margin: 0;
-            padding: 20px 0;
+            padding: 20px 10px;
         }
         .screen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 800px; animation: fadeIn 0.3s ease-out; }
         .active { display: flex; }
@@ -30,7 +30,7 @@
 
         /* げーむのがめん */
         #game-container { 
-            position: relative; width: 450px; height: 400px; 
+            position: relative; width: 100%; max-width: 450px; height: 400px; 
             background: var(--surface); border: 4px solid var(--text-main); border-radius: 22px; 
             overflow: hidden; box-shadow: 0 6px 0 rgba(30, 41, 59, 0.12);
         }
@@ -70,19 +70,34 @@
         @keyframes floatUp { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-50px) scale(0.8); } }
 
         /* きーぼーど */
-        #keyboard-area { margin-top: 15px; background: var(--surface-subtle); border: 2px solid var(--border-color); padding: 10px; border-radius: 18px; width: 100%; max-width: 450px; }
-        .key-row { display: flex; justify-content: center; margin-bottom: 4px; }
+        #keyboard-area { margin-top: 12px; background: var(--surface-subtle); border: 2px solid var(--border-color); padding: clamp(6px, 2vw, 10px); border-radius: 18px; width: 100%; max-width: 450px; }
+        .key-row { display: flex; justify-content: center; gap: clamp(2px, 0.8vw, 4px); margin-bottom: 4px; width: 100%; }
         .key { 
-            width: 36px; height: 42px; background: #fff; border-radius: 8px; margin: 2px; 
-            display: flex; align-items: center; justify-content: center; font-size: 13px; 
-            font-weight: 800; box-sizing: border-box;
+            width: calc((100% - 9 * clamp(2px, 0.8vw, 4px)) / 10);
+            max-width: 38px;
+            min-width: 26px;
+            height: clamp(40px, 11vw, 44px);
+            background: #fff;
+            border-radius: 8px;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(13px, 3.6vw, 14px);
+            font-weight: 800;
+            color: var(--text-main);
+            box-sizing: border-box;
             border: 2px solid #bdc3c7;
+            cursor: pointer;
+            touch-action: manipulation;
             transition: all 0.05s;
         }
         .pressed { transform: translateY(2px); background: #95a5a6 !important; color: white; border-color: #7f8c8d !important; }
 
         #ui-layer { 
-            width: 450px; 
+            width: 100%;
+            max-width: 450px;
             display: flex; 
             justify-content: space-between; 
             align-items: center; 
@@ -94,7 +109,12 @@
         #timer-display { color: var(--caution-ink); }
 
         /* リザルト */
-        .result-card { background: var(--surface); padding: 24px; border-radius: 26px; border: 2.5px solid var(--border-color); box-shadow: 0 6px 0 rgba(234, 217, 190, 0.45), 0 10px 24px rgba(30, 41, 59, 0.05); width: 450px; text-align: left; }
+        .result-card { background: var(--surface); padding: 24px; border-radius: 26px; border: 2.5px solid var(--border-color); box-shadow: 0 6px 0 rgba(234, 217, 190, 0.45), 0 10px 24px rgba(30, 41, 59, 0.05); width: 100%; max-width: 450px; text-align: left; }
+        @media (max-width: 480px) {
+            body { padding: 12px 8px; }
+            #game-container { height: 310px; }
+            .check-grid { grid-template-columns: repeat(2, 1fr); }
+        }
         .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
         .stat-box { background: #f8f9fa; padding: 10px; border-radius: 10px; border: 1px solid #eee; text-align: center; }
         .stat-label { display: block; font-size: 13px; color: #7f8c8d; font-weight: bold; }
@@ -149,10 +169,14 @@
                     </div>
                 </div>
                 <div class="tower-preview-box" aria-label="ひらがなの ローマじを キーでうつ">
-                    <span class="kana-tile-preview">か</span>
-                    <span class="tower-preview-arrow" aria-hidden="true">➜</span>
-                    <span class="keycap-preview">K</span>
-                    <span class="keycap-preview">A</span>
+                    <span class="preview-group preview-group--before">
+                        <span class="kana-tile-preview">か</span>
+                    </span>
+                    <span class="preview-group preview-group--after">
+                        <span class="tower-preview-arrow" aria-hidden="true">➜</span>
+                        <span class="keycap-preview">K</span>
+                        <span class="keycap-preview">A</span>
+                    </span>
                 </div>
                 <div id="row-empty-notice" class="inline-notice-banner hidden" role="status" style="max-width: none; margin: 0;">
                     <span class="inline-notice-text">れんしゅうする 行が 0こ です。1つ いじょう えらんでね！</span>
@@ -345,11 +369,18 @@ kbLayout.forEach(row => {
     const rowDiv = document.createElement('div'); rowDiv.className = 'key-row';
     row.forEach(k => {
         const char = k.toLowerCase();
-        const div = document.createElement('div');
-        div.className = `key ${fingerMap[char] || ''}`;
-        div.id = `key-${char}`;
-        div.innerText = k;
-        rowDiv.appendChild(div);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `key ${fingerMap[char] || ''}`;
+        btn.id = `key-${char}`;
+        btn.setAttribute('aria-label', k);
+        btn.innerText = k;
+        btn.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            e.preventDefault();
+            handleKeyInput(char);
+        });
+        rowDiv.appendChild(btn);
     });
     kbArea.appendChild(rowDiv);
 });
@@ -477,9 +508,11 @@ function createBlock() {
         <div style="font-size:16px; opacity: 0.95; line-height: 1.2; margin-top: 2px;">${comboText.toUpperCase()}</div>
         <div style="font-size:26px; font-weight: bold; line-height: 1.2; margin-bottom: 2px;">${jpMap[comboText]}</div>
     `;
-    el.style.left = (Math.random() * 340 + 30) + 'px'; 
+    const containerEl = document.getElementById('game-container');
+    const maxLeft = Math.max(10, containerEl.clientWidth - 85);
+    el.style.left = (Math.random() * (maxLeft - 10) + 10) + 'px'; 
     el.style.top = '-90px';
-    document.getElementById('game-container').appendChild(el);
+    containerEl.appendChild(el);
     
     state.activeBlocks.push({
         el: el, c: c, v: v, combo: comboText, y: -90, 
@@ -497,13 +530,23 @@ function updateStat(key, type) {
     if (type === 'success') state.stats[k].success++;
 }
 
+function getMissY() {
+    const containerEl = document.getElementById('game-container');
+    return Math.max(180, (containerEl ? containerEl.clientHeight : 400) - 100);
+}
+
 function gameLoop() {
-    if(!document.getElementById('game-screen').classList.contains('active') || !!document.getElementById('quit-modal-common')) return;
+    if(!document.getElementById('game-screen').classList.contains('active')) return;
+    if(!!document.getElementById('quit-modal-common')) {
+        requestAnimationFrame(gameLoop);
+        return;
+    }
+    const missY = getMissY();
     for(let i=state.activeBlocks.length-1; i>=0; i--) {
         const b = state.activeBlocks[i];
         b.y += b.speed; b.el.style.top = b.y + 'px';
         
-        if(b.y >= 300) {
+        if(b.y >= missY) {
             handleThru(b.waitingVowel ? b.v : b.c);
             removeBlock(i);
         }
@@ -550,9 +593,9 @@ function showEffect(text, y, color) {
     setTimeout(() => eff.remove(), 500);
 }
 
-window.addEventListener('keydown', (e) => {
+function handleKeyInput(rawKey) {
     if(!document.getElementById('game-screen').classList.contains('active') || !!document.getElementById('quit-modal-common')) return;
-    const key = e.key.toLowerCase();
+    const key = String(rawKey || '').toLowerCase();
     
     const keyEl = document.getElementById(`key-${key}`);
     if(keyEl) {
@@ -560,7 +603,8 @@ window.addEventListener('keydown', (e) => {
         setTimeout(() => keyEl.classList.remove('pressed'), 80);
     }
 
-    const hitIdx = state.activeBlocks.findIndex(b => b.y > -90 && b.y < 300);
+    const missY = getMissY();
+    const hitIdx = state.activeBlocks.findIndex(b => b.y > -90 && b.y < missY);
     if(hitIdx === -1) return;
     
     const target = state.activeBlocks[hitIdx];
@@ -583,7 +627,7 @@ window.addEventListener('keydown', (e) => {
 
             let points = 100;
             let msg = "いいかんじ！";
-            if(target.y > 220 && target.y < 300) { points = 200; msg = "すごい！"; }
+            if(target.y > missY - 80 && target.y < missY) { points = 200; msg = "すごい！"; }
             
             state.score += (points + (state.combo * 10)) * config.speed;
             state.clearCount++;
@@ -596,6 +640,10 @@ window.addEventListener('keydown', (e) => {
             handleMiss(target.v); 
         }
     }
+}
+
+window.addEventListener('keydown', (e) => {
+    handleKeyInput(e.key);
 });
 
 function updateUI() {

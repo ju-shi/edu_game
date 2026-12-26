@@ -874,16 +874,25 @@ body.tower-theme > .app-shell-bar {
 
 /* 3Dキートップ視覚プレビュー */
 .tower-preview-box {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px 10px;
+    max-width: 100%;
     padding: 14px 20px;
     border-radius: 20px;
     background: #FFF8E7;
     border: 2.5px solid #ECC98E;
     box-shadow: inset 0 2px 6px rgba(212, 168, 102, 0.16);
+}
+
+.preview-group {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: nowrap;
 }
 
 .kana-tile-preview {
@@ -1286,6 +1295,7 @@ body.tower-theme > .app-shell-bar {
     justify-content: center;
     gap: 7px;
     padding: 6px 14px;
+    margin-bottom: 10px;
     border-radius: 9999px;
     border: 2px dashed #E0BE7D;
     background: rgba(255, 252, 240, 0.92);
@@ -1340,6 +1350,7 @@ body.tower-theme > .app-shell-bar {
     border-radius: 16px;
     border: none;
     cursor: pointer;
+    touch-action: manipulation;
     font-family: inherit;
     text-align: left;
     transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, opacity var(--dur-instant) ease;
@@ -1518,6 +1529,113 @@ body.tower-theme > .app-shell-bar {
     color: #451A03;
 }
 
+/* =====================================================================
+   現在地こどもアイコン（特大・はみ出し・間欠ジャンプ・アイコンのみ）
+   ===================================================================== */
+.keytop-row--walker-here {
+    z-index: 4;
+}
+
+.keytop-row--selected.keytop-row--walker-here {
+    z-index: 5;
+}
+
+.next-walker-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    vertical-align: middle;
+}
+
+.walker-stage {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+    pointer-events: none;
+    transition: transform 140ms ease;
+}
+
+.walker-svg {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: block;
+    width: 54px;
+    height: 58px;
+    overflow: visible;
+    flex-shrink: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 0 1.2px #FFFFFF) drop-shadow(0 0 1.2px #FFFFFF) drop-shadow(0 2px 3px rgba(59, 35, 20, 0.22));
+}
+
+.keytop-row:hover .next-walker-badge .walker-stage {
+    transform: scale(1.06);
+}
+
+/* 案C：間欠ジャンプ（約2.4秒周期のうち約0.7秒だけジャンプして残りは静止） */
+.walker--jump .walker-body {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: walkerJumpHop 2.4s cubic-bezier(0.32, 0.72, 0.35, 1) infinite;
+}
+
+.walker--jump .walker-arm-l {
+    transform-origin: 10.5px 18px;
+    animation: walkerJumpArmL 2.4s ease-in-out infinite;
+}
+
+.walker--jump .walker-arm-r {
+    transform-origin: 21.5px 18px;
+    animation: walkerJumpArmR 2.4s ease-in-out infinite;
+}
+
+.walker--jump .walker-shadow {
+    transform-box: fill-box;
+    transform-origin: center center;
+    animation: walkerJumpShadow 2.4s cubic-bezier(0.32, 0.72, 0.35, 1) infinite;
+}
+
+@keyframes walkerJumpHop {
+    0%, 58%, 100% { transform: translateY(0) scale(1, 1); }
+    65% { transform: translateY(1.2px) scale(1.08, 0.9); }
+    75% { transform: translateY(-6.5px) scale(0.96, 1.06); }
+    84% { transform: translateY(-0.8px) scale(1.05, 0.95); }
+    90% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes walkerJumpArmL {
+    0%, 60%, 92%, 100% { transform: rotate(0deg); }
+    74%, 81% { transform: rotate(105deg); }
+}
+
+@keyframes walkerJumpArmR {
+    0%, 60%, 92%, 100% { transform: rotate(0deg); }
+    74%, 81% { transform: rotate(-105deg); }
+}
+
+@keyframes walkerJumpShadow {
+    0%, 58%, 100% { transform: scaleX(1); opacity: 0.24; }
+    65% { transform: scaleX(1.14); opacity: 0.32; }
+    75% { transform: scaleX(0.58); opacity: 0.12; }
+    84% { transform: scaleX(1.06); opacity: 0.26; }
+}
+
+@media (max-width: 420px) {
+    .walker-stage {
+        width: 42px;
+    }
+    .walker-svg {
+        width: 48px;
+        height: 52px;
+        bottom: -7px;
+    }
+}
+
 .tower-ground-mini {
     width: 100%;
     height: 24px;
@@ -1670,7 +1788,7 @@ body.tower-theme > .app-shell-bar {
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 8px 10px;
     padding: 14px 16px;
     border-radius: 18px;
     background: #FFF8E7;
@@ -1729,6 +1847,7 @@ body.tower-theme > .app-shell-bar {
     font-size: 20px;
     font-weight: 800;
     text-decoration: none;
+    touch-action: manipulation;
     box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 6px 0 #035388, 0 10px 18px rgba(2, 119, 189, 0.24);
     transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, filter var(--dur-instant) ease;
 }
@@ -1868,6 +1987,7 @@ body.tower-theme > .app-shell-bar {
     border-radius: 14px;
     font-family: inherit;
     cursor: pointer;
+    touch-action: manipulation;
     text-align: center;
     transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
 }
@@ -2039,6 +2159,15 @@ body.tower-theme > .app-shell-bar {
     .medal-slot:hover {
         transform: none !important;
     }
+    .walker-body,
+    .walker-arm-l,
+    .walker-arm-r,
+    .walker-shadow {
+        animation: none !important;
+    }
+    .keytop-row:hover .next-walker-badge .walker-stage {
+        transform: none !important;
+    }
 }
 
 /* =====================================================================
@@ -2082,6 +2211,37 @@ body.tower-theme > .app-shell-bar {
     .tower-inline-banner {
         width: calc(100% + 30px);
         margin: -15px -15px 16px -15px;
+    }
+
+    .tower-preview-box,
+    .step-detail-preview {
+        padding: 12px 10px;
+        gap: 6px 8px;
+    }
+
+    .preview-group {
+        gap: 5px;
+    }
+
+    .detail-chip-key,
+    .keycap-preview {
+        min-width: 38px;
+        height: 40px;
+        padding: 0 8px;
+        font-size: 16px;
+    }
+
+    .detail-chip-tile,
+    .kana-tile-preview {
+        min-width: 42px;
+        height: 40px;
+        padding: 0 10px;
+        font-size: 18px;
+    }
+
+    .detail-chip-op,
+    .tower-preview-arrow {
+        font-size: 16px;
     }
 }
 

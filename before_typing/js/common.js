@@ -790,7 +790,7 @@ const AppShell = {
             notice.id = 'keyboard-device-notice';
             notice.className = 'inline-notice-banner inline-notice-banner--top';
             notice.innerHTML = `
-                <span class="inline-notice-text">${Icons.svg('keyboard', 16)}<span>このステップは キーボードがある パソコンで あそぶのが おすすめだよ</span></span>
+                <span class="inline-notice-text">${Icons.svg('keyboard', 16)}<span>がめんの キーを タップしても あそべるよ！（パソコンの キーボードでも あそべます）</span></span>
                 <div style="display:flex; gap:6px; flex-shrink:0;">
                     <a href="index.html" class="inline-notice-action inline-notice-action--ghost">ホームへ</a>
                     <button type="button" class="inline-notice-action inline-notice-action--ghost" id="close-kbd-notice">とじる</button>

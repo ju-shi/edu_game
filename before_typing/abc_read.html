@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>アルファベット よみ｜キーボードへのみち 2F</title>
     <!-- 共通スタイルと共通JS -->
-    <link rel="stylesheet" href="css/common.css?v=3.3">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
-    <script src="js/common.js?v=3.3"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.4">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
+    <script src="js/common.js?v=3.4"></script>
     
     <style>
         /* ゲーム独自の追加スタイルのみを定義 */
@@ -299,10 +299,14 @@
                     <div class="mascot-bubble">アルファベットを みて、「えー」「びー」の よみかたを えらぼう！</div>
                 </div>
                 <div class="tower-preview-box" aria-label="もじの よみかたを えらぶ">
-                    <span class="kana-tile-preview kana-tile-preview--step-2">A</span>
-                    <span class="tower-preview-arrow" aria-hidden="true">➜</span>
-                    <span class="keycap-preview">えー</span>
-                    <span class="keycap-preview">びー</span>
+                    <span class="preview-group preview-group--before">
+                        <span class="kana-tile-preview kana-tile-preview--step-2">A</span>
+                    </span>
+                    <span class="preview-group preview-group--after">
+                        <span class="tower-preview-arrow" aria-hidden="true">➜</span>
+                        <span class="keycap-preview">えー</span>
+                        <span class="keycap-preview">びー</span>
+                    </span>
                 </div>
                 <button class="tower-start-btn start-primary-btn" onclick="startGame()">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>

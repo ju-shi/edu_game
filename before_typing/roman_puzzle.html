@@ -6,9 +6,9 @@
   <title>もじあつめ パズル｜キーボードへのみち 6F</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/common.css?v=3.3">
-  <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
-  <script src="js/common.js?v=3.3"></script>
+  <link rel="stylesheet" href="css/common.css?v=3.4">
+  <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
+  <script src="js/common.js?v=3.4"></script>
   <style>
     body {
       font-family: 'M PLUS Rounded 1c', 'Kosugi Maru', sans-serif;
@@ -111,6 +111,99 @@
       font-weight: 800;
       color: #475569;
     }
+    .puzzle-touch-controls {
+      width: 100%;
+      max-width: 410px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #FFF8E7;
+      border: 2px solid #EAD9BE;
+      border-radius: 20px;
+    }
+    .puzzle-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(56px, 1fr));
+      grid-template-rows: repeat(2, 50px);
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+    .puzzle-pad-key {
+      min-width: 56px;
+      height: 50px;
+      padding: 0 10px;
+      background: #FFFFFF;
+      border: 2px solid #DFC6A0;
+      border-bottom: 5px solid #CFAF80;
+      border-radius: 14px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #1E293B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.08s ease;
+    }
+    .puzzle-pad-key:active,
+    .puzzle-pad-key.pressed {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      background: #FEF3C7;
+    }
+    #pad-up { grid-column: 2; grid-row: 1; }
+    #pad-left { grid-column: 1; grid-row: 2; }
+    #pad-down { grid-column: 2; grid-row: 2; }
+    #pad-right { grid-column: 3; grid-row: 2; }
+    .puzzle-pad-space {
+      flex: 1 1 110px;
+      min-width: 110px;
+      max-width: 150px;
+      height: 56px;
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.1;
+      font-size: 16px;
+      align-self: flex-end;
+      margin-bottom: 4px;
+    }
+    .puzzle-pad-space small {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+    }
+    @media (max-width: 640px) {
+      .map-grid {
+        max-width: 300px !important;
+      }
+      .puzzle-touch-controls {
+        max-width: 330px;
+        gap: 8px;
+        padding: 8px 10px;
+      }
+      .puzzle-dpad {
+        grid-template-columns: repeat(3, 52px);
+        grid-template-rows: repeat(2, 48px);
+        gap: 5px;
+      }
+      .puzzle-pad-key {
+        min-width: 52px;
+        height: 48px;
+        font-size: 20px;
+      }
+      .puzzle-pad-space {
+        min-width: 100px;
+        height: 54px;
+        font-size: 15px;
+      }
+    }
   </style>
 </head>
 <body class="tower-theme flex flex-col items-center justify-start gap-2 sm:gap-3 p-3 sm:p-5 min-h-screen">
@@ -131,12 +224,16 @@
         <div class="mascot-bubble">マップを あるいて、たんごの ローマじを じゅんばんに あつめよう！</div>
       </div>
       <div class="tower-preview-box" aria-label="たんごの もじを じゅんばんに あつめる">
-        <span class="kana-tile-preview kana-tile-preview--step-6">ねこ</span>
-        <span class="tower-preview-arrow" aria-hidden="true">➜</span>
-        <span class="keycap-preview">N</span>
-        <span class="keycap-preview">E</span>
-        <span class="keycap-preview">K</span>
-        <span class="keycap-preview">O</span>
+        <span class="preview-group preview-group--before">
+          <span class="kana-tile-preview kana-tile-preview--step-6">ねこ</span>
+        </span>
+        <span class="preview-group preview-group--after">
+          <span class="tower-preview-arrow" aria-hidden="true">➜</span>
+          <span class="keycap-preview">N</span>
+          <span class="keycap-preview">E</span>
+          <span class="keycap-preview">K</span>
+          <span class="keycap-preview">O</span>
+        </span>
       </div>
       <button onclick="startGame()" class="tower-start-btn">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -243,7 +340,7 @@
       <!-- 操作ガイド（左カラム下） -->
       <section class="bg-white rounded-2xl px-4 py-3 shadow-sm border-2 border-[#EAD9BE] flex items-center justify-between flex-wrap gap-2">
         <div class="flex flex-col gap-1 text-[13px] font-bold text-slate-600">
-          <span class="flex items-center gap-1.5"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> キーで うごく</span>
+          <span class="flex items-center gap-1.5"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> キー または ボタンで うごく</span>
           <span class="flex items-center gap-1.5"><kbd>Space</kbd> で 1つもどす</span>
         </div>
         <span id="step-counter" class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-lg font-black text-[13px]">あるいたかず: 0 ほ</span>
@@ -255,6 +352,19 @@
       <!-- グリッドマップ -->
       <div id="map-grid" class="map-grid" style="max-width: 410px;">
         <div id="player-token" class="player-token">🐱</div>
+      </div>
+      <!-- タップ操作パッド（十字キー＋Space） -->
+      <div id="touch-controls" class="puzzle-touch-controls" aria-label="そうさ ボタン">
+        <div class="puzzle-dpad">
+          <button type="button" id="pad-up" class="puzzle-pad-key" data-dir="up" aria-label="うえに うごく">↑</button>
+          <button type="button" id="pad-left" class="puzzle-pad-key" data-dir="left" aria-label="ひだりに うごく">←</button>
+          <button type="button" id="pad-down" class="puzzle-pad-key" data-dir="down" aria-label="したに うごく">↓</button>
+          <button type="button" id="pad-right" class="puzzle-pad-key" data-dir="right" aria-label="みぎに うごく">→</button>
+        </div>
+        <button type="button" id="pad-space" class="puzzle-pad-key puzzle-pad-space" aria-label="1つ もどす">
+          <span>Space</span>
+          <small>1つもどす</small>
+        </button>
       </div>
     </section>
   </main>
@@ -922,7 +1032,38 @@
       }
     }
 
-    // キーボード操作対応（純粋なキーボード特化）
+    function flashPadKey(id) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.classList.add('pressed');
+      clearTimeout(btn._flashTimer);
+      btn._flashTimer = setTimeout(() => btn.classList.remove('pressed'), 120);
+    }
+
+    function bindTouchControls() {
+      const actions = [
+        { id: 'pad-up', run: () => movePlayer(0, -1) },
+        { id: 'pad-down', run: () => movePlayer(0, 1) },
+        { id: 'pad-left', run: () => movePlayer(-1, 0) },
+        { id: 'pad-right', run: () => movePlayer(1, 0) },
+        { id: 'pad-space', run: () => undoLastItem() }
+      ];
+      actions.forEach(({ id, run }) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          const gameScreen = document.getElementById('game-screen');
+          const modal = document.getElementById('success-modal');
+          if (gameScreen.classList.contains('hidden') || !modal.classList.contains('hidden')) return;
+          flashPadKey(id);
+          run();
+        });
+      });
+    }
+
+    // キーボード操作対応
     window.addEventListener('keydown', (e) => {
       const gameScreen = document.getElementById('game-screen');
       const startScreen = document.getElementById('start-screen');
@@ -966,13 +1107,14 @@
       // ゲーム画面表示中
       if (!gameScreen.classList.contains('hidden') && modal.classList.contains('hidden')) {
         // 移動
-        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); movePlayer(0, -1); }
-        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); movePlayer(0, 1); }
-        else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); movePlayer(-1, 0); }
-        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); movePlayer(1, 0); }
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); flashPadKey('pad-up'); movePlayer(0, -1); }
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); flashPadKey('pad-down'); movePlayer(0, 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); flashPadKey('pad-left'); movePlayer(-1, 0); }
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); flashPadKey('pad-right'); movePlayer(1, 0); }
         // 取り消し (スペースキー、または Backspace)
         else if (e.code === 'Space' || e.key === ' ' || e.key === 'Backspace') {
           e.preventDefault();
+          flashPadKey('pad-space');
           undoLastItem();
         }
       }
@@ -984,6 +1126,7 @@
         hasProgress: () => currentIdx > 0 || stepCount > 0
       });
       AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
+      bindTouchControls();
       document.querySelectorAll('#setting-spell, #setting-guide').forEach(cb => {
         cb.addEventListener('change', updateSettingsSummary);
       });

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ローマじ つなぎ｜キーボードへのみち 5F</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/common.css?v=3.3">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.3">
-    <script src="js/common.js?v=3.3"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.4">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
+    <script src="js/common.js?v=3.4"></script>
     <style>
         body {
             display: flex;
@@ -48,28 +48,65 @@
 
         .keyboard {
             display: grid;
-            gap: 6px;
+            gap: clamp(4px, 1vw, 6px);
             justify-content: center;
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
             background: var(--surface-subtle);
             border: 2px solid var(--border-color);
-            padding: 15px;
+            padding: clamp(6px, 2vw, 15px);
             border-radius: 20px;
         }
-        .kb-row { display: flex; gap: 6px; justify-content: center; }
+        .kb-row {
+            display: flex;
+            gap: clamp(3px, 1vw, 6px);
+            justify-content: center;
+            width: 100%;
+        }
         .key {
-            width: 45px;
-            height: 45px;
+            width: calc((100% - 9 * clamp(3px, 1vw, 6px)) / 10);
+            max-width: 45px;
+            min-width: 26px;
+            height: clamp(40px, 11vw, 48px);
             background: var(--surface);
             border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
-            font-size: 1.1rem;
+            font-size: clamp(13px, 3.6vw, 1.1rem);
+            padding: 0;
+            border: 2px solid var(--border-color);
             border-bottom: 4px solid var(--border-strong);
+            color: var(--text-main);
+            cursor: pointer;
+            touch-action: manipulation;
             transition: all 0.1s;
         }
         .key.active { transform: translateY(2px); border-bottom-width: 1px; background-color: #fbbf24 !important; }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 12px 6px;
+            }
+            #game-screen .game-card {
+                padding: 16px 10px 20px 10px;
+            }
+            #game-screen #target-kana {
+                font-size: 4.2rem;
+                margin-bottom: 14px;
+            }
+            .slot {
+                width: 68px;
+                height: 82px;
+                font-size: 2.4rem;
+            }
+            #guide-msg {
+                font-size: 1rem;
+                margin-top: 14px;
+            }
+        }
 
         .vowel-highlight { background-color: #d1fae5; border-color: var(--success); }
         
@@ -140,11 +177,15 @@
                     <div class="mascot-bubble">2つの アルファベットを つないで、ひらがなを つくろう！</div>
                 </div>
                 <div class="tower-preview-box" aria-label="2つのもじで ローマじをつくる">
-                    <span class="keycap-preview">K</span>
-                    <span class="tower-preview-arrow" aria-hidden="true">＋</span>
-                    <span class="keycap-preview">A</span>
-                    <span class="tower-preview-arrow" aria-hidden="true">＝</span>
-                    <span class="kana-tile-preview kana-tile-preview--step-5">か</span>
+                    <span class="preview-group preview-group--before">
+                        <span class="keycap-preview">K</span>
+                        <span class="tower-preview-arrow" aria-hidden="true">＋</span>
+                        <span class="keycap-preview">A</span>
+                    </span>
+                    <span class="preview-group preview-group--after">
+                        <span class="tower-preview-arrow" aria-hidden="true">＝</span>
+                        <span class="kana-tile-preview kana-tile-preview--step-5">か</span>
+                    </span>
                 </div>
                 <button onclick="startGame()" class="tower-start-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -285,6 +326,7 @@
 
         const state = {
             isPlaying: false,
+            isTransitioning: false,
             score: 0,
             combo: 0,
             currentIndex: 0,
@@ -464,12 +506,19 @@
                 const rowDiv = document.createElement('div');
                 rowDiv.className = 'kb-row';
                 row.forEach(key => {
-                    const keyDiv = document.createElement('div');
-                    keyDiv.className = `key ${fingerMap[key] || ''}`;
-                    keyDiv.id = `key-${key}`;
-                    keyDiv.innerText = key;
-                    if (vowels.includes(key)) keyDiv.classList.add('vowel-highlight');
-                    rowDiv.appendChild(keyDiv);
+                    const keyBtn = document.createElement('button');
+                    keyBtn.type = 'button';
+                    keyBtn.className = `key ${fingerMap[key] || ''}`;
+                    keyBtn.id = `key-${key}`;
+                    keyBtn.innerText = key;
+                    keyBtn.setAttribute('aria-label', key);
+                    if (vowels.includes(key)) keyBtn.classList.add('vowel-highlight');
+                    keyBtn.addEventListener('pointerdown', (e) => {
+                        if (e.pointerType === 'mouse' && e.button !== 0) return;
+                        e.preventDefault();
+                        handleKeyInput(key);
+                    });
+                    rowDiv.appendChild(keyBtn);
                 });
                 container.appendChild(rowDiv);
             });
@@ -483,6 +532,7 @@
             document.getElementById('game-screen').classList.remove('hidden');
             setupKeyboard();
             state.isPlaying = true;
+            state.isTransitioning = false;
             state.score = 0;
             state.currentIndex = 0;
             state.correctCount = 0;
@@ -518,6 +568,7 @@
 
         function nextQuestion() {
             if (!state.isPlaying) return;
+            state.isTransitioning = false;
             if (state.currentIndex >= state.questions.length) {
                 endGame();
                 return;
@@ -577,10 +628,14 @@
             }
         }
 
-        window.addEventListener('keydown', (e) => {
-            if (!state.isPlaying) return;
-            const key = e.key.toUpperCase();
+        function handleKeyInput(rawKey) {
+            if (!state.isPlaying || state.isTransitioning) return;
+            if (document.getElementById('quit-modal-common')) return;
+            const key = String(rawKey || '').toUpperCase();
             if (!/^[A-Z]$/.test(key)) return;
+
+            const q = state.questions[state.currentIndex];
+            if (!q) return;
 
             state.totalKeyStrokes++;
 
@@ -590,7 +645,6 @@
                 setTimeout(() => keyEl.classList.remove('active'), 100);
             }
 
-            const q = state.questions[state.currentIndex];
             const targetChar = q.romaji.length === 1 ? q.romaji[0] : q.romaji[state.currentStep];
 
             if (key === targetChar) {
@@ -599,6 +653,11 @@
             } else {
                 handleMiss(key);
             }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!state.isPlaying) return;
+            handleKeyInput(e.key);
         });
 
         function handleSuccess(key) {
@@ -630,6 +689,7 @@
         }
 
         function finishQuestion() {
+            state.isTransitioning = true;
             state.score += (config.hint ? 100 : 150) + (state.combo * 10);
             state.combo++;
             state.correctCount++;
@@ -675,6 +735,7 @@
 
         function endGame() {
             state.isPlaying = false;
+            state.isTransitioning = false;
             state.endTime = Date.now();
             const timeTaken = Math.floor((state.endTime - state.startTime) / 1000);
             const accuracy = state.totalKeyStrokes > 0 ? Math.floor((state.correctKeyStrokes / state.totalKeyStrokes) * 100) : 0;
