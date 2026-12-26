@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>アルファベット よみ｜キーボードへのみち 2F</title>
     <!-- 共通スタイルと共通JS -->
-    <link rel="stylesheet" href="css/common.css?v=3.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
-    <script src="js/common.js?v=3.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
+    <link rel="stylesheet" href="css/progress.css?v=3.6">
+    <script src="js/common.js?v=3.6"></script>
+    <script src="js/progress_analytics.js?v=3.6"></script>
+    <script src="js/progress_ui.js?v=3.7"></script>
     
     <style>
         /* ゲーム独自の追加スタイルのみを定義 */
@@ -184,7 +187,7 @@
             line-height: 1.1;
         }
         .donut-center-text span {
-            font-size: 11px;
+            font-size: 13px;
             color: #7f8c8d;
             display: block;
             margin-top: 2px;
@@ -206,7 +209,8 @@
             background: #f8fafc;
             border-radius: 20px;
             padding: 15px;
-            max-width: 500px;
+            width: 100%;
+            max-width: 440px;
             margin: 0 auto 25px auto;
             border: 2px solid #e2e8f0;
         }
@@ -296,7 +300,7 @@
                     <div class="mascot-avatar mascot-avatar--sm">
                         <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
                     </div>
-                    <div class="mascot-bubble">アルファベットを みて、「えー」「びー」の よみかたを えらぼう！</div>
+                    <div class="mascot-bubble">アルファベットを みて、「<span id="preview-bubble-a">エー</span>」「<span id="preview-bubble-b">ビー</span>」の よみかたを えらぼう！</div>
                 </div>
                 <div class="tower-preview-box" aria-label="もじの よみかたを えらぶ">
                     <span class="preview-group preview-group--before">
@@ -304,8 +308,8 @@
                     </span>
                     <span class="preview-group preview-group--after">
                         <span class="tower-preview-arrow" aria-hidden="true">➜</span>
-                        <span class="keycap-preview">えー</span>
-                        <span class="keycap-preview">びー</span>
+                        <span class="keycap-preview" id="preview-chip-a">エー</span>
+                        <span class="keycap-preview" id="preview-chip-b">ビー</span>
                     </span>
                 </div>
                 <button class="tower-start-btn start-primary-btn" onclick="startGame()">
@@ -332,6 +336,14 @@
                                 <button id="q-5" class="toggle-item" onclick="setQuestionCount(5)">5もん</button>
                                 <button id="q-10" class="toggle-item" onclick="setQuestionCount(10)">10もん</button>
                                 <button id="q-all" class="toggle-item active" onclick="setQuestionCount(26)">ぜんぶ (26もん)</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-row">
+                            <span class="settings-label">もんだいの だしかた</span>
+                            <div class="toggle-group">
+                                <button id="order-weak" class="toggle-item active" onclick="setQuestionOrder('weak_first')">にがて・まだのもじ</button>
+                                <button id="order-random" class="toggle-item" onclick="setQuestionOrder('random')">ランダム</button>
                             </div>
                         </div>
                     </div>
@@ -396,7 +408,7 @@
             <div class="donut-chart" id="chart-graph">
                 <div class="donut-center-text">
                     <span id="chart-per">100%</span>
-                    <span style="font-size: 11px; color: #7f8c8d; display: block; margin-top: 2px;">できた率</span>
+                    <span style="font-size: 13px; color: #7f8c8d; display: block; margin-top: 2px;">いっぱつ</span>
                 </div>
             </div>
             
@@ -409,10 +421,11 @@
             <div class="review-box">
                 <div id="review-content"></div>
             </div>
+            <div id="progress-feedback-slot" style="width: 100%;"></div>
 
-            <div class="btn-action-group">
-                <button class="btn-pop btn-pop-success" style="padding: 12px 28px;" onclick="startGame()">もういちど</button>
-                <button class="btn-pop btn-pop-gray" style="padding: 12px 28px;" onclick="goHome()">せっていへ</button>
+            <div class="result-sub-actions">
+                <button class="result-sub-btn" onclick="startGame()">もういちど</button>
+                <button class="result-sub-btn" onclick="goHome()">せっていへ</button>
             </div>
         </div>
     </div>
@@ -467,6 +480,7 @@
         let currentLayout = 'abc';
 
         let voiceMode = SettingsManager.get('voiceMode') === 'en' ? 'native' : 'kana';
+        let questionOrder = SettingsManager.get('alphabetOrder') || 'weak_first';
         let gState = {
             maxQuestions: 5,
             currentIdx: 0,
@@ -474,9 +488,44 @@
             firstTryCorrectCount: 0,
             isFirstTry: true,
             retryLetters: new Set(),
+            mistakesMap: {},
+            startTime: 0,
+            currentChar: "",
             currentAnswer: "",
             isTransitioning: false // 次の問題への自動遷移中の二重入力防止
         };
+
+        function syncAlphabetScriptUI() {
+            const labelA = AlphabetReading.get('A');
+            const labelB = AlphabetReading.get('B');
+            const bubbleA = document.getElementById('preview-bubble-a');
+            const bubbleB = document.getElementById('preview-bubble-b');
+            const chipA = document.getElementById('preview-chip-a');
+            const chipB = document.getElementById('preview-chip-b');
+            if (bubbleA) bubbleA.textContent = labelA;
+            if (bubbleB) bubbleB.textContent = labelB;
+            if (chipA) chipA.textContent = labelA;
+            if (chipB) chipB.textContent = labelB;
+
+            document.querySelectorAll('#choices-area .btn-choice[data-char]').forEach(btn => {
+                btn.innerText = AlphabetReading.get(btn.dataset.char);
+            });
+            document.querySelectorAll('#review-content .miss-chip[data-char]').forEach(chip => {
+                const ch = chip.dataset.char;
+                chip.innerText = `${ch} (${AlphabetReading.get(ch)})`;
+            });
+            if (gState.currentChar) {
+                gState.currentAnswer = AlphabetReading.get(gState.currentChar);
+            }
+
+            const globalMode = SettingsManager.get('voiceMode') === 'en' ? 'native' : 'kana';
+            if (voiceMode !== globalMode) {
+                voiceMode = globalMode;
+                document.getElementById('mode-native').classList.toggle('active', voiceMode === 'native');
+                document.getElementById('mode-kana').classList.toggle('active', voiceMode === 'kana');
+                updateSettingsSummary();
+            }
+        }
 
         function switchMapLayout(layout, shouldSave = true) {
             currentLayout = layout;
@@ -528,12 +577,36 @@
             }
         }
 
+        function syncClearedFromProgress() {
+            if (window.ProgressManager && typeof ProgressManager.getStepAlphabetMastery === 'function') {
+                const m = ProgressManager.getStepAlphabetMastery('abc_read');
+                cleared = new Set(m.cleared);
+            }
+        }
+
+        function setQuestionOrder(order) {
+            questionOrder = order === 'random' ? 'random' : 'weak_first';
+            SettingsManager.set('alphabetOrder', questionOrder);
+            const weakBtn = document.getElementById('order-weak');
+            const randBtn = document.getElementById('order-random');
+            if (weakBtn) weakBtn.classList.toggle('active', questionOrder === 'weak_first');
+            if (randBtn) randBtn.classList.toggle('active', questionOrder === 'random');
+            updateSettingsSummary();
+        }
+
         function updateSettingsSummary() {
             const el = document.getElementById('settings-summary');
             if (!el) return;
             const voiceLabel = voiceMode === 'native' ? 'えいご' : 'にほんご';
             const qLabel = gState.maxQuestions === 26 ? 'ぜんぶ (26もん)' : `${gState.maxQuestions}もん`;
-            el.textContent = `${voiceLabel} ・ ${qLabel}`;
+            let orderLabel = 'ランダム';
+            if (questionOrder === 'weak_first') {
+                const rem = (window.ProgressManager && typeof ProgressManager.getStepAlphabetMastery === 'function')
+                    ? ProgressManager.getStepAlphabetMastery('abc_read').remainingCount
+                    : 26;
+                orderLabel = rem === 0 ? '26もじクリアずみ' : `にがて優先（のこり${rem}もじ）`;
+            }
+            el.textContent = `${voiceLabel} ・ ${qLabel} ・ ${orderLabel}`;
         }
 
         // DOM読み込み完了時の初期化
@@ -544,7 +617,8 @@
             
             gState.maxQuestions = SettingsManager.get('maxQuestions_read') || 5;
             updateQCountUI();
-            updateSettingsSummary();
+            syncClearedFromProgress();
+            setQuestionOrder(SettingsManager.get('alphabetOrder') || 'weak_first');
             switchMapLayout(SettingsManager.getMapLayout('abc_read', 'abc'), false);
         });
 
@@ -581,6 +655,8 @@
         // 最初の画面に戻る
         function goHome() {
             SpeechManager.cancel();
+            syncClearedFromProgress();
+            updateSettingsSummary();
             showScreen('scr-start');
         }
 
@@ -593,15 +669,22 @@
         function startGame() {
             SpeechManager.unlock();
             ProgressManager.markPlayed('abc_read');
+            syncClearedFromProgress();
             gState.currentIdx = 0;
             gState.firstTryCorrectCount = 0;
             gState.retryLetters.clear();
+            gState.mistakesMap = {};
+            gState.startTime = Date.now();
             gState.isTransitioning = false;
             sessionCleared.clear();
             
-            // アルファベット配列をシャッフルして問題リストを作成
-            const keys = Object.keys(alphabetReading);
-            gState.questionList = keys.sort(() => Math.random() - 0.5).slice(0, gState.maxQuestions);
+            // 出題モードに応じて問題リストを作成（案B：にがて・まだの文字を優先）
+            if (window.ProgressManager && typeof ProgressManager.pickAlphabetQuestions === 'function') {
+                gState.questionList = ProgressManager.pickAlphabetQuestions('abc_read', gState.maxQuestions, questionOrder);
+            } else {
+                const keys = Object.keys(alphabetReading);
+                gState.questionList = keys.sort(() => Math.random() - 0.5).slice(0, gState.maxQuestions);
+            }
             
             showScreen('scr-game');
             renderCollectionMap();
@@ -614,7 +697,8 @@
             gState.isTransitioning = false;
             
             const currentChar = gState.questionList[gState.currentIdx];
-            gState.currentAnswer = alphabetReading[currentChar];
+            gState.currentChar = currentChar;
+            gState.currentAnswer = AlphabetReading.get(currentChar);
             
             // ステータス表示
             document.getElementById('q-counter').innerText = `もんだい: ${gState.currentIdx + 1} / ${gState.maxQuestions}`;
@@ -622,12 +706,11 @@
             document.getElementById('question-char').innerText = currentChar;
             
             // 4択ボタンの作成（正解1つ + 誤答3つ）
-            let choices = [gState.currentAnswer];
-            const allReadings = Object.values(alphabetReading);
+            let choices = [currentChar];
             while (choices.length < 4) {
-                let randomReading = allReadings[Math.floor(Math.random() * allReadings.length)];
-                if (!choices.includes(randomReading)) {
-                    choices.push(randomReading);
+                let randomChar = alphaKeys[Math.floor(Math.random() * alphaKeys.length)];
+                if (!choices.includes(randomChar)) {
+                    choices.push(randomChar);
                 }
             }
             // 選択肢のシャッフル
@@ -636,11 +719,12 @@
             // DOMへの適用
             const choicesArea = document.getElementById('choices-area');
             choicesArea.innerHTML = "";
-            choices.forEach(choice => {
+            choices.forEach(choiceChar => {
                 const btn = document.createElement('button');
                 btn.className = "btn-choice";
-                btn.innerText = choice;
-                btn.onclick = () => checkChoice(choice, btn);
+                btn.dataset.char = choiceChar;
+                btn.innerText = AlphabetReading.get(choiceChar);
+                btn.onclick = () => checkChoice(choiceChar, btn);
                 choicesArea.appendChild(btn);
             });
 
@@ -658,16 +742,16 @@
             if (voiceMode === 'native') {
                 SpeechManager.speak(char, 'en');
             } else {
-                SpeechManager.speak(alphabetReading[char], 'ja');
+                SpeechManager.speak(AlphabetReading.getSpeechJa(char), 'ja');
             }
         }
 
         // 回答選択肢のチェック
-        function checkChoice(selected, clickedBtn) {
+        function checkChoice(selectedChar, clickedBtn) {
             if (gState.isTransitioning) return; // 自動遷移中の二重入力を防止
             if (document.getElementById('quit-modal-common')) return; // やめるモーダル表示中は操作無効
 
-            if (selected === gState.currentAnswer) {
+            if (selectedChar === gState.currentChar) {
                 gState.isTransitioning = true; // 遷移開始フラグ
 
                 const currentChar = gState.questionList[gState.currentIdx];
@@ -704,7 +788,9 @@
                 MicroReward.shake(clickedBtn);
                 
                 gState.isFirstTry = false;
-                gState.retryLetters.add(gState.questionList[gState.currentIdx]); // 苦手リストに追加
+                const retryChar = gState.questionList[gState.currentIdx];
+                gState.retryLetters.add(retryChar); // 苦手リストに追加
+                gState.mistakesMap[retryChar] = (gState.mistakesMap[retryChar] || 0) + 1;
                 
                 clickedBtn.disabled = true;
                 clickedBtn.classList.add('wrong');
@@ -752,25 +838,39 @@
             // 苦手文字（選び直しが発生した文字）のチップ表示
             const reviewContent = document.getElementById('review-content');
             if (gState.retryLetters.size === 0) {
-                reviewContent.innerHTML = `<div class="perfect-msg">👑 ぜんぶ いっぱつで できたよ！すごすぎる！ 👑</div>`;
+                reviewContent.innerHTML = `<div class="perfect-msg">👑 ぜんぶ いっぱつ！</div>`;
                 // パーフェクトファンファーレ効果音
                 AudioManager.play('perfect');
             } else {
-                let html = `<div class="review-title">つぎは これを れんしゅう してみよう！</div>`;
+                let html = `<div class="review-title">つぎに れんしゅう</div>`;
                 html += `<div class="miss-letters">`;
-                gState.retryLetters.forEach(let => {
-                    html += `<div class="miss-chip">${let} (${alphabetReading[let]})</div>`;
+                gState.retryLetters.forEach(letter => {
+                    html += `<div class="miss-chip" data-char="${letter}">${letter} (${AlphabetReading.get(letter)})</div>`;
                 });
                 html += `</div>`;
                 reviewContent.innerHTML = html;
                 
                 AudioManager.play('clear');
             }
-            const progressInfo = ProgressManager.markCleared('abc_read', {
-                allChars: total >= 26 || cleared.size >= 26,
-                perfect: gState.retryLetters.size === 0
+            const isAllChars = total >= 26 || cleared.size >= 26;
+            const isPerfect = gState.retryLetters.size === 0;
+            const recRes = ProgressManager.recordSession('abc_read', {
+                totalQuestions: total,
+                firstTryCorrect: gState.firstTryCorrectCount,
+                accuracy,
+                missCount: Object.values(gState.mistakesMap).reduce((a, b) => a + b, 0),
+                durationSec: gState.startTime > 0 ? Math.max(1, Math.round((Date.now() - gState.startTime) / 1000)) : 1,
+                settings: { voiceMode: voiceMode === 'native' ? 'en' : 'ja', questionCount: total, questionOrder },
+                itemsTested: [...gState.questionList],
+                itemMistakes: { ...gState.mistakesMap },
+                allChars: isAllChars,
+                perfect: isPerfect
             });
-            CelebrationManager.celebrate(progressInfo, { isPerfect: gState.retryLetters.size === 0 });
+            const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared('abc_read', { allChars: isAllChars, perfect: isPerfect });
+            if (window.ProgressUI && recRes) {
+                ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
+            }
+            CelebrationManager.celebrate(progressInfo, { isPerfect });
             AppShell.mountResultNav('#scr-result', 'abc_read');
         }
 
@@ -779,6 +879,9 @@
                 isPlaying: () => document.getElementById('scr-game').classList.contains('screen-active'),
                 hasProgress: () => sessionCleared.size > 0
             });
+            syncAlphabetScriptUI();
+            window.addEventListener('settingsChanged', syncAlphabetScriptUI);
+            window.addEventListener('storage', syncAlphabetScriptUI);
         });
 
         // 紙吹雪アニメーション（v2：CelebrationManagerへ統一済み・互換スタブ）

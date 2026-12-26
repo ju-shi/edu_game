@@ -4,9 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ローマじ マスター｜キーボードへのみち 8F</title>
-    <link rel="stylesheet" href="css/common.css?v=3.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
-    <script src="js/common.js?v=3.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
+    <link rel="stylesheet" href="css/progress.css?v=3.6">
+    <script src="js/common.js?v=3.6"></script>
+    <script src="js/progress_analytics.js?v=3.6"></script>
+    <script src="js/progress_ui.js?v=3.7"></script>
     <style>
         body {
             display: flex;
@@ -114,6 +117,7 @@
             body { padding: 12px 8px; }
             #game-container { height: 310px; }
             .check-grid { grid-template-columns: repeat(2, 1fr); }
+            .result-card { padding: 16px; }
         }
         .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
         .stat-box { background: #f8f9fa; padding: 10px; border-radius: 10px; border: 1px solid #eee; text-align: center; }
@@ -300,6 +304,7 @@
             <!-- ブロック2：つぎにためすキー ＋ 詳細分析（折りたたみ） -->
             <div style="font-size: 13px; font-weight: bold; color: var(--text-sub); margin-bottom: 6px; text-align: center;">つぎに ためす キー</div>
             <div id="miss-list" style="margin-bottom: 10px; text-align: center;"></div>
+            <div id="progress-feedback-slot" style="width: 100%; margin-bottom: 10px;"></div>
 
             <div class="result-details-wrap">
                 <button type="button" class="result-details-toggle" id="result-details-btn" aria-expanded="false">くわしく みる</button>
@@ -316,17 +321,17 @@
                     </div>
 
                     <div style="font-size: 13px; font-weight: bold; color: var(--text-sub); margin-bottom: 6px;">ぼいん の せいかいりつ</div>
-                    <div class="stat-grid" id="vowel-stats" style="grid-template-columns: repeat(5, 1fr);"></div>
+                    <div class="stat-grid" id="vowel-stats" style="grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));"></div>
 
                     <div style="font-size: 13px; font-weight: bold; color: var(--text-sub); margin-bottom: 6px; margin-top: 10px;">しいん の せいかいりつ</div>
-                    <div class="stat-grid" id="consonant-stats" style="grid-template-columns: repeat(3, 1fr);"></div>
+                    <div class="stat-grid" id="consonant-stats" style="grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));"></div>
                 </div>
             </div>
 
             <!-- ブロック3：次アクション -->
-            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px;">
-                <button class="btn-pop" style="font-size: 17px; padding: 10px 26px;" onclick="startGame(state.mode || config.playMode)">もういちど</button>
-                <button class="btn-pop btn-pop-gray" style="font-size: 17px; padding: 10px 26px;" onclick="switchScreen('title-screen')">せっていへ</button>
+            <div class="result-sub-actions">
+                <button class="result-sub-btn" onclick="startGame(state.mode || config.playMode)">もういちど</button>
+                <button class="result-sub-btn" onclick="switchScreen('title-screen')">せっていへ</button>
             </div>
         </div>
     </div>
@@ -353,6 +358,8 @@ const fingerMap = {
 };
 const kbLayout = [["Q","W","E","R","T","Y","U","I","O","P"],["A","S","D","F","G","H","J","K","L"],["Z","X","C","V","B","N","M"]];
 
+const ROW_NORM_MAP = { '': 'a', k: 'ka', s: 'sa', t: 'ta', n: 'na', h: 'ha', m: 'ma', y: 'ya', r: 'ra', w: 'wa' };
+
 let config = { playMode: 'time', speed: 1.5, speedKey: 'normal', time: 60, selectedRows: [] };
 let state = { 
     mode: 'time', 
@@ -360,7 +367,7 @@ let state = {
     missCount:0, 
     thruCount:0, 
     activeBlocks:[], interval:null, spawnInterval:null,
-    missMap:{}, stats: {},
+    missMap:{}, stats: {}, rowStats: {}, kanaMistakes: {},
     elapsedTime: 0 
 };
 
@@ -458,7 +465,7 @@ function startGame(mode = 'time') {
         mode: mode,
         score:0, timer:config.time, combo:0, maxCombo:0, clearCount:0, missCount:0, thruCount:0,
         activeBlocks:[], interval:null, spawnInterval:null,
-        missMap:{}, stats: {},
+        missMap:{}, stats: {}, rowStats: {}, kanaMistakes: {},
         elapsedTime: 0
     };
     
@@ -514,8 +521,12 @@ function createBlock() {
     el.style.top = '-90px';
     containerEl.appendChild(el);
     
+    const rowKey = ROW_NORM_MAP[c] || 'a';
+    if (!state.rowStats[rowKey]) state.rowStats[rowKey] = { tested: 0, correct: 0, misses: 0 };
+    state.rowStats[rowKey].tested++;
+
     state.activeBlocks.push({
-        el: el, c: c, v: v, combo: comboText, y: -90, 
+        el: el, c: c, v: v, combo: comboText, rowKey: rowKey, y: -90, 
         speed: config.speed, waitingVowel: (c === '')
     });
 
@@ -547,18 +558,24 @@ function gameLoop() {
         b.y += b.speed; b.el.style.top = b.y + 'px';
         
         if(b.y >= missY) {
-            handleThru(b.waitingVowel ? b.v : b.c);
+            handleThru(b.waitingVowel ? b.v : b.c, b);
             removeBlock(i);
         }
     }
     requestAnimationFrame(gameLoop);
 }
 
-function handleMiss(char) {
+function handleMiss(char, block) {
     state.missCount++;
     state.combo = 0;
     const k = char.toUpperCase() || 'A';
     state.missMap[k] = (state.missMap[k] || 0) + 1;
+    if (block && block.rowKey) {
+        if (!state.rowStats[block.rowKey]) state.rowStats[block.rowKey] = { tested: 0, correct: 0, misses: 0 };
+        state.rowStats[block.rowKey].misses++;
+        const kana = jpMap[block.combo];
+        if (kana) state.kanaMistakes[kana] = (state.kanaMistakes[kana] || 0) + 1;
+    }
     updateUI();
     AudioManager.play('ng');
     showEffect("おしい！", 310, "#e67e22"); 
@@ -568,11 +585,17 @@ function handleMiss(char) {
     }
 }
  
-function handleThru(char) {
+function handleThru(char, block) {
     state.thruCount++;
     state.combo = 0;
     const k = char.toUpperCase() || 'A';
     state.missMap[k] = (state.missMap[k] || 0) + 1;
+    if (block && block.rowKey) {
+        if (!state.rowStats[block.rowKey]) state.rowStats[block.rowKey] = { tested: 0, correct: 0, misses: 0 };
+        state.rowStats[block.rowKey].misses++;
+        const kana = jpMap[block.combo];
+        if (kana) state.kanaMistakes[kana] = (state.kanaMistakes[kana] || 0) + 1;
+    }
     updateUI();
     AudioManager.play('ng');
     showEffect("うちのがした！", 310, "#B45309"); 
@@ -617,11 +640,15 @@ function handleKeyInput(rawKey) {
             AudioManager.play('ok');
             showEffect("OK!", target.y, "#3498db");
         } else if(key.length === 1) { 
-            handleMiss(target.c); 
+            handleMiss(target.c, target); 
         }
     } else {
         if(key === target.v) {
             updateStat(target.v, 'success');
+            if (target.rowKey) {
+                if (!state.rowStats[target.rowKey]) state.rowStats[target.rowKey] = { tested: 0, correct: 0, misses: 0 };
+                state.rowStats[target.rowKey].correct++;
+            }
             state.combo++;
             if (state.combo > state.maxCombo) state.maxCombo = state.combo;
 
@@ -637,7 +664,7 @@ function handleKeyInput(rawKey) {
             removeBlock(hitIdx);
             updateUI();
         } else if(key.length === 1) { 
-            handleMiss(target.v); 
+            handleMiss(target.v, target); 
         }
     }
 }
@@ -733,9 +760,10 @@ function showResult() {
     
     const crownBadge = document.getElementById('result-crown-badge');
     if (sortedMisses.length === 0 && state.missCount === 0 && state.thruCount === 0) {
-        if (crownBadge) crownBadge.innerHTML = '<span>👑 てっぺん パーフェクト！</span>';
+        const isFullTenRows = config.selectedRows.length === 10 && state.clearCount >= 15;
+        if (crownBadge) crownBadge.innerHTML = isFullTenRows ? '<span>👑 てっぺん パーフェクト！</span>' : '<span>✨ ノーミス クリア！</span>';
         missList.innerHTML = "なし！はなまる！";
-        document.getElementById('feedback-text').innerText = "ぜんぶ せいかい！ すごいね！ はなまる 100てんだよ！ つぎは もっと はやく してみる？";
+        document.getElementById('feedback-text').innerText = isFullTenRows ? "👑 ぜんはんい ノーミス！すごいね！" : "✨ ノーミス クリア！すごいね！";
         AudioManager.play('perfect');
     } else {
         if (crownBadge) crownBadge.innerHTML = '<span>8だんめ クリア！</span>';
@@ -745,9 +773,9 @@ function showResult() {
         });
         const worstKey = sortedMisses[0] ? sortedMisses[0][0] : '';
         if (worstKey) {
-            document.getElementById('feedback-text').innerText = `「${worstKey}」が すこし むずかしかったかな？ きーぼーどの いろを みて、つぎも がんばろう！ てを リラックスさせてね。`;
+            document.getElementById('feedback-text').innerText = `「${worstKey}」を つぎも ためそう！`;
         } else {
-            document.getElementById('feedback-text').innerText = `いいかんじ！ つぎは もっと たくさん あてられるように がんばろう！`;
+            document.getElementById('feedback-text').innerText = "いいかんじ！つぎも がんばろう！";
         }
         AudioManager.play('clear');
     }
@@ -760,10 +788,41 @@ function showResult() {
     }
     const isAllRows = config.selectedRows.length === 10 && state.clearCount > 0;
     const isPerfect = sortedMisses.length === 0 && state.missCount === 0 && state.thruCount === 0 && state.clearCount > 0;
-    const progressInfo = ProgressManager.markCleared('roman2', {
+    const speedKey = config.speed <= 1.0 ? 'slow' : config.speed >= 2.0 ? 'fast' : 'normal';
+    const normalizedRows = config.selectedRows.map(r => ROW_NORM_MAP[r] || 'a');
+    const totalAttempts = state.clearCount + state.missCount + state.thruCount;
+    const accuracy = totalAttempts > 0 ? Math.round((state.clearCount / totalAttempts) * 100) : 0;
+    const vowelStats = {};
+    vowels.forEach(v => {
+        const d = state.stats[v] || { total: 0, success: 0 };
+        vowelStats[v] = { total: d.total || 0, success: d.success || 0 };
+    });
+    const recRes = ProgressManager.recordSession('roman2', {
+        totalQuestions: totalAttempts,
+        clearCount: state.clearCount,
+        accuracy,
+        score: Math.floor(state.score),
+        maxCombo: state.maxCombo,
+        missCount: state.missCount,
+        thruCount: state.thruCount,
+        durationSec: Math.max(1, playTime),
+        settings: {
+            speed: speedKey,
+            mode: state.mode,
+            time: config.time,
+            selectedRows: normalizedRows
+        },
+        itemsTested: Object.keys(state.stats),
+        itemMistakes: { ...state.missMap },
+        rowStats: state.rowStats,
+        vowelStats,
         allChars: isAllRows,
         perfect: isPerfect
     });
+    const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared('roman2', { allChars: isAllRows, perfect: isPerfect });
+    if (window.ProgressUI && recRes) {
+        ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
+    }
     CelebrationManager.celebrate(progressInfo, { isPerfect });
     AppShell.mountResultNav('#result-screen', 'roman2');
 }

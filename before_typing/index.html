@@ -5,9 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>キーボードへのみち 〜A-Zからローマじマスターまで〜</title>
-    <link rel="stylesheet" href="css/common.css?v=3.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.5">
-    <script src="js/common.js?v=3.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.9">
+    <link rel="stylesheet" href="css/progress.css?v=3.6">
+    <script src="js/common.js?v=3.6"></script>
+    <script src="js/progress_analytics.js?v=3.6"></script>
+    <script src="js/progress_ui.js?v=3.7"></script>
     <style>
         .tower-footer {
             position: relative;
@@ -85,7 +88,11 @@
             </h1>
             <div class="tower-header-actions">
                 <span class="tower-progress-pill" id="header-progress">できた 0 / 8 だん</span>
+                <button type="button" class="tower-settings-btn" id="global-settings-btn" onclick="GlobalSettings.open()" aria-label="ぜんたい せってい" title="ぜんたい せってい">
+                    <span id="global-settings-icon" aria-hidden="true"></span><span class="tower-settings-label">せってい</span>
+                </button>
                 <button type="button" class="sound-toggle-btn" onclick="SoundController.toggle()">おと: ON</button>
+                <button type="button" class="tower-supporter-btn" onclick="ProgressUI.openSupporterDashboard()">おとな用</button>
             </div>
         </div>
     </header>
@@ -111,9 +118,13 @@
 
     <footer class="tower-footer">
         <div class="tower-footer-inner">
+            <button type="button" class="reset-ghost-btn" onclick="ProgressUI.openSupporterDashboard('compare')">テストデータで くらべる</button>
             <button type="button" class="reset-ghost-btn" id="reset-progress-btn">きろくを リセット</button>
         </div>
     </footer>
+
+    <!-- 印刷用ふりかえりシート -->
+    <div id="print-report-sheet" class="print-only"></div>
 
     <script>
         let currentDeviceFilter = 'all';
@@ -148,8 +159,8 @@
                 preview: [
                     { type: 'tile', text: 'A' },
                     { type: 'op', text: '➜' },
-                    { type: 'key', text: 'えー' },
-                    { type: 'key', text: 'びー' }
+                    { type: 'key', readingChar: 'A' },
+                    { type: 'key', readingChar: 'B' }
                 ]
             },
             abc_s: {
@@ -409,6 +420,93 @@
                         <path d="M11.8 4.5C13.5 3.6 15.6 3.5 17.4 4" fill="none" stroke="#7A4E33" stroke-width="1.25" stroke-linecap="round" opacity="0.75"/>
                     </g>
                 </svg>`;
+            },
+            walkerKidSummit(isAllPerfect = false) {
+                const defs = isAllPerfect ? `<defs>
+                    <linearGradient id="rainbowCapeGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#38BDF8"/>
+                        <stop offset="35%" stop-color="#4ADE80"/>
+                        <stop offset="65%" stop-color="#FACC15"/>
+                        <stop offset="100%" stop-color="#FB7185"/>
+                    </linearGradient>
+                </defs>` : '';
+                const cape = isAllPerfect
+                    ? `<path class="walker-cape" d="M13.5 23.2L6.8 32.5Q12.5 34.4 18.8 33.4L26.8 33.4Q29.2 32.8 31.2 31.8L24.5 23.2Z" fill="url(#rainbowCapeGrad)" stroke="#3B2314" stroke-width="1.2" stroke-linejoin="round"/>`
+                    : '';
+                const extraSparkles = isAllPerfect
+                    ? `<path class="walker-sparkle walker-sparkle-1" d="M5.5 6.3L6.3 8.7L8.7 9.5L6.3 10.3L5.5 12.7L4.7 10.3L2.3 9.5L4.7 8.7Z" fill="#38BDF8" stroke="#0284C7" stroke-width="0.7" stroke-linejoin="round"/>
+                       <path class="walker-sparkle walker-sparkle-2" d="M32.5 7.5L33.2 9.7L35.4 10.4L33.2 11.1L32.5 13.3L31.8 11.1L29.6 10.4L31.8 9.7Z" fill="#FB7185" stroke="#BE123C" stroke-width="0.7" stroke-linejoin="round"/>
+                       <path class="walker-sparkle walker-sparkle-3" d="M10.2 1.6L10.75 3.15L12.3 3.7L10.75 4.25L10.2 5.8L9.65 4.25L8.1 3.7L9.65 3.15Z" fill="#FACC15" stroke="#CA8A04" stroke-width="0.7" stroke-linejoin="round"/>
+                       <path class="walker-sparkle walker-sparkle-4" d="M29.5 1.8L30.1 3.4L31.7 4.0L30.1 4.6L29.5 6.2L28.9 4.6L27.3 4.0L28.9 3.4Z" fill="#A78BFA" stroke="#6D28D9" stroke-width="0.7" stroke-linejoin="round"/>`
+                    : `<path class="walker-sparkle walker-sparkle-1" d="M5.5 6.3L6.3 8.7L8.7 9.5L6.3 10.3L5.5 12.7L4.7 10.3L2.3 9.5L4.7 8.7Z" fill="#FACC15" stroke="#CA8A04" stroke-width="0.8" stroke-linejoin="round"/>
+                       <path class="walker-sparkle walker-sparkle-2" d="M32.5 7.5L33.2 9.7L35.4 10.4L33.2 11.1L32.5 13.3L31.8 11.1L29.6 10.4L31.8 9.7Z" fill="#FACC15" stroke="#CA8A04" stroke-width="0.8" stroke-linejoin="round"/>
+                       <path class="walker-sparkle walker-sparkle-3" d="M10.2 1.6L10.75 3.15L12.3 3.7L10.75 4.25L10.2 5.8L9.65 4.25L8.1 3.7L9.65 3.15Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="0.7" stroke-linejoin="round"/>`;
+                const crownGems = isAllPerfect
+                    ? `<circle cx="19" cy="8.1" r="0.95" fill="#FB7185"/><circle cx="16.2" cy="8.2" r="0.7" fill="#38BDF8"/><circle cx="21.8" cy="8.2" r="0.7" fill="#4ADE80"/>`
+                    : `<circle cx="19" cy="8.1" r="0.85" fill="#FB7185"/>`;
+                return `<svg class="walker-svg walker-svg--summit walker--celebrate ${isAllPerfect ? 'walker--rainbow' : ''}" viewBox="0 0 38 42" fill="none" aria-hidden="true">
+                    ${defs}
+                    <!-- 周囲のキラキラ星 -->
+                    ${extraSparkles}
+                    <!-- 足元の影 -->
+                    <ellipse class="walker-shadow" cx="19" cy="38" rx="7" ry="1.9" fill="#3B2314"/>
+                    <g class="walker-body">
+                        ${cape}
+                        <!-- 左脚（支点 16, 30） -->
+                        <g class="walker-leg-l">
+                            <rect x="14.1" y="29.4" width="3.8" height="5.3" rx="1.6" fill="#334155" stroke="#3B2314" stroke-width="1.2"/>
+                            <path d="M13.3 34.9C13.3 34.1 14 33.6 14.8 33.6H17.5C18.1 33.6 18.5 34.1 18.5 34.7V35.9C18.5 36.6 17.9 37.1 17.2 37.1H14.4C13.7 37.1 13.3 36.5 13.3 35.9V34.9Z" fill="#FFFFFF" stroke="#3B2314" stroke-width="1.15"/>
+                            <path d="M13.8 35.9H18" stroke="#64748B" stroke-width="1.05" stroke-linecap="round"/>
+                        </g>
+                        <!-- 右脚（支点 22, 30） -->
+                        <g class="walker-leg-r">
+                            <rect x="20.1" y="29.4" width="3.8" height="5.3" rx="1.6" fill="#334155" stroke="#3B2314" stroke-width="1.2"/>
+                            <path d="M19.5 34.7C19.5 34.1 19.9 33.6 20.5 33.6H23.2C24 33.6 24.7 34.1 24.7 34.9V35.9C24.7 36.5 24.3 37.1 23.6 37.1H20.8C20.1 37.1 19.5 36.6 19.5 35.9V34.7Z" fill="#FFFFFF" stroke="#3B2314" stroke-width="1.15"/>
+                            <path d="M20 35.9H24.2" stroke="#64748B" stroke-width="1.05" stroke-linecap="round"/>
+                        </g>
+                        <!-- 左腕（支点 13.5, 24） -->
+                        <g class="walker-arm-l">
+                            <path d="M13.5 24L10.3 27.6" stroke="#3B2314" stroke-width="5.2" stroke-linecap="round"/>
+                            <path d="M13.5 24L11.4 26.4" stroke="#F97316" stroke-width="3.2" stroke-linecap="round"/>
+                            <circle cx="9.8" cy="28.1" r="1.9" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.15"/>
+                        </g>
+                        <!-- 右腕（支点 24.5, 24） -->
+                        <g class="walker-arm-r">
+                            <path d="M24.5 24L27.7 27.6" stroke="#3B2314" stroke-width="5.2" stroke-linecap="round"/>
+                            <path d="M24.5 24L26.6 26.4" stroke="#F97316" stroke-width="3.2" stroke-linecap="round"/>
+                            <circle cx="28.2" cy="28.1" r="1.9" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.15"/>
+                        </g>
+                        <!-- 胴体：オレンジTシャツ（白襟付き）＋ネイビーのズボン腰回り -->
+                        <rect x="13.2" y="22.6" width="11.6" height="7.6" rx="3.4" fill="#F97316" stroke="#3B2314" stroke-width="1.35"/>
+                        <path d="M13.4 28.8H24.6V30.2C24.6 30.9 24 31.4 23.3 31.4H14.7C14 31.4 13.4 30.9 13.4 30.2V28.8Z" fill="#334155" stroke="#3B2314" stroke-width="1.25"/>
+                        <path d="M16.2 23.2C17 24.4 17.9 24.8 19 24.8C20.1 24.8 21 24.4 21.8 23.2" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+                        <!-- 後ろ髪シルエット -->
+                        <path d="M10.6 17C10.3 11.2 13.9 8 19 8C24.1 8 27.7 11.2 27.4 17C27.2 19.4 26.2 20.5 25.1 20.5H12.9C11.8 20.5 10.8 19.4 10.6 17Z" fill="#3B2314"/>
+                        <!-- 小さな両耳 -->
+                        <circle cx="11.6" cy="17.4" r="1.65" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.15"/>
+                        <circle cx="26.4" cy="17.4" r="1.65" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.15"/>
+                        <!-- 丸い顔 -->
+                        <ellipse cx="19" cy="16.9" rx="7.2" ry="6.7" fill="#FFE0BD" stroke="#3B2314" stroke-width="1.35"/>
+                        <!-- 満面の笑い目（^ ^） -->
+                        <path d="M14.7 17.5Q16.2 15.8 17.7 17.5" fill="none" stroke="#2D1B10" stroke-width="1.35" stroke-linecap="round"/>
+                        <path d="M20.3 17.5Q21.8 15.8 23.3 17.5" fill="none" stroke="#2D1B10" stroke-width="1.35" stroke-linecap="round"/>
+                        <!-- 明るいほっぺ -->
+                        <ellipse cx="13.9" cy="19.1" rx="1.45" ry="0.9" fill="#FB7185" opacity="0.68"/>
+                        <ellipse cx="24.1" cy="19.1" rx="1.45" ry="0.9" fill="#FB7185" opacity="0.68"/>
+                        <!-- 嬉しそうに開いた笑顔 -->
+                        <path d="M16.9 19.3H21.1C21.1 21.1 20.1 22.1 19 22.1C17.9 22.1 16.9 21.1 16.9 19.3Z" fill="#FB7185" stroke="#3B2314" stroke-width="1.1" stroke-linejoin="round"/>
+                        <!-- こげ茶ショートマッシュ前髪 -->
+                        <path d="M10.9 15.5C11 10.8 14.4 8.1 19 8.1C23.6 8.1 27 10.8 27.1 15.5C25.6 14 24.2 13.5 22.9 14.5C21.6 13.4 20.3 13.5 19.6 14.8C18.9 13.4 17.6 13.3 16.2 14.4C14.9 13.4 12.9 13.8 10.9 15.5Z" fill="#3B2314"/>
+                        <!-- 頭頂の淡いツヤハイライト -->
+                        <path d="M14.8 10.5C16.5 9.6 18.6 9.5 20.4 10" fill="none" stroke="#7A4E33" stroke-width="1.25" stroke-linecap="round" opacity="0.75"/>
+                        <!-- 頭の上の小さな黄金の王冠 -->
+                        <path d="M14.4 9.0L15.1 4.4L17.3 6.5L19 3.6L20.7 6.5L22.9 4.4L23.6 9.0C23.6 9.5 23.2 9.9 22.7 9.9H15.3C14.8 9.9 14.4 9.5 14.4 9.0Z" fill="#FACC15" stroke="#92400E" stroke-width="1.2" stroke-linejoin="round"/>
+                        <circle cx="15.1" cy="4.2" r="0.85" fill="#FACC15" stroke="#92400E" stroke-width="0.9"/>
+                        <circle cx="19" cy="3.2" r="1.0" fill="#FACC15" stroke="#92400E" stroke-width="0.9"/>
+                        <circle cx="22.9" cy="4.2" r="0.85" fill="#FACC15" stroke="#92400E" stroke-width="0.9"/>
+                        ${crownGems}
+                    </g>
+                </svg>`;
             }
         };
 
@@ -480,9 +578,10 @@
         function renderPreviewChips(meta) {
             if (!meta || !meta.preview) return '';
             const renderChipList = (items) => items.map(p => {
-                if (p.type === 'tile') return `<span class="detail-chip-tile">${p.text}</span>`;
-                if (p.type === 'key') return `<span class="detail-chip-key">${p.text}</span>`;
-                return `<span class="detail-chip-op" aria-hidden="true">${p.text}</span>`;
+                const label = p.readingChar ? AlphabetReading.get(p.readingChar) : p.text;
+                if (p.type === 'tile') return `<span class="detail-chip-tile">${label}</span>`;
+                if (p.type === 'key') return `<span class="detail-chip-key">${label}</span>`;
+                return `<span class="detail-chip-op" aria-hidden="true">${label}</span>`;
             }).join('');
 
             const splitIdx = meta.preview.findIndex(p => p.type === 'op' && (p.text === '➜' || p.text === '＝'));
@@ -500,6 +599,7 @@
             const clearedCount = summary.clearedCount;
             const nextStep = ProgressManager.getNextStep();
             const isAllCleared = clearedCount === total;
+            const isAllPerfect = summary.perfectCount === total;
 
             if (!selectedStepId || !CURRICULUM.some(c => c.id === selectedStepId)) {
                 selectedStepId = getDefaultSelectedId();
@@ -515,7 +615,7 @@
             const selectorPanel = document.getElementById('tower-selector');
             if (selectorPanel) {
                 const rowsDesc = CURRICULUM.slice().sort((a, b) => b.step - a.step);
-                const currentPosStep = nextStep || CURRICULUM[CURRICULUM.length - 1];
+                const currentPosStep = isAllCleared ? null : nextStep;
                 const rowsHtml = rowsDesc.map(item => {
                     const rec = ProgressManager.getRecord(item.id);
                     const isNext = nextStep && nextStep.id === item.id;
@@ -524,6 +624,8 @@
                     const isDimmed = currentDeviceFilter !== 'all' && item.device !== currentDeviceFilter;
 
                     const classes = ['keytop-row', `keytop-row--step-${item.step}`];
+                    if (rec.perfect) classes.push('keytop-row--perfect');
+                    else if (rec.master) classes.push('keytop-row--master');
                     if (rec.cleared) classes.push('keytop-row--cleared');
                     else if (isNext) classes.push('keytop-row--next');
                     else if (rec.played) classes.push('keytop-row--played');
@@ -532,15 +634,18 @@
                     if (isSelected) classes.push('keytop-row--selected');
                     if (isDimmed) classes.push('keytop-row--dimmed');
 
-                    // 左メニューは現在地（こどもアイコン・特大・案C・アイコンのみ）を表示し、他バッジは省く
+                    // 左メニューは現在地キャラと、パーフェクト達成フロアの王冠を表示
                     let badgeHtml = '';
                     if (isCurrentPos) {
                         badgeHtml = `<span class="next-walker-badge" aria-hidden="true"><span class="walker-stage">${TowerIcons.walkerKid()}</span></span>`;
+                    } else if (rec.perfect) {
+                        badgeHtml = `<span class="perfect-floor-star" aria-hidden="true">👑</span>`;
                     }
 
                     const stateParts = [];
                     if (isCurrentPos) stateParts.push('いまここにいるよ');
                     if (rec.perfect) stateParts.push('パーフェクト');
+                    else if (rec.master) stateParts.push('マスター');
                     else if (rec.cleared) stateParts.push('クリアずみ');
                     else if (rec.played) stateParts.push('プレイずみ');
                     else if (isNext) stateParts.push('つぎのステップ');
@@ -563,9 +668,12 @@
                         <button type="button" class="tower-mini-filter-btn ${currentDeviceFilter === 'touch' ? 'active' : ''}" role="tab" aria-selected="${String(currentDeviceFilter === 'touch')}" onclick="setDeviceFilter('touch')">タッチ(1〜4)</button>
                         <button type="button" class="tower-mini-filter-btn ${currentDeviceFilter === 'keyboard' ? 'active' : ''}" role="tab" aria-selected="${String(currentDeviceFilter === 'keyboard')}" onclick="setDeviceFilter('keyboard')">キー(5〜8)</button>
                     </div>
-                    <div class="tower-crown-mini ${isAllCleared ? 'tower-crown-mini--complete' : ''}">
-                        ${TowerIcons.crown(22, !isAllCleared)}
-                        <span>${isAllCleared ? '8だん かんせい！' : '8だんで タワー かんせい！'}</span>
+                    <div class="tower-crown-row ${isAllCleared ? 'tower-crown-row--complete' : ''}">
+                        <div class="tower-crown-mini ${isAllCleared ? 'tower-crown-mini--complete' : ''} ${isAllPerfect ? 'tower-crown-mini--perfect' : ''}">
+                            ${TowerIcons.crown(22, !isAllCleared)}
+                            <span>${isAllPerfect ? '🌈 8だん パーフェクト！' : (isAllCleared ? '8だん かんせい！' : '8だんで タワー かんせい！')}</span>
+                        </div>
+                        ${isAllCleared ? `<span class="tower-summit-walker" role="img" aria-label="${isAllPerfect ? '全8だん パーフェクト！ レインボーダンス！' : 'タワーの てっぺんに とうたつ！'}">${TowerIcons.walkerKidSummit(isAllPerfect)}</span>` : ''}
                     </div>
                     <div class="tower-stack">${rowsHtml}</div>
                     <div class="tower-ground-mini"><span>タイピングの どだい</span></div>
@@ -584,6 +692,8 @@
                 const ctaLabel = 'はじめる';
                 if (rec.perfect) {
                     statusPill = '👑 パーフェクト！';
+                } else if (rec.master) {
+                    statusPill = '🏅 マスター！';
                 } else if (rec.allChars) {
                     statusPill = '★ ぜんぶのもじ クリア！';
                 } else if (rec.cleared) {
@@ -597,6 +707,18 @@
                 detailCard.style.setProperty('--detail-grad', meta.bannerGrad);
                 detailCard.style.setProperty('--detail-border', meta.bannerBorder);
                 detailCard.style.setProperty('--detail-tile-bg', meta.accent);
+
+                const detailEv = ProgressManager.evaluateStep(selectedItem.id);
+                const detailStars = [1, 2, 3].map(i => `<span class="${i <= detailEv.autoStars ? 'star-on' : 'star-off'}">★</span>`).join('');
+                const detailStats = detailEv.playCount > 0
+                    ? `${detailEv.playCount}かい${detailEv.bestAccuracy > 0 ? ` ・ さいこう ${detailEv.bestAccuracy}%` : ''}`
+                    : detailEv.step.passHintKid;
+                const detailProgressHtml = `
+                    <div class="detail-progress-note">
+                        <span class="detail-progress-stars" aria-label="ほし${detailEv.autoStars}こ">${detailStars}</span>
+                        <span>${detailStats}</span>
+                    </div>
+                `;
 
                 detailCard.innerHTML = `
                     <div class="step-detail-banner">
@@ -627,10 +749,11 @@
                             <div class="achieve-pill achieve-pill--all ${rec.allChars ? 'achieve-pill--on' : 'achieve-pill--off'}">
                                 ${TowerIcons.badgeAllChars(18)}<span>ぜんぶのもじ</span>
                             </div>
-                            <div class="achieve-pill achieve-pill--perfect ${rec.perfect ? 'achieve-pill--on' : 'achieve-pill--off'}">
-                                ${TowerIcons.badgePerfect(18)}<span>パーフェクト</span>
+                            <div class="achieve-pill achieve-pill--perfect ${(rec.master || rec.perfect) ? 'achieve-pill--on' : 'achieve-pill--off'} ${rec.perfect ? 'achieve-pill--full-perfect' : ''}">
+                                ${TowerIcons.badgePerfect(18)}<span>${rec.perfect ? 'パーフェクト' : 'マスター'}</span>
                             </div>
                         </div>
+                        ${detailProgressHtml}
                         <a href="${selectedItem.file}" class="step-detail-cta">
                             ${Icons.svg('play', 20)}
                             <span>${ctaLabel}</span>
@@ -648,9 +771,11 @@
                 } else if (clearedCount === 0) {
                     mascotMsg = `${summary.playedCount}だん あそんだね！ さいごまで クリアして ほしを ゲットしよう！`;
                 } else if (isAllCleared && summary.perfectCount === total) {
-                    mascotMsg = '全8だん パーフェクト！ すごい！ だいせいこうの タワーが かんせい したよ！';
+                    mascotMsg = '全8だん パーフェクト！ さいきょうの タワーが かんせい したよ！';
+                } else if (isAllCleared && summary.masterCount === total) {
+                    mascotMsg = '全8だん マスター！ すごい！ つぎは ぜんはんい ノーミス（パーフェクト）にも ちょうせんしよう！';
                 } else if (isAllCleared) {
-                    mascotMsg = '8だん クリア おめでとう！ つぎは「ぜんぶのもじ」や「パーフェクト」にも ちょうせんしよう！';
+                    mascotMsg = '8だん クリア おめでとう！ つぎは「ぜんぶのもじ」や「マスター」を めざそう！';
                 } else {
                     mascotMsg = `${clearedCount}だん クリア！ つぎは ${nextStep.step}F「${nextStep.title}」に チャレンジしよう！`;
                 }
@@ -662,8 +787,11 @@
                     const cls = ['medal-slot'];
                     let stateLabel = 'まだ';
                     if (rec.perfect) {
-                        cls.push('medal-slot--perfect');
+                        cls.push('medal-slot--full-perfect');
                         stateLabel = 'パーフェクト';
+                    } else if (rec.master) {
+                        cls.push('medal-slot--perfect');
+                        stateLabel = 'マスター';
                     } else if (rec.cleared) {
                         cls.push('medal-slot--cleared');
                         stateLabel = rec.allChars ? 'ぜんぶOK' : 'クリア';
@@ -675,7 +803,7 @@
                     }
                     if (isSelected) cls.push('medal-slot--selected');
 
-                    const statusSr = `${rec.played ? 'プレイずみ ' : ''}${rec.cleared ? 'クリア ' : ''}${rec.allChars ? 'ぜんぶのもじ ' : ''}${rec.perfect ? 'パーフェクト' : ''}`.trim() || 'まだ';
+                    const statusSr = `${rec.played ? 'プレイずみ ' : ''}${rec.cleared ? 'クリア ' : ''}${rec.allChars ? 'ぜんぶのもじ ' : ''}${rec.perfect ? 'パーフェクト' : (rec.master ? 'マスター' : '')}`.trim() || 'まだ';
                     return `
                         <button type="button" class="${cls.join(' ')}" style="--slot-bg:${meta.bg}; --slot-tint:${meta.tint}; --slot-shadow:${meta.shadow};" onclick="handleStepClick('${item.id}', event)" aria-label="${item.step}F ${item.title} ${statusSr}">
                             <span class="medal-slot-floor"><span>${item.step}F ${meta.shortTitle}</span></span>
@@ -683,33 +811,49 @@
                                 <span class="medal-pip medal-pip--play ${rec.played ? 'on' : ''}"></span>
                                 <span class="medal-pip medal-pip--clear ${rec.cleared ? 'on' : ''}"></span>
                                 <span class="medal-pip medal-pip--all ${rec.allChars ? 'on' : ''}"></span>
-                                <span class="medal-pip medal-pip--perfect ${rec.perfect ? 'on' : ''}"></span>
+                                <span class="medal-pip medal-pip--perfect ${(rec.master || rec.perfect) ? 'on' : ''}"></span>
                             </span>
                             <span class="medal-slot-name">${stateLabel}</span>
                         </button>
                     `;
                 }).join('');
 
+                const isExpanded = isRecordSummaryExpanded();
+                clearedCard.classList.toggle('cleared-summary-card--collapsed', !isExpanded);
+
                 clearedCard.innerHTML = `
-                    <div class="cleared-summary-head">
-                        <h3 class="cleared-summary-title">${TowerIcons.star(18)}<span>これまでの きろく</span></h3>
+                    <div class="cleared-summary-head" onclick="handleRecordSummaryHeadClick(event)">
+                        <button type="button" class="cleared-summary-toggle" id="cleared-summary-toggle" onclick="toggleRecordSummary(event)" aria-expanded="${String(isExpanded)}" aria-controls="cleared-summary-body">
+                            <span class="cleared-summary-title">${TowerIcons.star(18)}<span>これまでの きろく</span></span>
+                            <span class="cleared-summary-chevron" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                    <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                        </button>
                         <div class="cleared-summary-counts">
                             <span class="cleared-summary-count">クリア ${clearedCount} / ${total}</span>
+                            ${summary.masterCount > 0 ? `<span class="cleared-summary-count cleared-summary-count--gold">🏅 ${summary.masterCount}</span>` : ''}
                             ${summary.perfectCount > 0 ? `<span class="cleared-summary-count cleared-summary-count--gold">👑 ${summary.perfectCount}</span>` : ''}
+                            <button type="button" class="zukan-mini-btn" onclick="event.stopPropagation(); ProgressUI.openKidModal()">🏆 ずかん</button>
                         </div>
                     </div>
-                    <div class="mascot-row">
-                        <div class="mascot-avatar mascot-avatar--sm">
-                            <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML = TowerIcons.mascotFallback();">
+                    <div class="cleared-summary-body" id="cleared-summary-body" aria-hidden="${String(!isExpanded)}">
+                        <div class="cleared-summary-body-inner">
+                            <div class="mascot-row">
+                                <div class="mascot-avatar mascot-avatar--sm">
+                                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML = TowerIcons.mascotFallback();">
+                                </div>
+                                <div class="mascot-bubble">${mascotMsg}</div>
+                            </div>
+                            <div class="cleared-medal-grid">${slotsHtml}</div>
+                            <div class="medal-legend" aria-label="あしあとの いろの いみ">
+                                <span class="medal-legend-item"><span class="medal-pip medal-pip--play on"></span>プレイ</span>
+                                <span class="medal-legend-item"><span class="medal-pip medal-pip--clear on"></span>クリア</span>
+                                <span class="medal-legend-item"><span class="medal-pip medal-pip--all on"></span>ぜんぶのもじ</span>
+                                <span class="medal-legend-item"><span class="medal-pip medal-pip--perfect on"></span>マスター</span>
+                            </div>
                         </div>
-                        <div class="mascot-bubble">${mascotMsg}</div>
-                    </div>
-                    <div class="cleared-medal-grid">${slotsHtml}</div>
-                    <div class="medal-legend" aria-label="あしあとの いろの いみ">
-                        <span class="medal-legend-item"><span class="medal-pip medal-pip--play on"></span>プレイ</span>
-                        <span class="medal-legend-item"><span class="medal-pip medal-pip--clear on"></span>クリア</span>
-                        <span class="medal-legend-item"><span class="medal-pip medal-pip--all on"></span>ぜんぶのもじ</span>
-                        <span class="medal-legend-item"><span class="medal-pip medal-pip--perfect on"></span>パーフェクト</span>
                     </div>
                 `;
             }
@@ -718,17 +862,66 @@
             if (resetBtn) {
                 resetBtn.disabled = !ProgressManager.hasAnyRecord();
             }
+
+            if (window.ProgressUI) {
+                ProgressUI.renderSampleBar();
+            }
+        }
+
+        function isRecordSummaryExpanded() {
+            return Boolean(SettingsManager.get('recordSummaryExpanded'));
+        }
+
+        function syncRecordSummaryState() {
+            const clearedCard = document.getElementById('cleared-summary-card');
+            const toggleBtn = document.getElementById('cleared-summary-toggle');
+            const bodyEl = document.getElementById('cleared-summary-body');
+            const isExpanded = isRecordSummaryExpanded();
+            if (clearedCard) {
+                clearedCard.classList.toggle('cleared-summary-card--collapsed', !isExpanded);
+            }
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+            }
+            if (bodyEl) {
+                bodyEl.setAttribute('aria-hidden', String(!isExpanded));
+            }
+        }
+
+        function toggleRecordSummary(event) {
+            if (event && event.target && event.target.closest && event.target.closest('.zukan-mini-btn')) {
+                return;
+            }
+            const nextOpen = !isRecordSummaryExpanded();
+            SettingsManager.set('recordSummaryExpanded', nextOpen);
+            syncRecordSummaryState();
+        }
+
+        function handleRecordSummaryHeadClick(event) {
+            if (event && event.target && event.target.closest && event.target.closest('.zukan-mini-btn, .cleared-summary-toggle')) {
+                return;
+            }
+            toggleRecordSummary();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             const brandSlot = document.getElementById('brand-icon-slot');
             if (brandSlot) brandSlot.innerHTML = TowerIcons.brandTower();
+            const settingsIconSlot = document.getElementById('global-settings-icon');
+            if (settingsIconSlot) settingsIconSlot.innerHTML = Icons.svg('settings', 16);
 
             selectedStepId = getDefaultSelectedId();
             renderHome();
             SoundController.updateAllUI();
             window.addEventListener('progressChanged', renderHome);
-            window.addEventListener('storage', renderHome);
+            window.addEventListener('settingsChanged', () => {
+                renderHome();
+                syncRecordSummaryState();
+            });
+            window.addEventListener('storage', () => {
+                renderHome();
+                syncRecordSummaryState();
+            });
             window.addEventListener('pageshow', renderHome);
 
             const resetBtn = document.getElementById('reset-progress-btn');
@@ -753,7 +946,7 @@
                         },
                         {
                             title: `これまでの きろくを リセットする？`,
-                            message: 'プレイした・クリアした・パーフェクトの きろくを ぜんぶ さいしょに もどします。',
+                            message: 'プレイした・クリアした・マスターの きろくを ぜんぶ さいしょに もどします。',
                             confirmLabel: 'リセットする',
                             cancelLabel: 'やめておく'
                         }

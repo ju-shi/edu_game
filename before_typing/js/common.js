@@ -137,6 +137,8 @@ const SettingsManager = {
         soundEnabled: true, // v3 §3.5 Kids-Low：ミュート常設＋視覚併用＋丸い短音色のため初期ON
         voiceMode: 'ja', // 'ja' (日本語よみ) / 'en' (英語ネイティブ)
         speed: 'normal', // 'slow' / 'normal' / 'fast'
+        alphabetOrder: 'weak_first', // 'weak_first' (にがて・まだのもじ) / 'random'
+        alphabetReadingScript: 'katakana', // 'katakana' (基本) / 'hiragana' (カタカナ未習得の子向け)
         mapLayouts: {}   // アプリ別 26マスコレクションマップ表示状態
     },
 
@@ -181,6 +183,188 @@ const SettingsManager = {
         const settings = this.load();
         settings[key] = value;
         this.save(settings);
+    }
+};
+
+// ----------------------------------------------------
+// 1.2 AlphabetReading (アルファベット読み表記の一元管理)
+// ----------------------------------------------------
+const AlphabetReading = {
+    katakana: {
+        'A': 'エー', 'B': 'ビー', 'C': 'シー', 'D': 'ディー', 'E': 'イー', 'F': 'エフ', 'G': 'ジー',
+        'H': 'エイチ', 'I': 'アイ', 'J': 'ジェー', 'K': 'ケー', 'L': 'エル', 'M': 'エム', 'N': 'エヌ',
+        'O': 'オー', 'P': 'ピー', 'Q': 'キュー', 'R': 'アール', 'S': 'エス', 'T': 'ティー', 'U': 'ユー',
+        'V': 'ブイ', 'W': 'ダブリュー', 'X': 'エックス', 'Y': 'ワイ', 'Z': 'ゼット'
+    },
+    hiragana: {
+        'A': 'えー', 'B': 'びー', 'C': 'しー', 'D': 'でぃー', 'E': 'いー', 'F': 'えふ', 'G': 'じー',
+        'H': 'えいち', 'I': 'あい', 'J': 'じぇー', 'K': 'けー', 'L': 'える', 'M': 'えむ', 'N': 'えぬ',
+        'O': 'おー', 'P': 'ぴー', 'Q': 'きゅー', 'R': 'あーる', 'S': 'えす', 'T': 'てぃー', 'U': 'ゆー',
+        'V': 'ぶい', 'W': 'だぶりゅー', 'X': 'えっくす', 'Y': 'わい', 'Z': 'ぜっと'
+    },
+
+    getScript() {
+        return SettingsManager.get('alphabetReadingScript') === 'hiragana' ? 'hiragana' : 'katakana';
+    },
+
+    setScript(script) {
+        const next = script === 'hiragana' ? 'hiragana' : 'katakana';
+        SettingsManager.set('alphabetReadingScript', next);
+        return next;
+    },
+
+    get(char, script = null) {
+        if (!char) return '';
+        const key = String(char).trim().toUpperCase();
+        const mode = script === 'hiragana' || script === 'katakana' ? script : this.getScript();
+        return (this[mode] && this[mode][key]) || key;
+    },
+
+    getSpeechJa(char) {
+        if (!char) return '';
+        const key = String(char).trim().toUpperCase();
+        return this.hiragana[key] || key;
+    },
+
+    getAll(script = null) {
+        const mode = script === 'hiragana' || script === 'katakana' ? script : this.getScript();
+        return { ...this[mode] };
+    },
+
+    getLabel(script = null) {
+        const mode = script === 'hiragana' || script === 'katakana' ? script : this.getScript();
+        return mode === 'hiragana' ? 'ひらがな' : 'カタカナ';
+    }
+};
+
+// ----------------------------------------------------
+// 1.3 GlobalSettings (全ゲーム共通の総合設定モーダル)
+// ----------------------------------------------------
+const GlobalSettings = {
+    MODAL_ID: 'global-settings-modal',
+    _onKeyDown: null,
+
+    open() {
+        if (document.getElementById(this.MODAL_ID)) {
+            this.syncModalUI();
+            return;
+        }
+
+        const overlay = document.createElement('div');
+        overlay.id = this.MODAL_ID;
+        overlay.className = 'modal-overlay global-settings-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'ぜんたい せってい');
+
+        overlay.innerHTML = `
+            <div class="modal-content">
+                <h3 class="global-settings-title">⚙️ ぜんたい せってい</h3>
+                <p class="global-settings-desc">すべての ゲームに まとめて はんえい されます。</p>
+
+                <div class="settings-row">
+                    <span class="settings-label">アルファベットの よみひょうき</span>
+                    <div class="toggle-group">
+                        <button type="button" id="gs-script-katakana" class="toggle-item" onclick="GlobalSettings.setReadingScript('katakana')">カタカナ<br><span class="gs-sub">（きほん）</span></button>
+                        <button type="button" id="gs-script-hiragana" class="toggle-item" onclick="GlobalSettings.setReadingScript('hiragana')">ひらがな<br><span class="gs-sub">（まだの子むけ）</span></button>
+                    </div>
+                    <div class="global-settings-preview" id="gs-reading-preview"></div>
+                </div>
+
+                <div class="settings-row">
+                    <span class="settings-label">おと と こえ</span>
+                    <div class="toggle-group">
+                        <button type="button" id="gs-sound-on" class="toggle-item" onclick="SoundController.setEnabled(true)">ON</button>
+                        <button type="button" id="gs-sound-off" class="toggle-item" onclick="SoundController.setEnabled(false)">OFF</button>
+                    </div>
+                </div>
+
+                <div class="settings-row">
+                    <span class="settings-label">アルファベットの こえ</span>
+                    <div class="toggle-group">
+                        <button type="button" id="gs-voice-ja" class="toggle-item" onclick="GlobalSettings.setVoiceMode('ja')">にほんご</button>
+                        <button type="button" id="gs-voice-en" class="toggle-item" onclick="GlobalSettings.setVoiceMode('en')">えいご</button>
+                    </div>
+                </div>
+
+                <div class="global-settings-footer">
+                    <button type="button" class="btn-pop" id="gs-close-btn" style="min-width: 140px; min-height: 48px;">とじる</button>
+                </div>
+            </div>
+        `;
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) this.close();
+        });
+
+        this._onKeyDown = (e) => {
+            if (e.key === 'Escape') this.close();
+        };
+
+        document.body.appendChild(overlay);
+        document.addEventListener('keydown', this._onKeyDown);
+
+        const closeBtn = document.getElementById('gs-close-btn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => this.close());
+            closeBtn.focus();
+        }
+
+        this.syncModalUI();
+    },
+
+    close() {
+        const overlay = document.getElementById(this.MODAL_ID);
+        if (overlay) overlay.remove();
+        if (this._onKeyDown) {
+            document.removeEventListener('keydown', this._onKeyDown);
+            this._onKeyDown = null;
+        }
+    },
+
+    setReadingScript(script) {
+        AlphabetReading.setScript(script);
+        this.syncModalUI();
+    },
+
+    setVoiceMode(mode) {
+        const next = mode === 'en' ? 'en' : 'ja';
+        SettingsManager.set('voiceMode', next);
+        this.syncModalUI();
+    },
+
+    syncModalUI() {
+        const overlay = document.getElementById(this.MODAL_ID);
+        if (!overlay) return;
+
+        const script = AlphabetReading.getScript();
+        const soundOn = SoundController.isEnabled();
+        const voiceMode = SettingsManager.get('voiceMode') === 'en' ? 'en' : 'ja';
+
+        const kBtn = document.getElementById('gs-script-katakana');
+        const hBtn = document.getElementById('gs-script-hiragana');
+        if (kBtn) kBtn.classList.toggle('active', script === 'katakana');
+        if (hBtn) hBtn.classList.toggle('active', script === 'hiragana');
+
+        const sOn = document.getElementById('gs-sound-on');
+        const sOff = document.getElementById('gs-sound-off');
+        if (sOn) sOn.classList.toggle('active', soundOn);
+        if (sOff) sOff.classList.toggle('active', !soundOn);
+
+        const vJa = document.getElementById('gs-voice-ja');
+        const vEn = document.getElementById('gs-voice-en');
+        if (vJa) vJa.classList.toggle('active', voiceMode === 'ja');
+        if (vEn) vEn.classList.toggle('active', voiceMode === 'en');
+
+        const preview = document.getElementById('gs-reading-preview');
+        if (preview) {
+            preview.textContent = `れい：A ➜ ${AlphabetReading.get('A', script)} ／ B ➜ ${AlphabetReading.get('B', script)}`;
+        }
+    },
+
+    init() {
+        window.addEventListener('settingsChanged', () => this.syncModalUI());
+        window.addEventListener('storage', () => this.syncModalUI());
     }
 };
 
@@ -751,7 +935,12 @@ const AppShell = {
                 <span class="app-shell-step-badge">ステップ ${item.step}</span>
                 <span class="app-shell-title">${item.title}</span>
             </div>
-            <button type="button" class="sound-toggle-btn" onclick="SoundController.toggle()">${Icons.svg('volumeOn', 16)}<span>おと: ON</span></button>
+            <div class="app-shell-actions">
+                <button type="button" class="app-shell-settings-btn" onclick="GlobalSettings.open()" aria-label="ぜんたい せってい" title="ぜんたい せってい">
+                    ${Icons.svg('settings', 16)}<span class="app-shell-settings-label">せってい</span>
+                </button>
+                <button type="button" class="sound-toggle-btn" onclick="SoundController.toggle()">${Icons.svg('volumeOn', 16)}<span>おと: ON</span></button>
+            </div>
         `;
 
         document.body.prepend(bar);
@@ -882,7 +1071,7 @@ const AppShell = {
         if (next) {
             nav.innerHTML = `
                 <a href="${next.file}" class="result-nav-btn result-nav-btn--primary">
-                    <span>つぎへ：ステップ${next.step} ${next.title}</span>
+                    <span>つぎへ：${next.title}</span>
                     ${Icons.svg('arrowRight', 16)}
                 </a>
                 <a href="index.html" class="result-nav-btn result-nav-btn--secondary">ホームへ もどる</a>
@@ -890,7 +1079,7 @@ const AppShell = {
         } else {
             nav.innerHTML = `
                 <a href="index.html" class="result-nav-btn result-nav-btn--primary">
-                    <span>ホームへ もどる（ぜんぶクリア！）</span>
+                    <span>ホームへ もどる</span>
                 </a>
             `;
         }
@@ -952,4 +1141,5 @@ const SoundController = {
 
 window.addEventListener('DOMContentLoaded', () => {
     SoundController.init();
+    GlobalSettings.init();
 });

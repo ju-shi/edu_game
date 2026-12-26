@@ -6,9 +6,12 @@
   <title>もじあつめ パズル｜キーボードへのみち 6F</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/common.css?v=3.4">
-  <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
-  <script src="js/common.js?v=3.4"></script>
+  <link rel="stylesheet" href="css/common.css?v=3.6">
+  <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
+  <link rel="stylesheet" href="css/progress.css?v=3.6">
+  <script src="js/common.js?v=3.6"></script>
+  <script src="js/progress_analytics.js?v=3.6"></script>
+  <script src="js/progress_ui.js?v=3.7"></script>
   <style>
     body {
       font-family: 'M PLUS Rounded 1c', 'Kosugi Maru', sans-serif;
@@ -126,8 +129,8 @@
     }
     .puzzle-dpad {
       display: grid;
-      grid-template-columns: repeat(3, minmax(56px, 1fr));
-      grid-template-rows: repeat(2, 50px);
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 50px);
       gap: 6px;
       align-items: center;
       justify-items: center;
@@ -160,8 +163,8 @@
     }
     #pad-up { grid-column: 2; grid-row: 1; }
     #pad-left { grid-column: 1; grid-row: 2; }
-    #pad-down { grid-column: 2; grid-row: 2; }
     #pad-right { grid-column: 3; grid-row: 2; }
+    #pad-down { grid-column: 2; grid-row: 3; }
     .puzzle-pad-space {
       flex: 1 1 110px;
       min-width: 110px;
@@ -171,8 +174,8 @@
       gap: 1px;
       line-height: 1.1;
       font-size: 16px;
-      align-self: flex-end;
-      margin-bottom: 4px;
+      align-self: center;
+      margin-bottom: 0;
     }
     .puzzle-pad-space small {
       font-size: 11px;
@@ -190,12 +193,12 @@
       }
       .puzzle-dpad {
         grid-template-columns: repeat(3, 52px);
-        grid-template-rows: repeat(2, 48px);
+        grid-template-rows: repeat(3, 46px);
         gap: 5px;
       }
       .puzzle-pad-key {
         min-width: 52px;
-        height: 48px;
+        height: 46px;
         font-size: 20px;
       }
       .puzzle-pad-space {
@@ -358,8 +361,8 @@
         <div class="puzzle-dpad">
           <button type="button" id="pad-up" class="puzzle-pad-key" data-dir="up" aria-label="うえに うごく">↑</button>
           <button type="button" id="pad-left" class="puzzle-pad-key" data-dir="left" aria-label="ひだりに うごく">←</button>
-          <button type="button" id="pad-down" class="puzzle-pad-key" data-dir="down" aria-label="したに うごく">↓</button>
           <button type="button" id="pad-right" class="puzzle-pad-key" data-dir="right" aria-label="みぎに うごく">→</button>
+          <button type="button" id="pad-down" class="puzzle-pad-key" data-dir="down" aria-label="したに うごく">↓</button>
         </div>
         <button type="button" id="pad-space" class="puzzle-pad-key puzzle-pad-space" aria-label="1つ もどす">
           <span>Space</span>
@@ -372,51 +375,41 @@
   <!-- 3. モーダル -->
   <div id="success-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full text-center shadow-2xl pop-in border border-slate-200 flex flex-col items-center">
-      <div id="modal-stars" class="text-2xl font-black mb-1" style="color: var(--success);">クリア</div>
-      <h2 id="modal-title" class="text-2xl font-black text-slate-800 mb-0.5">だいせいかい！</h2>
-      <div id="modal-word-display" class="text-4xl font-extrabold text-sky-600 tracking-wider my-1.5">NEKO</div>
-      <p id="modal-desc" class="text-sm font-bold text-slate-500 mb-2">「ねこ」の ローマじが できたよ！</p>
+      <h2 id="modal-title" class="text-2xl sm:text-3xl font-black text-slate-800 mb-1">だいせいかい！</h2>
+      <div id="modal-word-display" class="text-4xl sm:text-5xl font-extrabold text-sky-600 tracking-wider leading-tight mt-1">NEKO</div>
+      <p id="modal-desc" class="text-lg sm:text-xl font-extrabold text-slate-600 mb-3">（ねこ）</p>
       
-      <!-- 歩数＆近道メッセージカード -->
-      <div class="w-full bg-slate-50 border border-slate-100 rounded-2xl p-3 my-2 text-left flex flex-col gap-1.5">
-        <div id="modal-step-info" class="text-xs sm:text-sm font-black text-slate-700 flex items-center gap-1.5">
-          <span>🐾</span> あるいたかず: <span id="modal-step-count" class="text-sky-600 text-base">0</span> ほ
+      <!-- 歩数＆ひと言メッセージカード（1か所に集約） -->
+      <div id="modal-step-card" class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl py-3 px-4 my-2 text-center flex flex-col items-center gap-1">
+        <div id="modal-step-info" class="text-base sm:text-lg font-black text-slate-700 flex items-center justify-center gap-1.5">
+          <span>🐾</span>
+          <span><span id="modal-step-count" class="text-sky-600 text-2xl">0</span> ほ</span>
         </div>
-        <div id="modal-shortcut-tip" class="text-xs font-bold text-slate-600 bg-white p-2 rounded-xl border border-slate-200">
-          💡 ひみつの ちかみち メモ: じつは【12ほ】で いける みちも あったよ！
+        <div id="modal-shortcut-tip" class="text-sm sm:text-base font-extrabold text-slate-600">
+          💡 ちかみち：12ほ
         </div>
-      </div>
-      
-      <!-- 特別バッジ（最短達成時） -->
-      <div id="modal-bonus" class="text-xs font-extrabold text-amber-700 bg-amber-100 py-1.5 px-3 rounded-xl mb-3 hidden">
-        👑 ちかみち大せいこう！ぴったりゴール！
       </div>
 
-      <div class="w-full flex flex-col gap-2.5 mt-1">
-        <button id="next-btn" onclick="nextStage()" onmouseenter="setModalSelection(0)" class="btn-pop w-full py-3 px-4 rounded-2xl font-black text-base sm:text-lg flex items-center justify-between" style="background-color: var(--primary); box-shadow: 0 3px 0 var(--primary-hover);">
+      <div class="w-full flex flex-col gap-2.5 mt-3">
+        <button id="next-btn" onclick="nextStage()" onmouseenter="setModalSelection(0)" class="btn-pop w-full min-h-[56px] py-3.5 px-5 rounded-2xl font-black text-lg flex items-center justify-between" style="background-color: var(--primary); box-shadow: 0 3px 0 var(--primary-hover);">
           <span class="flex items-center gap-1.5"><span id="next-indicator">▶</span> <span id="next-btn-text">つぎの もんだいへ ➔</span></span>
-          <span id="next-key-badge" class="text-[10px] bg-white/25 text-white px-2 py-0.5 rounded font-bold">Enter</span>
+          <span id="next-key-badge" class="text-[13px] bg-white/25 text-white px-2 py-0.5 rounded font-bold">Enter</span>
         </button>
-        <button id="retry-map-btn" onclick="retryCurrentMap()" onmouseenter="setModalSelection(1)" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm active:scale-95 transition-all duration-150 flex items-center justify-between border border-slate-200">
-          <span class="flex items-center gap-1.5"><span id="retry-indicator" class="opacity-0">▶</span> <span>🔁</span> このマップで もういちど ちかみちを さがす</span>
-          <span id="retry-key-badge" class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold hidden">Enter</span>
+        <button id="retry-map-btn" onclick="retryCurrentMap()" onmouseenter="setModalSelection(1)" class="w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm active:scale-95 transition-all duration-150 flex items-center justify-between border border-slate-200">
+          <span class="flex items-center gap-1.5"><span id="retry-indicator" class="opacity-0">▶</span> <span>🔁</span> <span id="retry-btn-text">ちかみちを さがす</span></span>
+          <span id="retry-key-badge" class="text-[13px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold hidden">Enter</span>
         </button>
       </div>
 
       <div id="modal-unified-nav" class="w-full flex flex-col gap-2 mt-3 pt-3 border-t border-slate-200 hidden">
-        <a href="roman1.html" class="result-nav-btn result-nav-btn--primary" style="width: 100%; min-height: 44px; font-size: 14px;">
-          <span>つぎへ：ステップ7 ローマじ AIUEO</span>
+        <div id="progress-feedback-slot" class="w-full"></div>
+        <a href="roman1.html" class="result-nav-btn result-nav-btn--primary" style="flex: none; width: 100%; min-height: 56px; font-size: 16px;">
+          <span>つぎへ：ローマじ AIUEO</span>
           <span aria-hidden="true">➔</span>
         </a>
-        <a href="index.html" class="result-nav-btn result-nav-btn--secondary" style="width: 100%; min-height: 40px; font-size: 13px;">
+        <a href="index.html" class="result-nav-btn result-nav-btn--secondary" style="flex: none; width: 100%; min-height: 48px; font-size: 14px;">
           ホームへ もどる
         </a>
-      </div>
-
-      <div class="mt-2 text-[11px] font-bold text-slate-400 flex items-center gap-2">
-        <span><kbd>↑</kbd><kbd>↓</kbd> で えらぶ</span>
-        <span>/</span>
-        <span><kbd>Enter</kbd> で けってい</span>
       </div>
     </div>
   </div>
@@ -554,9 +547,15 @@
     }
 
     let sessionMistakes = 0;
+    let sessionStartTime = 0;
+    let sessionShortestCount = 0;
+    let sessionWordMistakes = {};
 
     function startGame() {
       sessionMistakes = 0;
+      sessionStartTime = Date.now();
+      sessionShortestCount = 0;
+      sessionWordMistakes = {};
       if (typeof ProgressManager !== 'undefined') ProgressManager.markPlayed('roman_puzzle');
       if (typeof SpeechManager !== 'undefined') SpeechManager.unlock();
       GameSound.init();
@@ -890,6 +889,7 @@
     }
 
     let modalSelectedOption = 0; // 0: 次へ, 1: もう一度リトライ
+    let isShortestClear = false;
 
     function setModalSelection(index) {
       modalSelectedOption = index;
@@ -906,6 +906,8 @@
 
       if (!nextBtn || !retryBtn) return;
 
+      const retryBaseClass = 'w-full min-h-[48px] text-sm active:scale-95 transition-all duration-150 flex items-center justify-between rounded-xl font-bold';
+
       if (modalSelectedOption === 0) {
         // 「つぎへ」を選択中
         nextBtn.classList.add('ring-4', 'ring-amber-400', 'scale-[1.02]');
@@ -913,14 +915,16 @@
         if (nextIndicator) nextIndicator.classList.remove('opacity-0');
         if (nextKeyBadge) nextKeyBadge.classList.remove('hidden');
 
-        retryBtn.classList.remove('ring-4', 'ring-amber-400', 'scale-[1.02]', 'bg-sky-100', 'text-sky-800');
-        retryBtn.classList.add('opacity-75');
+        if (isShortestClear) {
+          retryBtn.className = `${retryBaseClass} py-2.5 px-4 bg-transparent hover:bg-slate-100 text-slate-500 border border-transparent`;
+        } else {
+          retryBtn.className = `${retryBaseClass} py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 opacity-75`;
+        }
         if (retryIndicator) retryIndicator.classList.add('opacity-0');
         if (retryKeyBadge) retryKeyBadge.classList.add('hidden');
       } else {
         // 「もう一度」を選択中
-        retryBtn.classList.add('ring-4', 'ring-amber-400', 'scale-[1.02]', 'bg-sky-100', 'text-sky-800');
-        retryBtn.classList.remove('opacity-75');
+        retryBtn.className = `${retryBaseClass} py-2.5 px-4 bg-sky-100 text-sky-800 border border-sky-200 ring-4 ring-amber-400 scale-[1.02]`;
         if (retryIndicator) retryIndicator.classList.remove('opacity-0');
         if (retryKeyBadge) retryKeyBadge.classList.remove('hidden');
 
@@ -939,41 +943,69 @@
         GameSound.playSuccess();
         if (typeof MicroReward !== 'undefined') MicroReward.pop(document.getElementById('slots-container'));
         document.getElementById('modal-word-display').textContent = targetWord;
-        document.getElementById('modal-desc').textContent = `『${currentQuestions[currentIdx].kana}』の ローマじが できたよ！`;
+        document.getElementById('modal-desc').textContent = `（${currentQuestions[currentIdx].kana}）`;
         
-        // 歩数と近道ヒントの表示
+        // 歩数とひと言メッセージの表示
         document.getElementById('modal-step-count').textContent = stepCount;
+        const stepCard = document.getElementById('modal-step-card');
         const shortcutTip = document.getElementById('modal-shortcut-tip');
-        const bonusEl = document.getElementById('modal-bonus');
+        const retryBtnText = document.getElementById('retry-btn-text');
 
         if (stepCount <= currentMapShortestSteps) {
           // 最短ジャスト達成
-          bonusEl.textContent = '👑 ちかみち大せいこう！むだのない ぴったりゴール！';
-          bonusEl.className = 'text-xs font-extrabold text-amber-700 bg-amber-100 py-1.5 px-3 rounded-xl mb-3 inline-block';
-          bonusEl.classList.remove('hidden');
-          shortcutTip.innerHTML = `🌟 すばらしい！ <b>いちばん ちかい ${currentMapShortestSteps}ほ</b> ぴったりで ゴールできました！`;
+          isShortestClear = true;
+          sessionShortestCount++;
+          stepCard.className = 'w-full bg-amber-50 border-2 border-amber-300 rounded-2xl py-3 px-4 my-2 text-center flex flex-col items-center gap-1';
+          shortcutTip.className = 'text-base font-black text-amber-700';
+          shortcutTip.textContent = '👑 ぴったりゴール！';
+          if (retryBtnText) retryBtnText.textContent = 'もういちど やる';
         } else if (stepCount <= currentMapShortestSteps + 2) {
           // 最短＋2歩以内（ほぼ最短）
-          bonusEl.textContent = '👟 ちかみち名人！あとすこしで ぴったりゴール！';
-          bonusEl.className = 'text-xs font-extrabold text-teal-700 bg-teal-100 py-1.5 px-3 rounded-xl mb-3 inline-block';
-          bonusEl.classList.remove('hidden');
-          shortcutTip.innerHTML = `💡 すごい！ いちばん ちかい みちは <b>${currentMapShortestSteps}ほ</b> でした！`;
+          isShortestClear = false;
+          stepCard.className = 'w-full bg-teal-50 border-2 border-teal-200 rounded-2xl py-3 px-4 my-2 text-center flex flex-col items-center gap-1';
+          shortcutTip.className = 'text-sm sm:text-base font-extrabold text-teal-700';
+          shortcutTip.innerHTML = `✨ おしい！ちかみちは <span class="text-base font-black">${currentMapShortestSteps}ほ</span>`;
+          if (retryBtnText) retryBtnText.textContent = 'ちかみちを さがす';
         } else {
           // 通常クリア（減点は一切せず、次の探究目標として提示）
-          bonusEl.classList.add('hidden');
-          shortcutTip.innerHTML = `💡 ひみつの ちかみち メモ: じつは <b>【${currentMapShortestSteps}ほ】</b> で いける みちも あったよ！`;
+          isShortestClear = false;
+          stepCard.className = 'w-full bg-slate-50 border-2 border-slate-200 rounded-2xl py-3 px-4 my-2 text-center flex flex-col items-center gap-1';
+          shortcutTip.className = 'text-sm sm:text-base font-extrabold text-slate-600';
+          shortcutTip.innerHTML = `💡 ちかみち：<span class="text-sky-600 text-base font-black">${currentMapShortestSteps}ほ</span>`;
+          if (retryBtnText) retryBtnText.textContent = 'ちかみちを さがす';
         }
         
         const nextBtnText = document.getElementById('next-btn-text');
         const unifiedNav = document.getElementById('modal-unified-nav');
         if (currentIdx === currentQuestions.length - 1) {
           document.getElementById('modal-title').textContent = 'ぜんぶ クリア！';
-          if (nextBtnText) nextBtnText.textContent = 'もういちど さいしょから ↺';
+          if (nextBtnText) nextBtnText.textContent = 'もういちど あそぶ ↺';
           const isPerfectRun = sessionMistakes === 0;
-          const progressInfo = ProgressManager.markCleared('roman_puzzle', {
+          const totalQ = currentQuestions.length;
+          const totalAttempts = totalQ + sessionMistakes;
+          const accuracy = Math.round((totalQ / Math.max(1, totalAttempts)) * 100);
+          const recRes = ProgressManager.recordSession('roman_puzzle', {
+            totalQuestions: totalQ,
+            clearCount: totalQ,
+            firstTryCorrect: Math.max(0, totalQ - Object.keys(sessionWordMistakes).length),
+            accuracy,
+            missCount: sessionMistakes,
+            durationSec: sessionStartTime > 0 ? Math.max(1, Math.round((Date.now() - sessionStartTime) / 1000)) : 1,
+            settings: {
+              genre: selectedGenre,
+              spellHint: settingSpellHint,
+              guideGlow: settingGuideGlow,
+              shortestCount: sessionShortestCount
+            },
+            itemsTested: currentQuestions.map(q => q.kana),
+            itemMistakes: { ...sessionWordMistakes },
             allChars: selectedGenre === 'all',
             perfect: isPerfectRun
           });
+          const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared('roman_puzzle', { allChars: selectedGenre === 'all', perfect: isPerfectRun });
+          if (window.ProgressUI && recRes) {
+            ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
+          }
           CelebrationManager.celebrate(progressInfo, { isPerfect: isPerfectRun });
           if (unifiedNav) unifiedNav.classList.remove('hidden');
         } else {
@@ -989,6 +1021,10 @@
       } else {
         // 不正解の場合は揺らして知らせる（Spaceキーでの修正を促す）
         sessionMistakes++;
+        const wrongKana = currentQuestions[currentIdx] && currentQuestions[currentIdx].kana;
+        if (wrongKana) {
+          sessionWordMistakes[wrongKana] = (sessionWordMistakes[wrongKana] || 0) + 1;
+        }
         GameSound.playMiss();
         const slotsEl = document.getElementById('slots-container');
         if (typeof MicroReward !== 'undefined') MicroReward.shake(slotsEl);

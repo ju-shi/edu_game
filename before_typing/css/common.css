@@ -193,6 +193,42 @@ input:focus-visible {
     text-overflow: ellipsis;
 }
 
+.app-shell-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.app-shell-settings-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: 14px;
+    border: 2px solid var(--border-color);
+    background: var(--surface);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 0 rgba(223, 198, 160, 0.65);
+    transition: background-color var(--dur-instant) ease, border-color var(--dur-instant) ease, transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
+}
+.app-shell-settings-btn:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+}
+.app-shell-settings-btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
 .app-shell-bar .sound-toggle-btn {
     min-height: 48px;
     padding: 0 14px;
@@ -221,6 +257,28 @@ input:focus-visible {
         font-size: 12px;
         padding: 4px 10px;
     }
+    .result-nav-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .result-nav-bar > .result-nav-btn--primary,
+    .result-nav-bar > .result-nav-btn--secondary {
+        flex: none;
+        width: 100%;
+    }
+    .result-nav-btn {
+        padding: 12px 16px;
+        font-size: 15px;
+    }
+    .app-shell-settings-btn {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 10px;
+    }
+    .app-shell-settings-label {
+        display: none;
+    }
     .app-shell-bar .sound-toggle-btn {
         min-height: 44px;
         padding: 0 10px;
@@ -248,7 +306,7 @@ input:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 54px;
+    min-height: 56px;
     padding: 12px 24px;
     border-radius: 18px;
     font-family: inherit;
@@ -264,6 +322,8 @@ input:focus-visible {
     background: var(--primary);
     color: #FFFFFF;
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--primary-shadow);
+}
+.result-nav-bar > .result-nav-btn--primary {
     flex: 1 1 220px;
 }
 .result-nav-btn--primary:hover {
@@ -275,16 +335,54 @@ input:focus-visible {
 }
 
 .result-nav-btn--secondary {
+    min-height: 48px;
     background: var(--surface);
     color: var(--text-main);
     border-color: var(--border-color);
     box-shadow: 0 3px 0 var(--border-strong);
+}
+.result-nav-bar > .result-nav-btn--secondary {
     flex: 0 1 auto;
 }
 .result-nav-btn--secondary:hover {
     background: var(--surface-subtle);
 }
 .result-nav-btn--secondary:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--border-strong);
+}
+
+.result-sub-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    width: 100%;
+    max-width: 440px;
+    margin: 14px auto 0 auto;
+}
+.result-sub-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-main);
+    background: var(--surface);
+    border: 2px solid var(--border-color);
+    box-shadow: 0 3px 0 var(--border-strong);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--dur-instant) ease, transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
+}
+.result-sub-btn:hover {
+    background: var(--surface-subtle);
+}
+.result-sub-btn:active {
     transform: translateY(2px);
     box-shadow: 0 1px 0 var(--border-strong);
 }
@@ -982,4 +1080,52 @@ input:focus-visible {
     margin-top: 12px;
     text-align: left;
     animation: fadeIn var(--dur-transition) ease-out;
+}
+
+/* ==================================================
+   総合設定モーダル（GlobalSettings）
+   ================================================== */
+.global-settings-modal .modal-content {
+    width: 430px;
+    max-width: 100%;
+    text-align: left;
+    padding: 24px 22px 22px 22px;
+}
+.global-settings-title {
+    margin: 0 0 4px 0;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--text-main);
+    text-align: center;
+}
+.global-settings-desc {
+    margin: 0 0 18px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    text-align: center;
+}
+.global-settings-modal .toggle-item {
+    line-height: 1.25;
+}
+.global-settings-modal .gs-sub {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.85;
+}
+.global-settings-preview {
+    margin-top: 10px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--surface-subtle);
+    border: 1.5px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+}
+.global-settings-footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
 }

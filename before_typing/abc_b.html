@@ -4,9 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>アルファベット A-Z｜キーボードへのみち 1F</title>
-    <link rel="stylesheet" href="css/common.css?v=3.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
-    <script src="js/common.js?v=3.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
+    <link rel="stylesheet" href="css/progress.css?v=3.6">
+    <script src="js/common.js?v=3.6"></script>
+    <script src="js/progress_analytics.js?v=3.6"></script>
+    <script src="js/progress_ui.js?v=3.7"></script>
     <style>
         body {
             min-height: 100vh;
@@ -110,7 +113,7 @@
             line-height: 1.1;
         }
         .donut-center-text span {
-            font-size: 11px;
+            font-size: 13px;
             color: #7f8c8d;
             display: block;
             margin-top: 2px;
@@ -255,7 +258,7 @@
                     <span>はじめる！</span>
                 </button>
                 <div class="settings-summary-bar">
-                    <span class="settings-summary-text" id="settings-summary">にほんご ・ 26もん</span>
+                    <span class="settings-summary-text" id="settings-summary">にほんご ・ 5もん</span>
                     <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せっていを かえる</button>
                 </div>
                 <div class="settings-collapsible hidden" id="settings-panel">
@@ -271,9 +274,17 @@
                         <div class="settings-row">
                             <span class="settings-label">もんだいの かず</span>
                             <div class="toggle-group">
-                                <button id="q-5" class="toggle-item" onclick="setQuestionCount(5)">5もん</button>
+                                <button id="q-5" class="toggle-item active" onclick="setQuestionCount(5)">5もん</button>
                                 <button id="q-10" class="toggle-item" onclick="setQuestionCount(10)">10もん</button>
-                                <button id="q-all" class="toggle-item active" onclick="setQuestionCount(26)">ぜんぶ (26もん)</button>
+                                <button id="q-all" class="toggle-item" onclick="setQuestionCount(26)">ぜんぶ (26もん)</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-row">
+                            <span class="settings-label">もんだいの だしかた</span>
+                            <div class="toggle-group">
+                                <button id="order-weak" class="toggle-item active" onclick="setQuestionOrder('weak_first')">にがて・まだのもじ</button>
+                                <button id="order-random" class="toggle-item" onclick="setQuestionOrder('random')">ランダム</button>
                             </div>
                         </div>
                     </div>
@@ -283,7 +294,7 @@
 
         <div id="game-screen" class="screen">
             <div class="game-header">
-                <div id="q-counter">もんだい: 1 / 26</div>
+                <div id="q-counter">もんだい: 1 / 5</div>
                 <div id="score-counter">1かいで OK: 0</div>
                 <button type="button" class="game-quit-btn" onclick="Navigation.showQuitModal(() => goHome())">おわる</button>
             </div>
@@ -325,9 +336,10 @@
                 </div>
             </div>
             <div id="result-content" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
-            <div class="btn-action-group" style="margin-top: 20px;">
-                <button class="btn-pop btn-pop-success" style="font-size: 20px; padding: 14px 45px; margin-right: 10px;" onclick="initGame()">もういちど</button>
-                <button class="btn-pop btn-pop-gray" style="font-size: 20px; padding: 14px 45px;" onclick="goHome()">せっていへ</button>
+            <div id="progress-feedback-slot" style="width: 100%;"></div>
+            <div class="result-sub-actions">
+                <button class="result-sub-btn" onclick="initGame()">もういちど</button>
+                <button class="result-sub-btn" onclick="goHome()">せっていへ</button>
             </div>
         </div>
     </div>
@@ -379,19 +391,45 @@
         let currentLayout = 'abc';
         
         // プレイ中の統計用変数
-        let totalQuestions = 26; // 今回の最大問題数
+        let totalQuestions = 5; // 今回の最大問題数
         let currentQuestionsList = []; // 出題配列
         let currentQuestionIndex = 0; // 今何問目か
         let firstTryCorrectCount = 0; // 一発正解数
         let currentTargetMistakes = 0; // 現在の問題のミスカウント
         let mistakesMap = {}; // 間違えたアルファベットの回数をカウント
+        let gameStartTime = 0; // プレイ開始時刻
+        let questionOrder = SettingsManager.get('alphabetOrder') || 'weak_first';
+
+        function syncClearedFromProgress() {
+            if (window.ProgressManager && typeof ProgressManager.getStepAlphabetMastery === 'function') {
+                const m = ProgressManager.getStepAlphabetMastery('abc_b');
+                cleared = new Set(m.cleared);
+            }
+        }
+
+        function setQuestionOrder(order) {
+            questionOrder = order === 'random' ? 'random' : 'weak_first';
+            SettingsManager.set('alphabetOrder', questionOrder);
+            const weakBtn = document.getElementById('order-weak');
+            const randBtn = document.getElementById('order-random');
+            if (weakBtn) weakBtn.classList.toggle('active', questionOrder === 'weak_first');
+            if (randBtn) randBtn.classList.toggle('active', questionOrder === 'random');
+            updateSettingsSummary();
+        }
 
         function updateSettingsSummary() {
             const el = document.getElementById('settings-summary');
             if (!el) return;
             const voiceLabel = voiceMode === 'native' ? 'えいご' : 'にほんご';
             const qLabel = totalQuestions === 26 ? 'ぜんぶ (26もん)' : `${totalQuestions}もん`;
-            el.textContent = `${voiceLabel} ・ ${qLabel}`;
+            let orderLabel = 'ランダム';
+            if (questionOrder === 'weak_first') {
+                const rem = (window.ProgressManager && typeof ProgressManager.getStepAlphabetMastery === 'function')
+                    ? ProgressManager.getStepAlphabetMastery('abc_b').remainingCount
+                    : 26;
+                orderLabel = rem === 0 ? '26もじクリアずみ' : `にがて優先（のこり${rem}もじ）`;
+            }
+            el.textContent = `${voiceLabel} ・ ${qLabel} ・ ${orderLabel}`;
         }
 
         function setVoiceMode(mode, shouldSpeak = true) {
@@ -475,22 +513,30 @@
 
         function goHome() {
             SpeechManager.cancel();
+            syncClearedFromProgress();
+            updateSettingsSummary();
             showScreen('start-screen');
         }
 
         function initGame() {
             SpeechManager.unlock();
             ProgressManager.markPlayed('abc_b');
+            syncClearedFromProgress();
             
             // プレイデータ初期化
             sessionCleared.clear();
             currentQuestionIndex = 0;
             firstTryCorrectCount = 0;
             mistakesMap = {};
+            gameStartTime = Date.now();
             
-            // ランダムに問題を選び出す
-            const shuffled = [...alphaKeys].sort(() => Math.random() - 0.5);
-            currentQuestionsList = shuffled.slice(0, Math.min(totalQuestions, alphaKeys.length));
+            // 出題モードに応じて問題を選び出す（案B：にがて・まだの文字を優先）
+            if (window.ProgressManager && typeof ProgressManager.pickAlphabetQuestions === 'function') {
+                currentQuestionsList = ProgressManager.pickAlphabetQuestions('abc_b', totalQuestions, questionOrder);
+            } else {
+                const shuffled = [...alphaKeys].sort(() => Math.random() - 0.5);
+                currentQuestionsList = shuffled.slice(0, Math.min(totalQuestions, alphaKeys.length));
+            }
             totalQuestions = currentQuestionsList.length; // 念のため実際のリストの長さで合わせる
 
             showScreen('game-screen');
@@ -513,7 +559,7 @@
             if (voiceMode === 'native') {
                 SpeechManager.speak(currentTarget, 'en');
             } else {
-                SpeechManager.speak(charData[currentTarget].read, 'ja');
+                SpeechManager.speak(AlphabetReading.getSpeechJa(currentTarget), 'ja');
             }
         }
 
@@ -528,7 +574,7 @@
             
             document.getElementById('q-counter').innerText = `もんだい: ${currentQuestionIndex + 1} / ${totalQuestions}`;
             document.getElementById('score-counter').innerText = `1かいで OK: ${firstTryCorrectCount}`;
-            document.getElementById('reading-display').textContent = charData[currentTarget].read;
+            document.getElementById('reading-display').textContent = AlphabetReading.get(currentTarget);
             
             let choices = [currentTarget];
             while(choices.length < 4) {
@@ -612,7 +658,7 @@
             if (sortedMistakes.length > 0) {
                 weakLettersHTML = `
                     <div class="weak-letters-container">
-                        <div class="weak-title">⭐ このもじを たしかめておいてね！</div>
+                        <div class="weak-title">つぎに れんしゅう</div>
                         <div class="weak-grid">
                 `;
                 sortedMistakes.forEach(([char, count]) => {
@@ -631,22 +677,19 @@
             } else {
                 // ノーミスの場合
                 weakLettersHTML = `
-                    <div class="perfect-badge">👑</div>
-                    <p style="font-size: 16px; font-weight: 800; color: var(--caution-ink); margin-top: 5px;">ぜんぶ いっぱつで できたよ！パーフェクト！</p>
+                    <p style="font-size: 16px; font-weight: 800; color: var(--caution-ink); margin-top: 8px;">👑 ぜんぶ いっぱつ！</p>
                 `;
                 AudioManager.play('perfect');
             }
 
             resContent.innerHTML = `
-                <div class="main-title" style="color: var(--text-main); margin-bottom:10px; display:inline-flex; align-items:center; gap:8px; justify-content:center;"><span style="color: var(--gold-shadow); display:inline-flex;">${Icons.svg('star', 28)}</span><span>できたよ！</span></div>
-                
                 <div class="result-card">
                     <div class="chart-section">
                         <!-- CSSドーナツ円グラフ -->
                         <div class="donut-chart" id="resultChart">
                             <div class="donut-center-text">
                                 ${firstTryPercent}%
-                                <span>いっぱつせいかい</span>
+                                <span>いっぱつ</span>
                             </div>
                         </div>
                         
@@ -658,7 +701,7 @@
                             </div>
                             <div class="legend-item">
                                 <span class="legend-color retry"></span>
-                                <span>えらびなおし: ${retryCount}もん</span>
+                                <span>あきらめずに: ${retryCount}もん</span>
                             </div>
                         </div>
                     </div>
@@ -677,12 +720,39 @@
             if (sortedMistakes.length > 0) {
                 AudioManager.play('clear');
             }
-            const progressInfo = ProgressManager.markCleared('abc_b', {
-                allChars: totalQuestions >= 26 || cleared.size >= 26,
-                perfect: sortedMistakes.length === 0
+            const isAllChars = totalQuestions >= 26 || cleared.size >= 26;
+            const isPerfect = sortedMistakes.length === 0;
+            const recRes = ProgressManager.recordSession('abc_b', {
+                totalQuestions,
+                firstTryCorrect: firstTryCorrectCount,
+                accuracy: firstTryPercent,
+                missCount: Object.values(mistakesMap).reduce((a, b) => a + b, 0),
+                durationSec: gameStartTime > 0 ? Math.max(1, Math.round((Date.now() - gameStartTime) / 1000)) : 1,
+                settings: { voiceMode: voiceMode === 'native' ? 'en' : 'ja', questionCount: totalQuestions, questionOrder },
+                itemsTested: [...currentQuestionsList],
+                itemMistakes: { ...mistakesMap },
+                allChars: isAllChars,
+                perfect: isPerfect
             });
-            CelebrationManager.celebrate(progressInfo, { isPerfect: sortedMistakes.length === 0 });
+            const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared('abc_b', { allChars: isAllChars, perfect: isPerfect });
+            if (window.ProgressUI && recRes) {
+                ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
+            }
+            CelebrationManager.celebrate(progressInfo, { isPerfect });
             AppShell.mountResultNav('#result-screen', 'abc_b');
+        }
+
+        function syncGlobalSettingsUI() {
+            const globalMode = SettingsManager.get('voiceMode') === 'en' ? 'native' : 'kana';
+            if (voiceMode !== globalMode) {
+                voiceMode = globalMode;
+                document.getElementById('mode-native').classList.toggle('active', voiceMode === 'native');
+                document.getElementById('mode-kana').classList.toggle('active', voiceMode === 'kana');
+                updateSettingsSummary();
+            }
+            if (currentTarget && document.getElementById('game-screen').classList.contains('screen-active')) {
+                document.getElementById('reading-display').textContent = AlphabetReading.get(currentTarget);
+            }
         }
 
         // 初期設定の読み込み
@@ -696,7 +766,11 @@
             AppShell.mountSoundNotice('#game-screen .question-area', 'いま おとが OFF です。おとを きいて こたえてね！');
             const mode = SettingsManager.get('voiceMode') === 'en' ? 'native' : 'kana';
             setVoiceMode(mode, false);
+            syncClearedFromProgress();
+            setQuestionOrder(SettingsManager.get('alphabetOrder') || 'weak_first');
             switchMapLayout(SettingsManager.getMapLayout('abc_b', 'abc'), false);
+            window.addEventListener('settingsChanged', syncGlobalSettingsUI);
+            window.addEventListener('storage', syncGlobalSettingsUI);
         });
     </script>
 </body>

@@ -4,9 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>こもじあて｜キーボードへのみち 3F</title>
-    <link rel="stylesheet" href="css/common.css?v=3.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
-    <script src="js/common.js?v=3.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
+    <link rel="stylesheet" href="css/progress.css?v=3.6">
+    <script src="js/common.js?v=3.6"></script>
+    <script src="js/progress_analytics.js?v=3.6"></script>
+    <script src="js/progress_ui.js?v=3.7"></script>
     <style>
         body {
             min-height: 100vh;
@@ -138,7 +141,7 @@
             transform: translate(-50%, -50%) scale(1);
         }
 
-        .stats-card { background: #fff; padding: 20px; border-radius: 20px; border: 2px solid #eee; margin: 15px auto; box-shadow: 0 10px 20px rgba(0,0,0,0.05); width: 85%; max-width: 440px; }
+        .stats-card { background: #fff; padding: 20px; border-radius: 20px; border: 2px solid #eee; margin: 15px auto; box-shadow: 0 10px 20px rgba(0,0,0,0.05); width: 100%; max-width: 440px; }
         .stat-detail { text-align: left; font-size: 16px; color: #555; margin: 10px 0; display: flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding-bottom: 5px; }
 
         /* アプリ別テーマカラー（こもじ = Green） */
@@ -178,7 +181,7 @@
             line-height: 1.2;
         }
         .donut-chart-text span {
-            font-size: 11px;
+            font-size: 13px;
             display: block;
             color: #7f8c8d;
             font-weight: normal;
@@ -297,6 +300,14 @@
                                 <button id="qNumAll" class="toggle-item" onclick="setQuestionNum(26)">ぜんぶ</button>
                             </div>
                         </div>
+
+                        <div class="settings-row">
+                            <span class="settings-label">もんだいの だしかた</span>
+                            <div class="toggle-group">
+                                <button id="order-weak" class="toggle-item active" onclick="setQuestionOrder('weak_first')">にがて・まだのもじ</button>
+                                <button id="order-random" class="toggle-item" onclick="setQuestionOrder('random')">ランダム</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -353,10 +364,11 @@
                     <h2 class="result-title" style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin: 0;">けっか</h2>
                 </div>
             </div>
-            <div id="result-content"></div>
-            <div style="display: flex; gap: 12px; justify-content: center; width: 100%; max-width: 440px; margin-top: 15px;">
-                <button class="btn-pop btn-pop-success" onclick="resetGame()" style="flex: 1; font-size: clamp(16px, 4vw, 20px); padding: 12px 20px;">もういちど</button>
-                <button class="btn-pop btn-pop-gray" onclick="goToStartScreen()" style="flex: 1; font-size: clamp(16px, 4vw, 20px); padding: 12px 20px;">せっていへ</button>
+            <div id="result-content" style="width: 100%;"></div>
+            <div id="progress-feedback-slot" style="width: 100%;"></div>
+            <div class="result-sub-actions">
+                <button class="result-sub-btn" onclick="resetGame()">もういちど</button>
+                <button class="result-sub-btn" onclick="goToStartScreen()">せっていへ</button>
             </div>
         </div>
     </div>
@@ -413,12 +425,38 @@
 
         const alpha = Object.keys(charData);
 
+        let questionOrder = SettingsManager.get('alphabetOrder') || 'weak_first';
+
+        function syncClearedFromProgress() {
+            if (window.ProgressManager && typeof ProgressManager.getStepAlphabetMastery === 'function') {
+                const m = ProgressManager.getStepAlphabetMastery('abc_s');
+                globalCleared = new Set(m.cleared);
+            }
+        }
+
+        function setQuestionOrder(order) {
+            questionOrder = order === 'random' ? 'random' : 'weak_first';
+            SettingsManager.set('alphabetOrder', questionOrder);
+            const weakBtn = document.getElementById('order-weak');
+            const randBtn = document.getElementById('order-random');
+            if (weakBtn) weakBtn.classList.toggle('active', questionOrder === 'weak_first');
+            if (randBtn) randBtn.classList.toggle('active', questionOrder === 'random');
+            updateSettingsSummary();
+        }
+
         function updateSettingsSummary() {
             const el = document.getElementById('settings-summary');
             if (!el) return;
             const voiceLabel = voiceMode === 'en' ? 'えいご' : 'にほんご';
             const qLabel = totalQuestionsLimit === 26 ? 'ぜんぶ (26もん)' : `${totalQuestionsLimit}もん`;
-            el.textContent = `${voiceLabel} ・ ${qLabel}`;
+            let orderLabel = 'ランダム';
+            if (questionOrder === 'weak_first') {
+                const rem = (window.ProgressManager && typeof ProgressManager.getStepAlphabetMastery === 'function')
+                    ? ProgressManager.getStepAlphabetMastery('abc_s').remainingCount
+                    : 26;
+                orderLabel = rem === 0 ? '26もじクリアずみ' : `にがて優先（のこり${rem}もじ）`;
+            }
+            el.textContent = `${voiceLabel} ・ ${qLabel} ・ ${orderLabel}`;
         }
 
         function setQuestionNum(num) {
@@ -460,7 +498,9 @@
         // ページロード時の初期設定復元
         window.addEventListener('DOMContentLoaded', () => {
             voiceMode = SettingsManager.get('voiceMode') || 'ja';
+            syncClearedFromProgress();
             updateSettingsUI();
+            setQuestionOrder(SettingsManager.get('alphabetOrder') || 'weak_first');
             AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
             switchMapLayout(SettingsManager.getMapLayout('abc_s', 'abc'), false);
         });
@@ -471,7 +511,7 @@
             if (voiceMode === 'en') {
                 SpeechManager.speak(char, 'en');
             } else {
-                SpeechManager.speak(charData[char].read, 'ja');
+                SpeechManager.speak(AlphabetReading.getSpeechJa(char), 'ja');
             }
         }
 
@@ -529,9 +569,12 @@
             });
             showScreen('game-screen');
             ProgressManager.markPlayed('abc_s');
+            syncClearedFromProgress();
             startTime = Date.now(); 
             sessionCleared.clear();
-            gameSessionList = [...alpha].sort(() => Math.random() - 0.5).slice(0, totalQuestionsLimit);
+            gameSessionList = (window.ProgressManager && typeof ProgressManager.pickAlphabetQuestions === 'function')
+                ? ProgressManager.pickAlphabetQuestions('abc_s', totalQuestionsLimit, questionOrder)
+                : [...alpha].sort(() => Math.random() - 0.5).slice(0, totalQuestionsLimit);
             attemptsPerChar = {};
             renderCollectionMap(); 
             startRound();
@@ -608,10 +651,13 @@
         function resetGame() {
             if (window.SpeechManager) SpeechManager.unlock();
             showScreen('game-screen');
+            syncClearedFromProgress();
             sessionCleared.clear();
             roundSolved = 0;
             startTime = Date.now();
-            gameSessionList = [...alpha].sort(() => Math.random() - 0.5).slice(0, totalQuestionsLimit);
+            gameSessionList = (window.ProgressManager && typeof ProgressManager.pickAlphabetQuestions === 'function')
+                ? ProgressManager.pickAlphabetQuestions('abc_s', totalQuestionsLimit, questionOrder)
+                : [...alpha].sort(() => Math.random() - 0.5).slice(0, totalQuestionsLimit);
             attemptsPerChar = {};
             renderCollectionMap();
             startRound();
@@ -619,6 +665,8 @@
 
         function goToStartScreen() {
             if (window.SpeechManager) SpeechManager.unlock();
+            syncClearedFromProgress();
+            updateSettingsSummary();
             showScreen('start-screen');
             sessionCleared.clear();
             roundSolved = 0;
@@ -648,8 +696,9 @@
             currentRoundLength = current.length;
             [...current].sort(() => Math.random() - 0.5).forEach(c => {
                 const d = document.createElement('div');
-                d.className = 'draggable'; 
-                d.innerHTML = `<span class="main-char">${c}</span><span class="reading-char">${charData[c].read}</span>`;
+                d.className = 'draggable';
+                d.setAttribute('data-char', c);
+                d.innerHTML = `<span class="main-char">${c}</span><span class="reading-char">${AlphabetReading.get(c)}</span>`;
                 d.addEventListener('click', (e) => { e.stopPropagation(); selectCharCard(d, c); });
                 d.addEventListener('touchstart', (e) => {
                     e.stopPropagation(); selectCharCard(d, c); activeDragEl = d;
@@ -789,7 +838,7 @@
             let failedGuideHTML = "";
             if (failedChars.length > 0) {
                 failedGuideHTML = `
-                    <div style="margin-top: 15px; font-weight: bold; color: #555; font-size: 14px;"> このもじを たしかめておいてね！🌟</div>
+                    <div style="margin-top: 15px; font-weight: bold; color: #555; font-size: 14px;">つぎに れんしゅう</div>
                     <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px;">
                         ${failedChars.map(c => `
                             <span style="background: #ffeaa7; color: #d35400; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 15px; border: 1px solid #f39c12; display: inline-flex; align-items: center; gap: 4px;">
@@ -800,18 +849,17 @@
                 `;
             } else {
                 failedGuideHTML = `
-                    <div style="margin-top: 15px; font-weight: bold; color: #b45309; font-size: 16px; animation: pop 0.5s 2 alternate;">👑 ぜんぶ いっぱつで できたよ！👑</div>
+                    <div style="margin-top: 15px; font-weight: bold; color: #b45309; font-size: 16px; animation: pop 0.5s 2 alternate;">👑 ぜんぶ いっぱつ！</div>
                 `;
             }
 
             document.getElementById('result-content').innerHTML = `
-                <div style="font-size:30px; font-weight:800; color: var(--text-main); margin-bottom:10px; display:inline-flex; align-items:center; gap:8px; justify-content:center;"><span style="color: var(--gold-shadow); display:inline-flex;">${Icons.svg('star', 26)}</span><span>${perfectAll ? 'パーフェクト！' : 'クリア！'}</span></div>
                 <div class="stats-card">
                     <!-- ポジティブビジュアル：ドーナツグラフ（conic-gradientを利用） -->
                     <div class="donut-chart" style="background: conic-gradient(var(--success) 0% ${perfectRatio}%, var(--retry) ${perfectRatio}% 100%);">
                         <div class="donut-chart-text">
                             ${accuracyPercent}%
-                            <span>いっぱつ率</span>
+                            <span>いっぱつ</span>
                         </div>
                     </div>
 
@@ -819,30 +867,51 @@
                     <div class="legend-container">
                         <div class="legend-item">
                             <div class="legend-color" style="background: var(--success);"></div>
-                            <span>いっぱつでできた！</span>
+                            <span>いっぱつ</span>
                         </div>
                         <div class="legend-item">
                             <div class="legend-color" style="background: var(--retry);"></div>
-                            <span>あきらめずにできた！</span>
+                            <span>あきらめずに</span>
                         </div>
                     </div>
 
-                    <div style="border-top: 1px dashed #eee; margin: 15px 0 10px 0;"></div>
-
-                    <div class="stat-detail"><span>タイム</span> <b>${time}びょう</b></div>
-                    <div class="stat-detail"><span>ぜんぶの もんだい</span> <b>${totalPlayed}もん</b></div>
-                    <div class="stat-detail"><span>いっぱつで できた！</span> <b style="color:var(--success);">${perfectCount}もん</b></div>
+                    <div style="display:flex; justify-content:center; gap:12px; font-size:14px; font-weight:800; color:var(--text-sub); padding:8px 0; margin-top:8px; border-top:1px dashed #eee;"><span>⏱ ${time}びょう</span><span>／</span><span>${perfectCount} / ${totalPlayed}もん</span></div>
                     
                     ${failedGuideHTML}
                 </div>
             `;
 
-            const progressInfo = ProgressManager.markCleared('abc_s', {
-                allChars: totalPlayed >= 26 || globalCleared.size >= 26,
+            const isAllChars = totalPlayed >= 26 || globalCleared.size >= 26;
+            const recRes = ProgressManager.recordSession('abc_s', {
+                totalQuestions: totalPlayed,
+                firstTryCorrect: perfectCount,
+                accuracy: accuracyPercent,
+                missCount: Object.values(attemptsPerChar).reduce((a, b) => a + b, 0),
+                durationSec: Math.max(1, totalTime),
+                settings: { voiceMode, questionCount: totalPlayed, questionOrder },
+                itemsTested: [...gameSessionList],
+                itemMistakes: { ...attemptsPerChar },
+                allChars: isAllChars,
                 perfect: perfectAll
             });
+            const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared('abc_s', { allChars: isAllChars, perfect: perfectAll });
+            if (window.ProgressUI && recRes) {
+                ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
+            }
             CelebrationManager.celebrate(progressInfo, { isPerfect: perfectAll });
             AppShell.mountResultNav('#result-screen', 'abc_s');
+        }
+
+        function syncAlphabetScriptUI() {
+            document.querySelectorAll('.draggable[data-char] .reading-char').forEach(el => {
+                const c = el.closest('.draggable').getAttribute('data-char');
+                if (c) el.textContent = AlphabetReading.get(c);
+            });
+            const globalMode = SettingsManager.get('voiceMode') === 'en' ? 'en' : 'ja';
+            if (voiceMode !== globalMode) {
+                voiceMode = globalMode;
+                updateSettingsUI();
+            }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -850,6 +919,9 @@
                 isPlaying: () => document.getElementById('game-screen').classList.contains('screen-active'),
                 hasProgress: () => sessionCleared.size > 0
             });
+            syncAlphabetScriptUI();
+            window.addEventListener('settingsChanged', syncAlphabetScriptUI);
+            window.addEventListener('storage', syncAlphabetScriptUI);
         });
     </script>
 </body>

@@ -4,9 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ローマじ AIUEO｜キーボードへのみち 7F</title>
-    <link rel="stylesheet" href="css/common.css?v=3.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
-    <script src="js/common.js?v=3.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
+    <link rel="stylesheet" href="css/progress.css?v=3.6">
+    <script src="js/common.js?v=3.6"></script>
+    <script src="js/progress_analytics.js?v=3.6"></script>
+    <script src="js/progress_ui.js?v=3.7"></script>
     <style>
         body {
             display: flex;
@@ -99,6 +102,34 @@
             max-width: 450px;
             margin: 15px 0;
             box-shadow: 0 6px 0 rgba(234, 217, 190, 0.45), 0 10px 24px rgba(30, 41, 59, 0.05);
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .stat-box {
+            background: #f8fafc;
+            padding: 12px 10px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .stat-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-sub);
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+        @media (max-width: 480px) {
+            .result-card { padding: 16px; }
         }
         .stat-row {
             display: flex;
@@ -277,15 +308,16 @@
                 </div>
             </div>
             <div id="stats-area"></div>
+            <div id="progress-feedback-slot" style="width: 100%;"></div>
             <div class="result-details-wrap">
                 <button type="button" class="result-details-toggle" id="result-details-btn" aria-expanded="false">くわしく みる</button>
                 <div class="result-details-panel hidden" id="result-details-panel">
                     <div class="vowel-analysis" id="analysis-area"></div>
                 </div>
             </div>
-            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
-                <button class="btn-pop" style="font-size: 17px; padding: 10px 26px;" onclick="startGame(state.mode || config.playMode)">もういちど</button>
-                <button class="btn-pop btn-pop-gray" style="font-size: 17px; padding: 10px 26px;" onclick="showTitle()">せっていへ</button>
+            <div class="result-sub-actions">
+                <button class="result-sub-btn" onclick="startGame(state.mode || config.playMode)">もういちど</button>
+                <button class="result-sub-btn" onclick="showTitle()">せっていへ</button>
             </div>
         </div>
     </div>
@@ -617,15 +649,24 @@ function showResult() {
         state.mode === 'time' ? `${config.time}びょう チャレンジ (${speedLabel})` : "ノーミス モード けっか";
 
     stats.innerHTML = `
-        <div class="stat-row"><span>とくてん</span><b>${state.score}</b></div>
-        <div class="stat-row" style="color:var(--success);"><span>うてた かず</span><b>${state.clearCount}もん</b></div>
-        <div class="stat-row" style="color:var(--primary);"><span>つづいた かず</span><b>${state.maxCombo}こ</b></div>
-        <div class="stat-row" style="color:var(--caution);"><span>まちがえた かず</span><b>${state.missCount}かい</b></div>
-        <div class="stat-row" style="color:var(--text-sub);"><span>つぎに チャレンジ</span><b>${state.thruCount}もん</b></div>
-        ${state.mode === 'nomiss' ? `<div class="stat-row"><span>あそんだ じかん</span><b>${playTime}びょう</b></div>` : ""}
+        <div class="stat-grid">
+            <div class="stat-box">
+                <span class="stat-label">うてた かず</span>
+                <span class="stat-value" style="color:var(--success);">${state.clearCount}もん</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">つづいた かず</span>
+                <span class="stat-value" style="color:var(--primary);">${state.maxCombo}こ</span>
+            </div>
+        </div>
+        <p style="text-align:center; font-size:14px; font-weight:800; color:var(--text-sub); margin:4px 0 8px 0;">とくてん ${state.score}${state.mode === 'nomiss' ? ` ／ ⏱ ${playTime}びょう` : ""}</p>
     `;
 
-    analysis.innerHTML = `<h3 style="margin-bottom:10px; font-weight: bold;">つぎに ためす ぼいん</h3>`;
+    analysis.innerHTML = `
+        <div class="stat-row" style="color:var(--caution);"><span>まちがえた かず</span><b>${state.missCount}かい</b></div>
+        <div class="stat-row" style="color:var(--text-sub);"><span>つぎに チャレンジ</span><b>${state.thruCount}もん</b></div>
+        <h3 style="margin:14px 0 8px 0; font-weight: bold;">つぎに ためす ぼいん</h3>
+    `;
     vowels.forEach(v => {
         const miss = state.vowelMisses[v];
         const total = state.vowelTotal[v] || 1;
@@ -633,7 +674,7 @@ function showResult() {
         
         analysis.innerHTML += `
             <div style="display:flex; justify-content:space-between; font-size:14px; font-weight: bold; margin-top: 10px;">
-                <span>${v.toUpperCase()} (うてなかった数: ${miss})</span>
+                <span>${v.toUpperCase()} (もういちど: ${miss})</span>
                 <span>${Math.round(100 - missRate)}% せいかい</span>
             </div>
             <div class="v-bar-container">
@@ -660,10 +701,39 @@ function showResult() {
     }
     const isAllVowels = vowels.every(v => (state.vowelTotal[v] || 0) > 0);
     const isPerfect = state.missCount === 0 && state.thruCount === 0 && state.clearCount > 0;
-    const progressInfo = ProgressManager.markCleared('roman1', {
+    const totalAttempts = state.clearCount + state.missCount + state.thruCount;
+    const accuracy = totalAttempts > 0 ? Math.round((state.clearCount / totalAttempts) * 100) : 0;
+    const vowelStats = {};
+    const itemsTested = [];
+    const itemMistakes = {};
+    vowels.forEach(v => {
+        const up = v.toUpperCase();
+        const total = state.vowelTotal[v] || 0;
+        const misses = state.vowelMisses[v] || 0;
+        vowelStats[up] = { total, misses };
+        if (total > 0) itemsTested.push(up);
+        if (misses > 0) itemMistakes[up] = misses;
+    });
+    const recRes = ProgressManager.recordSession('roman1', {
+        totalQuestions: totalAttempts,
+        clearCount: state.clearCount,
+        accuracy,
+        score: state.score,
+        maxCombo: state.maxCombo,
+        missCount: state.missCount,
+        thruCount: state.thruCount,
+        durationSec: Math.max(1, playTime),
+        settings: { speed: config.speed, mode: state.mode, time: config.time },
+        itemsTested,
+        itemMistakes,
+        vowelStats,
         allChars: isAllVowels,
         perfect: isPerfect
     });
+    const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared('roman1', { allChars: isAllVowels, perfect: isPerfect });
+    if (window.ProgressUI && recRes) {
+        ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
+    }
     CelebrationManager.celebrate(progressInfo, { isPerfect });
     AppShell.mountResultNav('#result-screen', 'roman1');
 }

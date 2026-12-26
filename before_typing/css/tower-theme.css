@@ -166,6 +166,35 @@ body.tower-theme > .app-shell-bar {
     box-shadow: 0 3px 0 rgba(21, 128, 61, 0.25);
 }
 
+.tower-settings-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 14px;
+    border: 2px solid #EAD5B0;
+    background: #FFFFFF;
+    color: #475569;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(223, 198, 160, 0.65);
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    white-space: nowrap;
+}
+.tower-settings-btn:hover {
+    background: #FFF8E7;
+    border-color: #DFC6A0;
+    color: #1E293B;
+}
+.tower-settings-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(223, 198, 160, 0.65);
+}
+
 /* ---------------------------------------------------------------------
    3. マスコット＆吹き出し
    --------------------------------------------------------------------- */
@@ -1087,9 +1116,9 @@ body.tower-theme > .app-shell-bar {
    --------------------------------------------------------------------- */
 @media (max-width: 640px) {
     .tower-header-inner {
-        padding: 10px 12px;
+        padding: 8px 8px;
         flex-wrap: wrap;
-        row-gap: 8px;
+        row-gap: 6px;
     }
 
     .tower-brand-icon {
@@ -1104,18 +1133,40 @@ body.tower-theme > .app-shell-bar {
 
     .tower-header-actions {
         margin-left: auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 5px;
+        max-width: 100%;
     }
 
     .tower-progress-pill {
         min-height: 40px;
-        padding: 4px 10px;
-        font-size: 13px;
+        padding: 3px 8px;
+        gap: 4px;
+        font-size: 11.5px;
     }
 
     .tower-header .sound-toggle-btn {
         min-height: 40px;
-        padding: 0 10px;
-        font-size: 12px;
+        padding: 0 8px;
+        gap: 4px;
+        font-size: 11.5px;
+    }
+
+    .tower-settings-btn {
+        min-height: 40px;
+        min-width: 40px;
+        padding: 0 8px;
+    }
+
+    .tower-settings-label {
+        display: none;
+    }
+
+    .tower-supporter-btn {
+        min-height: 40px;
+        padding: 0 8px;
+        font-size: 11.5px;
     }
 
     .tower-main {
@@ -1289,13 +1340,29 @@ body.tower-theme > .app-shell-bar {
     box-shadow: 0 2px 5px rgba(30, 41, 59, 0.08);
 }
 
+.tower-crown-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 4;
+}
+
+.tower-crown-row--complete {
+    padding-top: 8px;
+    margin-bottom: 8px;
+}
+
 .tower-crown-mini {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
     padding: 6px 14px;
-    margin-bottom: 10px;
+    margin-bottom: 0;
     border-radius: 9999px;
     border: 2px dashed #E0BE7D;
     background: rgba(255, 252, 240, 0.92);
@@ -1310,6 +1377,17 @@ body.tower-theme > .app-shell-bar {
     background: linear-gradient(180deg, #FEF9C3 0%, #FEF08A 100%);
     color: #451A03;
     box-shadow: 0 3px 0 #CA8A04;
+}
+
+.tower-summit-walker {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 56px;
+    height: 34px;
+    flex-shrink: 0;
+    pointer-events: none;
 }
 
 .tower-stack {
@@ -1625,6 +1703,118 @@ body.tower-theme > .app-shell-bar {
     84% { transform: scaleX(1.06); opacity: 0.26; }
 }
 
+/* 全8段踏破！てっぺん達成バージョン（王冠＋満面の笑顔＋キラキラ星＋2段ばんざいダンス） */
+.walker-svg--summit {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 64px;
+    height: 70px;
+    overflow: visible;
+    pointer-events: none;
+    filter: drop-shadow(0 0 1.5px #FFFFFF) drop-shadow(0 0 1.5px #FFFFFF) drop-shadow(0 3px 4px rgba(146, 64, 14, 0.28));
+}
+
+.walker--celebrate .walker-body {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: walkerCelebrateBody 2.6s cubic-bezier(0.32, 0.72, 0.35, 1) infinite;
+}
+
+.walker--celebrate .walker-arm-l {
+    transform-origin: 13.5px 24px;
+    animation: walkerCelebrateArmL 2.6s ease-in-out infinite;
+}
+
+.walker--celebrate .walker-arm-r {
+    transform-origin: 24.5px 24px;
+    animation: walkerCelebrateArmR 2.6s ease-in-out infinite;
+}
+
+.walker--celebrate .walker-leg-l {
+    transform-origin: 16px 30px;
+    animation: walkerCelebrateLegL 2.6s ease-in-out infinite;
+}
+
+.walker--celebrate .walker-leg-r {
+    transform-origin: 22px 30px;
+    animation: walkerCelebrateLegR 2.6s ease-in-out infinite;
+}
+
+.walker--celebrate .walker-shadow {
+    transform-box: fill-box;
+    transform-origin: center center;
+    animation: walkerCelebrateShadow 2.6s cubic-bezier(0.32, 0.72, 0.35, 1) infinite;
+}
+
+.walker--celebrate .walker-sparkle {
+    transform-box: fill-box;
+    transform-origin: center center;
+}
+
+.walker--celebrate .walker-sparkle-1 {
+    animation: walkerSparkle 2.2s ease-in-out infinite 0s;
+}
+
+.walker--celebrate .walker-sparkle-2 {
+    animation: walkerSparkle 2.2s ease-in-out infinite 0.55s;
+}
+
+.walker--celebrate .walker-sparkle-3 {
+    animation: walkerSparkle 2.2s ease-in-out infinite 1.1s;
+}
+
+@keyframes walkerCelebrateBody {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+    12% { transform: translateY(1.2px) rotate(0deg) scale(1.07, 0.91); }
+    24% { transform: translateY(-8px) rotate(-6deg) scale(0.97, 1.06); }
+    38% { transform: translateY(0.8px) rotate(0deg) scale(1.06, 0.93); }
+    52% { transform: translateY(-9px) rotate(6deg) scale(0.97, 1.06); }
+    66% { transform: translateY(0) rotate(0deg) scale(1.04, 0.96); }
+    74% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+}
+
+@keyframes walkerCelebrateArmL {
+    0%, 10%, 74%, 100% { transform: rotate(98deg); }
+    24% { transform: rotate(128deg); }
+    38% { transform: rotate(86deg); }
+    52% { transform: rotate(130deg); }
+    66% { transform: rotate(96deg); }
+}
+
+@keyframes walkerCelebrateArmR {
+    0%, 10%, 74%, 100% { transform: rotate(-98deg); }
+    24% { transform: rotate(-128deg); }
+    38% { transform: rotate(-86deg); }
+    52% { transform: rotate(-130deg); }
+    66% { transform: rotate(-96deg); }
+}
+
+@keyframes walkerCelebrateLegL {
+    0%, 12%, 38%, 66%, 100% { transform: rotate(0deg); }
+    24%, 52% { transform: rotate(14deg); }
+}
+
+@keyframes walkerCelebrateLegR {
+    0%, 12%, 38%, 66%, 100% { transform: rotate(0deg); }
+    24%, 52% { transform: rotate(-14deg); }
+}
+
+@keyframes walkerCelebrateShadow {
+    0%, 74%, 100% { transform: scaleX(1); opacity: 0.24; }
+    12% { transform: scaleX(1.14); opacity: 0.32; }
+    24% { transform: scaleX(0.55); opacity: 0.12; }
+    38% { transform: scaleX(1.1); opacity: 0.28; }
+    52% { transform: scaleX(0.52); opacity: 0.11; }
+    66% { transform: scaleX(1.06); opacity: 0.26; }
+}
+
+@keyframes walkerSparkle {
+    0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.45; }
+    50% { transform: scale(1.22) rotate(22deg); opacity: 1; }
+}
+
 @media (max-width: 420px) {
     .walker-stage {
         width: 42px;
@@ -1633,6 +1823,14 @@ body.tower-theme > .app-shell-bar {
         width: 48px;
         height: 52px;
         bottom: -7px;
+    }
+    .tower-summit-walker {
+        width: 48px;
+    }
+    .walker-svg--summit {
+        width: 56px;
+        height: 62px;
+        bottom: -5px;
     }
 }
 
@@ -1917,16 +2115,16 @@ body.tower-theme > .app-shell-bar {
     filter: grayscale(1);
 }
 
-/* これまで クリアしたところ（4種あしあとスタンプ帳カード） */
+/* これまで クリアしたところ（4種あしあとスタンプ帳カード・折りたたみ対応） */
 .cleared-summary-card {
     background: #FFFFFF;
     border-radius: 24px;
     border: 2.5px solid #EAD5B0;
-    padding: 15px 18px 16px 18px;
+    padding: 12px 16px;
     box-shadow: 0 6px 0 rgba(223, 198, 160, 0.55);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 0;
 }
 
 .cleared-summary-head {
@@ -1935,6 +2133,83 @@ body.tower-theme > .app-shell-bar {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
+    cursor: pointer;
+    border-radius: 14px;
+    transition: background-color var(--dur-instant) ease;
+}
+
+.cleared-summary-toggle {
+    appearance: none;
+    background: transparent;
+    border: none;
+    padding: 4px 6px 4px 2px;
+    margin: -4px 0 -4px -2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    border-radius: 12px;
+}
+
+.cleared-summary-toggle:focus-visible {
+    outline: 3px solid rgba(2, 132, 199, 0.45);
+    outline-offset: 2px;
+}
+
+.cleared-summary-chevron {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: #FFF8E7;
+    border: 1.5px solid #EAD5B0;
+    color: #7C5826;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transform: rotate(180deg);
+    transition: transform var(--dur-transition) ease, background-color var(--dur-instant) ease;
+}
+
+.cleared-summary-card--collapsed .cleared-summary-chevron {
+    transform: rotate(0deg);
+}
+
+.cleared-summary-head:hover .cleared-summary-chevron,
+.cleared-summary-toggle:hover .cleared-summary-chevron {
+    background: #FEF08A;
+    border-color: #EAB308;
+    color: #451A03;
+}
+
+.cleared-summary-body {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition: grid-template-rows var(--dur-transition) ease, opacity var(--dur-transition) ease, visibility var(--dur-transition) ease;
+}
+
+.cleared-summary-card--collapsed .cleared-summary-body {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.cleared-summary-body-inner {
+    overflow: hidden;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+    transition: padding-top var(--dur-transition) ease;
+}
+
+.cleared-summary-card--collapsed .cleared-summary-body-inner {
+    padding-top: 0;
 }
 
 .cleared-summary-counts {
@@ -2162,11 +2437,21 @@ body.tower-theme > .app-shell-bar {
     .walker-body,
     .walker-arm-l,
     .walker-arm-r,
-    .walker-shadow {
+    .walker-leg-l,
+    .walker-leg-r,
+    .walker-shadow,
+    .walker-sparkle-1,
+    .walker-sparkle-2,
+    .walker-sparkle-3 {
         animation: none !important;
     }
     .keytop-row:hover .next-walker-badge .walker-stage {
         transform: none !important;
+    }
+    .cleared-summary-body,
+    .cleared-summary-body-inner,
+    .cleared-summary-chevron {
+        transition: none !important;
     }
 }
 

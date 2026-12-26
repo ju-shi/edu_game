@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ローマじ つなぎ｜キーボードへのみち 5F</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/common.css?v=3.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.4">
-    <script src="js/common.js?v=3.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=3.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
+    <link rel="stylesheet" href="css/progress.css?v=3.6">
+    <script src="js/common.js?v=3.6"></script>
+    <script src="js/progress_analytics.js?v=3.6"></script>
+    <script src="js/progress_ui.js?v=3.7"></script>
     <style>
         body {
             display: flex;
@@ -47,9 +50,10 @@
         .slot-vowel.filled { border-color: var(--success); color: var(--success); }
 
         .keyboard {
-            display: grid;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             gap: clamp(4px, 1vw, 6px);
-            justify-content: center;
             width: 100%;
             max-width: 540px;
             margin: 0 auto;
@@ -68,7 +72,7 @@
             width: calc((100% - 9 * clamp(3px, 1vw, 6px)) / 10);
             max-width: 45px;
             min-width: 26px;
-            height: clamp(40px, 11vw, 48px);
+            height: clamp(40px, 11vw, 45px);
             background: var(--surface);
             border-radius: 10px;
             display: flex;
@@ -278,7 +282,7 @@
         </div>
 
         <!-- リザルト画面 -->
-        <div id="result-screen" class="hidden game-card p-8 text-center">
+        <div id="result-screen" class="hidden game-card p-4 sm:p-8 text-center">
             <div class="tower-result-hero tower-result-hero--compact">
                 <div class="mascot-avatar mascot-avatar--sm">
                     <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
@@ -289,30 +293,27 @@
                 </div>
             </div>
             
-            <div class="grid grid-cols-3 gap-4 mb-8">
-                <div class="bg-blue-50 p-4 rounded-2xl">
-                    <p class="text-sm text-blue-500 font-bold mb-1">せいかくさ</p>
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div class="bg-blue-50 p-3 sm:p-4 rounded-2xl">
+                    <p class="text-sm text-blue-600 font-bold mb-1">せいかくさ</p>
                     <p class="text-3xl font-bold text-blue-700"><span id="final-accuracy">0</span>%</p>
                 </div>
-                <div class="bg-orange-50 p-4 rounded-2xl">
-                    <p class="text-sm text-orange-500 font-bold mb-1">といた かず</p>
+                <div class="bg-orange-50 p-3 sm:p-4 rounded-2xl">
+                    <p class="text-sm text-orange-600 font-bold mb-1">といた かず</p>
                     <p class="text-3xl font-bold text-orange-700"><span id="final-count">0</span>もん</p>
                 </div>
-                <div class="bg-green-50 p-4 rounded-2xl">
-                    <p class="text-sm text-green-500 font-bold mb-1">かかった じかん</p>
-                    <p class="text-3xl font-bold text-green-700"><span id="final-time">0</span>びょう</p>
-                </div>
             </div>
+            <p class="text-sm font-bold text-slate-600 mb-4">⏱ <span id="final-time">0</span>びょう ／ とくてん <span id="final-score">0</span></p>
 
-            <div class="text-7xl font-bold mb-4 text-orange-500" id="final-score">0</div>
-            <p class="text-2xl text-gray-700 mb-8" id="feedback-text">すばらしい！ がったい マスターだね！</p>
+            <p class="text-base font-extrabold text-slate-700 mb-3" id="feedback-text"></p>
             
-            <div id="result-stats" class="text-left max-w-md mx-auto mb-8 bg-gray-50 p-6 rounded-2xl border-2 border-blue-50">
+            <div id="result-stats" class="text-center max-w-md mx-auto mb-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
             </div>
+            <div id="progress-feedback-slot" class="mb-3" style="width: 100%;"></div>
 
-            <button onclick="location.reload()" class="btn-pop btn-pop-success" style="font-size: 20px; padding: 14px 45px;">
-                もういちど
-            </button>
+            <div class="result-sub-actions">
+                <button onclick="location.reload()" class="result-sub-btn">もういちど</button>
+            </div>
         </div>
     </div>
 
@@ -333,6 +334,8 @@
             currentStep: 0,
             questions: [],
             mistakes: {},
+            rowStats: {},
+            currentQuestionHadMiss: false,
             correctCount: 0,
             totalKeyStrokes: 0,
             correctKeyStrokes: 0,
@@ -539,6 +542,8 @@
             state.totalKeyStrokes = 0;
             state.correctKeyStrokes = 0;
             state.mistakes = {};
+            state.rowStats = {};
+            state.currentQuestionHadMiss = false;
 
             // 1. まず基本問題データを用意
             let baseQuestions = [...ROMAJI_DATA];
@@ -574,6 +579,7 @@
                 return;
             }
             const q = state.questions[state.currentIndex];
+            state.currentQuestionHadMiss = false;
             document.getElementById('target-kana').innerText = q.kana;
             
             const s1 = document.getElementById('slot-1');
@@ -689,6 +695,12 @@
         }
 
         function finishQuestion() {
+            const q = state.questions[state.currentIndex];
+            if (q && q.row) {
+                if (!state.rowStats[q.row]) state.rowStats[q.row] = { tested: 0, correct: 0, misses: 0 };
+                state.rowStats[q.row].tested++;
+                if (!state.currentQuestionHadMiss) state.rowStats[q.row].correct++;
+            }
             state.isTransitioning = true;
             state.score += (config.hint ? 100 : 150) + (state.combo * 10);
             state.combo++;
@@ -705,11 +717,16 @@
         function handleMiss(key) {
             AudioManager.play('ng');
             state.combo = 0;
+            state.currentQuestionHadMiss = true;
             updateUI();
             showFloatingText('おしい！ もういちど', 'var(--caution-ink)');
             MicroReward.shake(document.getElementById('slots-container'));
             
             const q = state.questions[state.currentIndex];
+            if (q && q.row) {
+                if (!state.rowStats[q.row]) state.rowStats[q.row] = { tested: 0, correct: 0, misses: 0 };
+                state.rowStats[q.row].misses++;
+            }
             const currentStepChar = q.romaji.length === 1 ? q.romaji[0] : q.romaji[state.currentStep];
             const missKey = q.kana + '(' + currentStepChar + ')';
             state.mistakes[missKey] = (state.mistakes[missKey] || 0) + 1;
@@ -752,23 +769,45 @@
             const missKeys = Object.keys(state.mistakes);
             
             if (missKeys.length > 0) {
-                stats.innerHTML = '<p class="font-bold text-slate-700 mb-3 text-lg">つぎに ためす もじ：</p>' + 
-                                 '<div class="flex flex-wrap">' +
-                                 missKeys.map(k => `<span class="inline-block bg-amber-50 px-4 py-2 rounded-full m-1 text-amber-800 font-bold border border-amber-200">${k}</span>`).join('') +
-                                 '</div><p class="mt-4 text-sm text-slate-500">あわてなくても だいじょうぶ！ じぶんの ペースで うとう！</p>';
-                document.getElementById('feedback-text').innerText = "よく がんばったね！ つぎは もっと できるよ！";
+                stats.innerHTML = '<p class="font-bold text-slate-700 mb-2 text-base">つぎに ためす もじ</p>' + 
+                                 '<div class="flex flex-wrap justify-center">' +
+                                 missKeys.map(k => `<span class="inline-block bg-amber-50 px-3 py-1.5 rounded-full m-1 text-amber-800 font-bold border border-amber-200">${k}</span>`).join('') +
+                                 '</div>';
+                document.getElementById('feedback-text').innerText = "よく がんばったね！";
                 AudioManager.play('clear');
             } else {
-                stats.innerHTML = '<div class="text-center"><p class="text-2xl font-bold mb-2" style="color: var(--success);">パーフェクト！</p><p class="text-slate-600">ミスなしで クリア！ すばらしい しゅうちゅうりょくだね！</p></div>';
-                document.getElementById('feedback-text').innerText = "きみは ローマじの てんさいだ！";
+                stats.innerHTML = '<p class="text-lg font-extrabold" style="color: var(--success);">👑 ミスなし クリア！</p>';
+                document.getElementById('feedback-text').innerText = "";
                 AudioManager.play('perfect');
             }
             const isAllChars = (config.selectedRows.length === 10 && config.count === 'all') || state.correctCount >= ROMAJI_DATA.length;
             const isPerfect = missKeys.length === 0 && state.correctCount > 0;
-            const progressInfo = ProgressManager.markCleared('roman0', {
+            const missCount = Object.values(state.mistakes).reduce((a, b) => a + b, 0);
+            const firstTryTotal = Object.values(state.rowStats).reduce((s, r) => s + (r.correct || 0), 0);
+            const recRes = ProgressManager.recordSession('roman0', {
+                totalQuestions: state.questions.length,
+                clearCount: state.correctCount,
+                firstTryCorrect: firstTryTotal,
+                accuracy,
+                score: state.score,
+                missCount,
+                durationSec: Math.max(1, timeTaken),
+                settings: {
+                    mode: config.mode,
+                    hint: config.hint,
+                    questionCount: state.questions.length,
+                    selectedRows: [...config.selectedRows]
+                },
+                itemsTested: state.questions.map(q => q.kana),
+                itemMistakes: { ...state.mistakes },
+                rowStats: state.rowStats,
                 allChars: isAllChars,
                 perfect: isPerfect
             });
+            const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared('roman0', { allChars: isAllChars, perfect: isPerfect });
+            if (window.ProgressUI && recRes) {
+                ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
+            }
             CelebrationManager.celebrate(progressInfo, { isPerfect });
             AppShell.mountResultNav('#result-screen', 'roman0');
         }
