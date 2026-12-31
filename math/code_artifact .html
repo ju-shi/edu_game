@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>おそろいグループ発見隊 〜かけ算のひみつ〜</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for playful sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: M PLUS Rounded 1c for kid-friendly readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #FFFBF0;
+            color: #334155;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        @keyframes warpCompress {
+            0% { transform: scaleX(1) scaleY(1); opacity: 1; filter: brightness(1); }
+            50% { transform: scaleX(0.15) scaleY(1.3); opacity: 0.8; filter: brightness(1.5); }
+            100% { transform: scaleX(0) scaleY(0.5); opacity: 0; }
+        }
+        .animate-warp-out {
+            animation: warpCompress 0.45s ease-in forwards;
+        }
+
+        @keyframes warpAppear {
+            0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
+            60% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-warp-in {
+            animation: warpAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.5s ease-in-out infinite;
+        }
+
+        /* Plate styling */
+        .plate-shadow {
+            box-shadow: 0 6px 0 #E2E8F0, 0 8px 15px rgba(0,0,0,0.06);
+        }
+        .plate-error {
+            box-shadow: 0 6px 0 #FDA4AF, 0 0 0 4px #F43F5E;
+        }
+        .plate-success {
+            box-shadow: 0 6px 0 #86EFAC, 0 0 0 4px #22C55E;
+        }
+
+        /* 3D-ish tactile buttons */
+        .btn-3d {
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+        }
+
+        /* Array Grid Rotation */
+        .array-stage {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b-4 border-amber-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-2xl bg-amber-400 flex items-center justify-center text-2xl shadow-sm">
+                    🍡
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-amber-900 leading-tight">おそろいグループ発見隊</h1>
+                    <p class="text-[11px] sm:text-xs font-bold text-amber-600">かけ算のひみつを たいけんしよう！</p>
+                </div>
+            </div>
+            <!-- Sound Toggle -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition">
+                <span id="soundIcon">🔊</span>
+                <span id="soundText" class="hidden sm:inline">おと ON</span>
+            </button>
+        </div>
+
+        <!-- Step Tabs -->
+        <nav class="max-w-4xl mx-auto px-2 pb-2 grid grid-cols-3 gap-2">
+            <button onclick="switchStep(1)" id="tab-1" class="step-tab py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition">
+                <span class="text-base sm:text-lg">🍽️</span>
+                <span>① おそろい</span>
+            </button>
+            <button onclick="switchStep(2)" id="tab-2" class="step-tab py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition">
+                <span class="text-base sm:text-lg">🪄</span>
+                <span>② かずとしきへんしん</span>
+            </button>
+            <button onclick="switchStep(3)" id="tab-3" class="step-tab py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition">
+                <span class="text-base sm:text-lg">🧱</span>
+                <span>③ 九九ビルダー</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+
+        <!-- ========================================== -->
+        <!-- STEP 1: おそろいセット (体感・操作)        -->
+        <!-- ========================================== -->
+        <section id="step-1" class="step-section flex flex-col gap-4">
+            <!-- Mission Banner -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-sky-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="inline-flex items-center gap-1 bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-1 rounded-full">
+                        ステップ① たいかん・そうさ
+                    </span>
+                    <button onclick="nextMission()" class="text-xs sm:text-sm font-bold text-sky-600 hover:text-sky-800 bg-sky-50 hover:bg-sky-100 px-3 py-1.5 rounded-xl border border-sky-200 transition">
+                        🔄 つぎのもんだい
+                    </button>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="missionEmoji" class="text-4xl sm:text-5xl animate-float">🍡</div>
+                    <div>
+                        <h2 id="missionText" class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                            3まいの おさらに、だんごを <span class="text-sky-600 underline decoration-4 decoration-sky-300">4こずつ</span> のせよう！
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold mt-1">
+                            おさらを タップすると ふえるよ！のったものを タップすると へるよ。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Plates Area -->
+            <div id="platesContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-4 my-1">
+                <!-- Plates rendered dynamically -->
+            </div>
+
+            <!-- Feedback Message Box (No alert!) -->
+            <div id="step1Feedback" class="hidden rounded-3xl p-4 border-4 text-center font-extrabold transition-all">
+                <!-- Dynamic feedback -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+                <button onclick="clearPlates()" class="btn-3d px-5 py-3.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-sm sm:text-base shadow-[0_4px_0_#CBD5E1]">
+                    やりなおす
+                </button>
+                <button onclick="checkStep1()" class="btn-3d px-8 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#059669]">
+                    ✨ できた！たしかめる
+                </button>
+                <button id="goToStep2Btn" onclick="sendToStep2()" class="hidden btn-3d px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#D97706] animate-pop">
+                    🪄 かずと しきに へんしん！
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- STEP 2: かずとしきへんしん (体験と言葉・式) -->
+        <!-- ========================================== -->
+        <section id="step-2" class="step-section hidden flex-col gap-4">
+            <!-- Header & Controls -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-amber-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-1 rounded-full">
+                        ステップ② え から すうじ・しき へ
+                    </span>
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+                        ちがう かずでも ためしてみよう！
+                    </div>
+                </div>
+
+                <!-- Parameter Selectors -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- 1つ分の数 (Blue) -->
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-sky-600">１つ分の かず（１さら）</div>
+                            <div class="text-lg font-extrabold text-sky-900">
+                                <span id="s2PerPlateDisp" class="text-2xl">4</span> こずつ
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeStep2Param('per', -1)" class="btn-3d w-11 h-11 rounded-xl bg-white border-2 border-sky-300 text-sky-700 font-extrabold text-xl shadow-[0_3px_0_#7DD3FC]">−</button>
+                            <button onclick="changeStep2Param('per', 1)" class="btn-3d w-11 h-11 rounded-xl bg-sky-500 text-white font-extrabold text-xl shadow-[0_3px_0_#0284C7]">＋</button>
+                        </div>
+                    </div>
+
+                    <!-- いくつ分 (Orange) -->
+                    <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-orange-600">いくつ分（おさらの かず）</div>
+                            <div class="text-lg font-extrabold text-orange-900">
+                                <span id="s2GroupsDisp" class="text-2xl">3</span> まい
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeStep2Param('groups', -1)" class="btn-3d w-11 h-11 rounded-xl bg-white border-2 border-orange-300 text-orange-700 font-extrabold text-xl shadow-[0_3px_0_#FDBA74]">−</button>
+                            <button onclick="changeStep2Param('groups', 1)" class="btn-3d w-11 h-11 rounded-xl bg-orange-500 text-white font-extrabold text-xl shadow-[0_3px_0_#EA580C]">＋</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-Stage Progress Indicator -->
+            <div class="bg-white rounded-3xl p-4 sm:p-6 border-4 border-indigo-200 shadow-sm flex flex-col gap-5">
+                <!-- Stage Pills -->
+                <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+                    <button onclick="setS2SubStage(1)" id="s2-pill-1" class="py-2 px-1 rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition">
+                        1. すうじにかえる
+                    </button>
+                    <button onclick="setS2SubStage(2)" id="s2-pill-2" class="py-2 px-1 rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition">
+                        2. おさらをかぞえる
+                    </button>
+                    <button onclick="setS2SubStage(3)" id="s2-pill-3" class="py-2 px-1 rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition">
+                        3. だんごのかずは？
+                    </button>
+                    <button onclick="setS2SubStage(4)" id="s2-pill-4" class="py-2 px-1 rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition">
+                        4. かけざんのしき
+                    </button>
+                </div>
+
+                <!-- Stage Guide Banner -->
+                <div id="s2GuideBanner" class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 text-center">
+                    <p id="s2GuideText" class="text-sm sm:text-base font-extrabold text-indigo-900">
+                        おさらの えを 1つずつ すうじに かえてみよう！
+                    </p>
+                </div>
+
+                <!-- Unified In-Place Transformation Stage (同じ場所で表現が切り替わるステージ) -->
+                <div id="s2TransformStage" class="bg-amber-50/70 rounded-3xl p-5 sm:p-6 border-4 border-amber-200 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300">
+                    <!-- Dynamic Stage Title Badge -->
+                    <div id="s2StageBadge" class="text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-amber-200 text-amber-800 mb-4 shadow-sm">
+                        いまの すがた：え → すうじ
+                    </div>
+                    <!-- Main Content Area (Swapped in-place per stage) -->
+                    <div id="s2StageContent" class="w-full flex flex-col items-center justify-center">
+                        <!-- Rendered dynamically according to s2SubStage -->
+                    </div>
+                </div>
+
+                <!-- Interactive Step Action Controls -->
+                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1">
+                    <button id="s2BackBtn" onclick="handleS2BackAction()" class="btn-3d px-4 py-3.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs sm:text-sm shadow-[0_4px_0_#CBD5E1]">
+                        ◀ まえに もどす
+                    </button>
+                    <button id="s2MainActionBtn" onclick="handleS2MainAction()" class="btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#0284C7]">
+                        🔢 すうじに かえる（1つずつ）
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- STEP 3: 九九ビルダー (抽象化・構造化)      -->
+        <!-- ========================================== -->
+        <section id="step-3" class="step-section hidden flex-col gap-4">
+            <!-- Header & Dan Selector -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-emerald-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full">
+                        ステップ③ きまりを みつけよう
+                    </span>
+                    <span class="text-xs font-bold text-slate-500">1れつ ふえると いくつ ふえるかな？</span>
+                </div>
+
+                <!-- Choose the Dan (Row height / 1つ分) -->
+                <div class="mb-2 text-xs sm:text-sm font-extrabold text-slate-600">
+                    なんの だん（たての かず）を つくる？
+                </div>
+                <div id="danButtons" class="grid grid-cols-9 gap-1.5 sm:gap-2">
+                    <!-- 1 to 9 buttons rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Main Array Builder Stage -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                <!-- Left/Top: Array Grid Visual -->
+                <div class="md:col-span-7 bg-white rounded-3xl p-4 sm:p-5 border-4 border-slate-100 shadow-sm flex flex-col items-center justify-between min-h-[290px]">
+                    <div class="w-full flex items-center justify-between mb-2">
+                        <span id="s3OrientationBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-sky-100 text-sky-700">
+                            たて 3 × よこ 4
+                        </span>
+                        <button onclick="rotateArray()" class="btn-3d flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-500 hover:bg-violet-600 text-white font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#6D28D9]">
+                            🔄 くるっと 90ど かいてん
+                        </button>
+                    </div>
+
+                    <!-- Rotatable Array Container -->
+                    <div class="flex-1 w-full flex items-center justify-center py-4 overflow-hidden">
+                        <div id="arrayStage" class="array-stage inline-flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200">
+                            <div id="arrayGrid" class="flex gap-1.5 sm:gap-2">
+                                <!-- Columns rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column Controls -->
+                    <div class="w-full flex items-center justify-center gap-3 pt-2 border-t-2 border-slate-100">
+                        <button onclick="changeArrayCols(-1)" id="s3SubColBtn" class="btn-3d flex-1 max-w-[180px] py-3 px-3 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-sm sm:text-base shadow-[0_4px_0_#FDA4AF]">
+                            − 1れつ へらす
+                        </button>
+                        <button onclick="changeArrayCols(1)" id="s3AddColBtn" class="btn-3d flex-1 max-w-[180px] py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm sm:text-base shadow-[0_4px_0_#059669]">
+                            ＋ 1れつ ふやす
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right/Bottom: Equation & Discovery Panel -->
+                <div class="md:col-span-5 flex flex-col gap-3">
+                    <!-- Current Formula Card -->
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-amber-200 shadow-sm text-center">
+                        <div class="text-xs font-extrabold text-amber-600 mb-1">いまの ブロックの かず</div>
+                        <div class="flex items-center justify-center gap-2 text-3xl sm:text-4xl font-extrabold my-2">
+                            <span id="s3FormulaA" class="text-sky-600">3</span>
+                            <span class="text-slate-400">×</span>
+                            <span id="s3FormulaB" class="text-orange-500">4</span>
+                            <span class="text-slate-400">＝</span>
+                            <span id="s3FormulaAns" class="text-emerald-600 text-4xl sm:text-5xl">12</span>
+                        </div>
+                        <div id="s3KukuReading" class="inline-block bg-amber-50 text-amber-900 font-extrabold text-sm sm:text-base px-4 py-1.5 rounded-xl border border-amber-200">
+                            さん し じゅうに
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Discovery Callout -->
+                    <div id="s3DiscoveryCard" class="flex-1 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-4 sm:p-5 border-4 border-emerald-200 flex flex-col justify-center">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-2xl">💡</span>
+                            <span class="font-extrabold text-emerald-800 text-sm sm:text-base">はっけんメモ</span>
+                        </div>
+                        <p id="s3DiscoveryText" class="text-sm sm:text-base font-bold text-slate-700 leading-relaxed">
+                            「＋ 1れつ ふやす」を おすと、ブロックが いくつ ふえるか みてみよう！
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer / Reflection Prompt -->
+    <footer class="max-w-4xl w-full mx-auto px-4 pb-6 pt-2 text-center">
+        <div class="bg-amber-100/70 rounded-2xl px-4 py-2.5 inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900">
+            <span>💬</span>
+            <span id="reflectionTip">おうちの人や ともだちに「どんな おそろいを みつけたか」おしえてあげよう！</span>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // AUDIO ENGINE (Tone.js)
+        // ==========================================
+        let soundEnabled = true;
+        let synth = null;
+        let polySynth = null;
+
+        function initAudio() {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.2 }
+                    }).toDestination();
+                    synth.volume.value = -8;
+                }
+                if (!polySynth) {
+                    polySynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.02, decay: 0.2, sustain: 0.2, release: 0.5 }
+                    }).toDestination();
+                    polySynth.volume.value = -10;
+                }
+            } catch (e) {
+                console.warn('Audio init skipped:', e);
+            }
+        }
+
+        function playPop(pitch = 'C5') {
+            if (!soundEnabled) return;
+            initAudio();
+            if (synth) synth.triggerAttackRelease(pitch, '16n');
+        }
+
+        function playRemove() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (synth) synth.triggerAttackRelease('G4', '16n');
+        }
+
+        function playError() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (synth) {
+                const now = Tone.now();
+                synth.triggerAttackRelease('E3', '16n', now);
+                synth.triggerAttackRelease('Eb3', '8n', now + 0.12);
+            }
+        }
+
+        function playSuccess() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (polySynth) {
+                const now = Tone.now();
+                polySynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                polySynth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '4n', now + 0.16);
+            }
+        }
+
+        function playWarpSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (synth) {
+                const now = Tone.now();
+                const notes = ['C4', 'E4', 'G4', 'C5', 'E5', 'G5'];
+                notes.forEach((n, i) => {
+                    synth.triggerAttackRelease(n, '32n', now + i * 0.05);
+                });
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundText').textContent = soundEnabled ? 'おと ON' : 'おと OFF';
+            if (soundEnabled) playPop('E5');
+        }
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
+        let currentStep = 1;
+
+        const reflectionTips = {
+            1: 'おさらの かずが そろっていると、ぜんぶで いくつあるか かぞえやすいね！',
+            2: '「なにが（１つ分）」「いくつある（いくつ分）」の じゅんばんで しきに かくよ！',
+            3: '1れつ ふえると いくつ ふえるかな？ 90ど まわしても かずは おなじかな？'
+        };
+
+        function switchStep(step) {
+            currentStep = step;
+            document.querySelectorAll('.step-section').forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('flex');
+            });
+            const target = document.getElementById(`step-${step}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('flex');
+            }
+
+            // Update tab styles
+            const activeColors = {
+                1: 'bg-sky-500 text-white border-sky-600 shadow-sm',
+                2: 'bg-amber-500 text-white border-amber-600 shadow-sm',
+                3: 'bg-emerald-500 text-white border-emerald-600 shadow-sm'
+            };
+            for (let i = 1; i <= 3; i++) {
+                const tab = document.getElementById(`tab-${i}`);
+                if (!tab) continue;
+                if (i === step) {
+                    tab.className = `step-tab py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition ${activeColors[i]}`;
+                } else {
+                    tab.className = 'step-tab py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 border-2 transition bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
+                }
+            }
+
+            document.getElementById('reflectionTip').textContent = reflectionTips[step];
+
+            if (step === 1) renderPlates();
+            if (step === 2) renderStep2();
+            if (step === 3) renderStep3();
+        }
+
+        // ==========================================
+        // STEP 1: おそろいセット (同数ペアを除外)
+        // ==========================================
+        const missions = [
+            { groups: 3, perGroup: 4, emoji: '🍡', name: 'だんご' },
+            { groups: 4, perGroup: 2, emoji: '🍓', name: 'いちご' },
+            { groups: 2, perGroup: 5, emoji: '🍪', name: 'クッキー' },
+            { groups: 5, perGroup: 2, emoji: '🍊', name: 'みかん' },
+            { groups: 4, perGroup: 3, emoji: '🧁', name: 'カップケーキ' },
+            { groups: 3, perGroup: 5, emoji: '🍬', name: 'あめ' }
+        ];
+
+        let currentMissionIdx = 0;
+        let plateCounts = [];
+
+        function loadMission(idx) {
+            currentMissionIdx = idx % missions.length;
+            const m = missions[currentMissionIdx];
+            plateCounts = new Array(m.groups).fill(0);
+
+            document.getElementById('missionEmoji').textContent = m.emoji;
+            document.getElementById('missionText').innerHTML =
+                `${m.groups}まいの おさらに、${m.name}を <span class="text-sky-600 underline decoration-4 decoration-sky-300">${m.perGroup}こずつ</span> のせよう！`;
+
+            const fb = document.getElementById('step1Feedback');
+            fb.classList.add('hidden');
+            document.getElementById('goToStep2Btn').classList.add('hidden');
+
+            renderPlates();
+        }
+
+        function nextMission() {
+            playPop('D5');
+            loadMission(currentMissionIdx + 1);
+        }
+
+        function clearPlates() {
+            playRemove();
+            const m = missions[currentMissionIdx];
+            plateCounts = new Array(m.groups).fill(0);
+            document.getElementById('step1Feedback').classList.add('hidden');
+            document.getElementById('goToStep2Btn').classList.add('hidden');
+            renderPlates();
+        }
+
+        function addItem(plateIdx) {
+            if (plateCounts[plateIdx] >= 9) {
+                playError();
+                return;
+            }
+            plateCounts[plateIdx]++;
+            const pitches = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6', 'D6'];
+            playPop(pitches[(plateCounts[plateIdx] - 1) % pitches.length]);
+            document.getElementById('step1Feedback').classList.add('hidden');
+            document.getElementById('goToStep2Btn').classList.add('hidden');
+            renderPlates();
+        }
+
+        function removeItem(e, plateIdx) {
+            e.stopPropagation();
+            if (plateCounts[plateIdx] <= 0) return;
+            plateCounts[plateIdx]--;
+            playRemove();
+            document.getElementById('step1Feedback').classList.add('hidden');
+            document.getElementById('goToStep2Btn').classList.add('hidden');
+            renderPlates();
+        }
+
+        function renderPlates(statusList = null) {
+            const m = missions[currentMissionIdx];
+            const container = document.getElementById('platesContainer');
+            container.innerHTML = '';
+
+            // Adjust grid columns nicely for 2..5 plates
+            container.className = m.groups === 2
+                ? 'grid grid-cols-2 gap-4 my-1 max-w-xl mx-auto w-full'
+                : 'grid grid-cols-2 sm:grid-cols-3 gap-4 my-1';
+
+            plateCounts.forEach((count, idx) => {
+                const plate = document.createElement('div');
+                let statusClass = 'plate-shadow border-slate-200';
+                if (statusList) {
+                    if (statusList[idx] === 'ok') {
+                        statusClass = 'plate-success border-emerald-400';
+                    } else {
+                        statusClass = 'plate-error border-rose-400 animate-shake';
+                    }
+                }
+
+                plate.className = `bg-white rounded-3xl p-4 border-4 ${statusClass} flex flex-col items-center justify-between min-h-[165px] cursor-pointer transition hover:border-sky-300 relative`;
+                plate.onclick = () => addItem(idx);
+
+                // Plate header
+                const topRow = document.createElement('div');
+                topRow.className = 'w-full flex items-center justify-between text-xs font-extrabold';
+                topRow.innerHTML = `
+                    <span class="text-slate-400">おさら ${idx + 1}</span>
+                    <span class="px-2.5 py-0.5 rounded-full ${count === m.perGroup ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-600'}">${count}こ</span>
+                `;
+                plate.appendChild(topRow);
+
+                // Inner dish circle
+                const dish = document.createElement('div');
+                dish.className = 'w-full flex-1 my-2 rounded-2xl bg-amber-50/80 border-2 border-dashed border-amber-200 p-2 flex flex-wrap items-center justify-center gap-1.5 min-h-[86px]';
+
+                if (count === 0) {
+                    dish.innerHTML = `<span class="text-xs font-bold text-amber-400">＋ タップでのせる</span>`;
+                } else {
+                    for (let i = 0; i < count; i++) {
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'text-2xl sm:text-3xl leading-none hover:scale-125 active:scale-90 transition animate-pop';
+                        item.textContent = m.emoji;
+                        item.title = 'タップでへらす';
+                        item.onclick = (e) => removeItem(e, idx);
+                        dish.appendChild(item);
+                    }
+                }
+                plate.appendChild(dish);
+
+                // Quick +1 button hint
+                const hint = document.createElement('div');
+                hint.className = 'text-[11px] font-bold text-sky-600';
+                hint.textContent = '＋ 1こ のせる';
+                plate.appendChild(hint);
+
+                container.appendChild(plate);
+            });
+        }
+
+        function checkStep1() {
+            const m = missions[currentMissionIdx];
+            const statusList = plateCounts.map(c => (c === m.perGroup ? 'ok' : 'ng'));
+            const allMatchTarget = statusList.every(s => s === 'ok');
+            const allEqualEachOther = plateCounts.every(c => c === plateCounts[0]) && plateCounts[0] > 0;
+
+            renderPlates(statusList);
+
+            const fb = document.getElementById('step1Feedback');
+            fb.classList.remove('hidden');
+
+            if (allMatchTarget) {
+                playSuccess();
+                fb.className = 'rounded-3xl p-4 border-4 border-emerald-300 bg-emerald-50 text-emerald-900 text-center font-extrabold animate-pop';
+                fb.innerHTML = `
+                    <div class="text-lg sm:text-xl mb-1">🎉 だいせいこう！ぴったり おそろいだね！</div>
+                    <div class="text-xs sm:text-sm text-emerald-700">
+                        「${m.perGroup}こずつ」が「${m.groups}まい」そろったよ！つぎの ステップで しきに へんしんさせよう！
+                    </div>
+                `;
+                document.getElementById('goToStep2Btn').classList.remove('hidden');
+            } else if (allEqualEachOther) {
+                playError();
+                fb.className = 'rounded-3xl p-4 border-4 border-amber-300 bg-amber-50 text-amber-900 text-center font-extrabold animate-shake';
+                fb.innerHTML = `
+                    <div class="text-base sm:text-lg">おさらの かずは おそろいだけど、いまは <span class="text-amber-600">${plateCounts[0]}こずつ</span> になっているよ！</div>
+                    <div class="text-xs sm:text-sm text-amber-700 mt-1">もんだいは「<span class="underline">${m.perGroup}こずつ</span>」だよ。なおしてみよう！</div>
+                `;
+            } else {
+                playError();
+                fb.className = 'rounded-3xl p-4 border-4 border-rose-300 bg-rose-50 text-rose-900 text-center font-extrabold animate-shake';
+                fb.innerHTML = `
+                    <div class="text-base sm:text-lg">おっと！あかく なった おさらの かずが そろっていないよ！</div>
+                    <div class="text-xs sm:text-sm text-rose-700 mt-1">すべてのおさらを <span class="underline">${m.perGroup}こずつ</span> の「おそろい」にしよう！</div>
+                `;
+            }
+        }
+
+        function sendToStep2() {
+            const m = missions[currentMissionIdx];
+            s2PerPlate = m.perGroup;
+            s2Groups = m.groups;
+            s2Emoji = m.emoji;
+            s2ItemName = m.name;
+            playWarpSound();
+            switchStep(2);
+            setS2SubStage(1);
+        }
+
+        // ==========================================
+        // STEP 2: かずとしきへんしん (1つずつ操作する段階プロセス)
+        // ==========================================
+        let s2PerPlate = 4;
+        let s2Groups = 3;
+        let s2Emoji = '🍡';
+        let s2ItemName = 'だんご';
+        let s2SubStage = 1;        // 1:1つずつ数字に変える, 2:おさらを1まいずつ数える, 3:だんごの数は？(たし算), 4:かけざんの式
+        let s2ConvertedCount = 0;  // 数字に変わったお皿の枚数 (0 .. s2Groups)
+        let s2CountedPlates = 0;   // 数え終わったお皿の枚数 (0 .. s2Groups)
+        let s2MultStep = 0;        // 段階4の進捗: 0:ことばのみ, 1:1つ分(4), 2:×いくつ分(×3), 3:＝ぜんぶ(＝12)
+
+        function changeStep2Param(type, delta) {
+            if (type === 'per') {
+                const next = s2PerPlate + delta;
+                if (next < 2 || next > 9) { playError(); return; }
+                s2PerPlate = next;
+            } else {
+                const next = s2Groups + delta;
+                if (next < 2 || next > 7) { playError(); return; }
+                s2Groups = next;
+            }
+            playPop('E5');
+            setS2SubStage(1);
+        }
+
+        function setS2SubStage(stage) {
+            s2SubStage = stage;
+            if (stage === 1) {
+                s2ConvertedCount = 0;
+                s2CountedPlates = 0;
+                s2MultStep = 0;
+            } else if (stage === 2) {
+                s2ConvertedCount = s2Groups;
+                s2CountedPlates = 0;
+                s2MultStep = 0;
+            } else if (stage === 3) {
+                s2ConvertedCount = s2Groups;
+                s2CountedPlates = s2Groups;
+                s2MultStep = 0;
+            } else if (stage === 4) {
+                s2ConvertedCount = s2Groups;
+                s2CountedPlates = s2Groups;
+                s2MultStep = 0;
+                playPop('G5');
+            }
+            renderStep2();
+        }
+
+        // 1つずつ数字に変える（ボタンまたは未変換のお皿タップ）
+        function convertNextPlateToNumber(targetIdx = null) {
+            if (s2SubStage !== 1 || s2ConvertedCount >= s2Groups) return;
+            // お皿直接タップ時も左から順に1つずつ変えて流れを揃える
+            s2ConvertedCount++;
+            const pitches = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5'];
+            playPop(pitches[(s2ConvertedCount - 1) % pitches.length]);
+            renderStep2();
+        }
+
+        // おさらを1まいずつカウントアップ（ボタンまたは次のお皿タップ）
+        function countNextPlate() {
+            if (s2SubStage !== 2 || s2CountedPlates >= s2Groups) return;
+            s2CountedPlates++;
+            const pitches = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5'];
+            playPop(pitches[(s2CountedPlates - 1) % pitches.length]);
+            renderStep2();
+        }
+
+        // 段階4：ことば → 1つ分 → ×いくつ分 → ＝ぜんぶ と1つずつ式を組み立てる
+        function advanceStep2Mult() {
+            if (s2SubStage !== 4 || s2MultStep >= 3) return;
+            s2MultStep++;
+            if (s2MultStep === 1) {
+                playPop('C5');
+            } else if (s2MultStep === 2) {
+                playPop('E5');
+            } else if (s2MultStep === 3) {
+                playSuccess();
+            }
+            renderStep2();
+        }
+
+        // メインアクションボタンの進行制御
+        function handleS2MainAction() {
+            if (s2SubStage === 1) {
+                if (s2ConvertedCount < s2Groups) {
+                    convertNextPlateToNumber();
+                } else {
+                    playPop('G5');
+                    setS2SubStage(2);
+                }
+            } else if (s2SubStage === 2) {
+                if (s2CountedPlates < s2Groups) {
+                    countNextPlate();
+                } else {
+                    playPop('G5');
+                    setS2SubStage(3);
+                }
+            } else if (s2SubStage === 3) {
+                setS2SubStage(4);
+            } else {
+                if (s2MultStep < 3) {
+                    advanceStep2Mult();
+                } else {
+                    playPop('D5');
+                    setS2SubStage(1);
+                }
+            }
+        }
+
+        // 「まえに もどす」ボタンの制御（同じ場所で行き来して同一性を確認する）
+        function handleS2BackAction() {
+            playRemove();
+            if (s2SubStage === 4) {
+                if (s2MultStep > 0) {
+                    s2MultStep--;
+                    renderStep2();
+                } else {
+                    setS2SubStage(3);
+                }
+            } else if (s2SubStage === 3) {
+                s2SubStage = 2;
+                s2ConvertedCount = s2Groups;
+                s2CountedPlates = s2Groups;
+                renderStep2();
+            } else if (s2SubStage === 2) {
+                if (s2CountedPlates > 0) {
+                    s2CountedPlates--;
+                    renderStep2();
+                } else {
+                    s2SubStage = 1;
+                    s2ConvertedCount = s2Groups;
+                    renderStep2();
+                }
+            } else if (s2SubStage === 1) {
+                if (s2ConvertedCount > 0) {
+                    s2ConvertedCount--;
+                    renderStep2();
+                }
+            }
+        }
+
+        function renderStep2() {
+            document.getElementById('s2PerPlateDisp').textContent = s2PerPlate;
+            document.getElementById('s2GroupsDisp').textContent = s2Groups;
+            const total = s2PerPlate * s2Groups;
+
+            // 1. 段階ピル（タブ）の見た目更新
+            for (let i = 1; i <= 4; i++) {
+                const pill = document.getElementById(`s2-pill-${i}`);
+                if (!pill) continue;
+                if (i === s2SubStage) {
+                    pill.className = 'py-2 px-1 rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition bg-indigo-600 text-white border-indigo-700 shadow-sm scale-[1.03]';
+                } else if (i < s2SubStage) {
+                    pill.className = 'py-2 px-1 rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition bg-indigo-100 text-indigo-800 border-indigo-300';
+                } else {
+                    pill.className = 'py-2 px-1 rounded-xl font-extrabold text-[11px] sm:text-xs border-2 text-center transition bg-slate-50 text-slate-400 border-slate-200';
+                }
+            }
+
+            // 2. ガイド文とステージ枠の更新
+            const guideEl = document.getElementById('s2GuideText');
+            const stageBox = document.getElementById('s2TransformStage');
+            const stageBadge = document.getElementById('s2StageBadge');
+            const stageContent = document.getElementById('s2StageContent');
+            stageContent.innerHTML = '';
+
+            if (s2SubStage === 1) {
+                stageBox.className = 'bg-amber-50/70 rounded-3xl p-5 sm:p-6 border-4 border-amber-200 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300';
+                stageBadge.className = 'text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-sky-200 text-sky-700 mb-4 shadow-sm';
+                stageBadge.textContent = 'いまの すがた：え → すうじ';
+
+                if (s2ConvertedCount === 0) {
+                    guideEl.textContent = `【1. すうじにかえる】 1さらの ${s2ItemName}（${s2PerPlate}こ）を、ボタンで 1つずつ すうじに かえよう！`;
+                } else if (s2ConvertedCount < s2Groups) {
+                    guideEl.textContent = `【1. すうじにかえる】 ${s2ConvertedCount}さらめ が「${s2PerPlate}」に かわったよ！ のこりも すうじに かえよう！`;
+                } else {
+                    guideEl.textContent = `✨ ぜんぶ「${s2PerPlate}」の すうじに かわったね！ つぎは おさらの かずを かぞえよう！`;
+                }
+            } else if (s2SubStage === 2) {
+                stageBox.className = 'bg-orange-50/60 rounded-3xl p-5 sm:p-6 border-4 border-orange-200 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300';
+                stageBadge.className = 'text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-orange-300 text-orange-700 mb-4 shadow-sm';
+                stageBadge.textContent = 'いまの すがた：おさらを かぞえる';
+
+                if (s2CountedPlates === 0) {
+                    guideEl.textContent = `【2. おさらをかぞえる】「${s2PerPlate}」が なんまい あるかな？ ボタンで 1まいずつ かぞえよう！`;
+                } else if (s2CountedPlates < s2Groups) {
+                    guideEl.textContent = `【2. おさらをかぞえる】 いま ${s2CountedPlates}まい かぞえたよ！ つぎの おさらも かぞえよう！`;
+                } else {
+                    guideEl.textContent = `✨ おさらは ぜんぶで ${s2Groups}まい（${s2Groups}つ）だね！ つぎは ${s2ItemName}の かずを しらべよう！`;
+                }
+            } else if (s2SubStage === 3) {
+                stageBox.className = 'bg-sky-50/80 rounded-3xl p-5 sm:p-6 border-4 border-sky-300 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300';
+                stageBadge.className = 'text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-sky-300 text-sky-800 mb-4 shadow-sm';
+                stageBadge.textContent = `いまの すがた：${s2ItemName}の かず（たしざん）`;
+                guideEl.textContent = `【3. ${s2ItemName}のかずは？】 さっきの「${s2PerPlate}」が ${s2Groups}まい ならんでいるから、たしざんに かわったよ！`;
+            } else {
+                stageBox.className = 'bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-5 sm:p-6 border-4 border-emerald-300 min-h-[240px] sm:min-h-[260px] flex flex-col items-center justify-center relative transition-all duration-300';
+                stageBadge.className = 'text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full bg-white border-2 border-emerald-300 text-emerald-800 mb-4 shadow-sm';
+                if (s2MultStep === 0) {
+                    stageBadge.textContent = 'いまの すがた：ことばで まとめる';
+                    guideEl.textContent = `【4. かけざんのしき】 まずは ことばで まとめてみよう！「${s2PerPlate}が ${s2Groups}つ あるので、${total}」だね！`;
+                } else if (s2MultStep === 1) {
+                    stageBadge.textContent = 'いまの すがた：かけざんのしき（1つめのかず）';
+                    guideEl.textContent = `【4. かけざんのしき】 さいしょに「1さらのかず（${s2PerPlate}）」を かくよ！`;
+                } else if (s2MultStep === 2) {
+                    stageBadge.textContent = 'いまの すがた：かけざんのしき（× と おさらのかず）';
+                    guideEl.textContent = `【4. かけざんのしき】 つぎに「×」と「おさらのかず（${s2Groups}）」を かくよ！`;
+                } else {
+                    stageBadge.textContent = 'いまの すがた：かけざんのしき かんせい！';
+                    guideEl.textContent = `✨ かけざんの しき「${s2PerPlate} × ${s2Groups} ＝ ${total}」が かんせいしたよ！`;
+                }
+            }
+
+            // 3. ステージ中央のコンテンツ描画（同じ場所で表現を切り替える）
+            if (s2SubStage === 1 || s2SubStage === 2) {
+                const row = document.createElement('div');
+                row.className = 'flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full';
+
+                for (let g = 0; g < s2Groups; g++) {
+                    const isConverted = g < s2ConvertedCount;
+                    const isNextToConvert = (s2SubStage === 1 && g === s2ConvertedCount);
+                    const isCounted = (s2SubStage === 2 && g < s2CountedPlates);
+                    const isNextToCount = (s2SubStage === 2 && g === s2CountedPlates);
+                    const isJustCounted = (s2SubStage === 2 && g === s2CountedPlates - 1);
+
+                    const card = document.createElement('div');
+                    let borderStyle = 'border-amber-200 bg-white';
+                    if (isNextToConvert) {
+                        borderStyle = 'border-sky-400 bg-sky-50/70 ring-4 ring-sky-200 cursor-pointer hover:scale-105';
+                    } else if (isNextToCount) {
+                        borderStyle = 'border-orange-400 bg-orange-50/70 ring-4 ring-orange-200 cursor-pointer hover:scale-105';
+                    } else if (isJustCounted) {
+                        borderStyle = 'border-orange-500 bg-orange-50 shadow-md scale-105';
+                    } else if (isCounted) {
+                        borderStyle = 'border-orange-300 bg-white';
+                    } else if (isConverted) {
+                        borderStyle = 'border-sky-300 bg-white';
+                    }
+
+                    card.className = `rounded-2xl border-4 ${borderStyle} p-3 min-w-[92px] sm:min-w-[106px] min-h-[106px] flex flex-col items-center justify-center relative transition-all duration-200`;
+
+                    if (isNextToConvert) {
+                        card.onclick = () => convertNextPlateToNumber(g);
+                    } else if (isNextToCount) {
+                        card.onclick = () => countNextPlate();
+                    }
+
+                    // 段階2のカウントバッジ（1まいめ、2まいめ...）
+                    if (s2SubStage === 2 && isCounted) {
+                        const badge = document.createElement('div');
+                        badge.className = `absolute -top-3.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shadow-sm ${isJustCounted ? 'bg-orange-500 text-white animate-pop' : 'bg-orange-100 text-orange-800 border border-orange-300'}`;
+                        badge.textContent = `${g + 1}まいめ`;
+                        card.appendChild(badge);
+                    } else if (isNextToConvert) {
+                        const hint = document.createElement('div');
+                        hint.className = 'absolute -top-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-extrabold whitespace-nowrap animate-bounce';
+                        hint.textContent = 'つぎはここ！';
+                        card.appendChild(hint);
+                    } else if (isNextToCount) {
+                        const hint = document.createElement('div');
+                        hint.className = 'absolute -top-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold whitespace-nowrap animate-bounce';
+                        hint.textContent = 'かぞえる！';
+                        card.appendChild(hint);
+                    }
+
+                    if (!isConverted) {
+                        // 絵の表示
+                        const itemsWrap = document.createElement('div');
+                        itemsWrap.className = 'flex flex-wrap items-center justify-center gap-1 max-w-[82px]';
+                        for (let i = 0; i < s2PerPlate; i++) {
+                            const span = document.createElement('span');
+                            span.className = 'text-xl sm:text-2xl leading-none';
+                            span.textContent = s2Emoji;
+                            itemsWrap.appendChild(span);
+                        }
+                        card.appendChild(itemsWrap);
+                    } else {
+                        // 数字カードの表示
+                        const numWrap = document.createElement('div');
+                        const justConverted = (s2SubStage === 1 && g === s2ConvertedCount - 1);
+                        numWrap.className = `flex flex-col items-center ${justConverted ? 'animate-pop' : ''}`;
+                        numWrap.innerHTML = `
+                            <span class="text-4xl sm:text-5xl font-extrabold text-sky-600 leading-none">${s2PerPlate}</span>
+                            <span class="text-[10px] font-bold text-slate-400 mt-1">${s2PerPlate}こ</span>
+                        `;
+                        card.appendChild(numWrap);
+                    }
+
+                    row.appendChild(card);
+                }
+
+                stageContent.appendChild(row);
+
+                // 段階2のカウント表示カウンター
+                if (s2SubStage === 2) {
+                    const counter = document.createElement('div');
+                    counter.className = 'mt-5 px-5 py-2 rounded-2xl bg-white border-2 border-orange-200 shadow-sm font-extrabold text-sm sm:text-base text-orange-800';
+                    if (s2CountedPlates === 0) {
+                        counter.innerHTML = `おさらの かず：まだ <span class="text-2xl text-slate-400 mx-1">0</span> まい`;
+                    } else if (s2CountedPlates < s2Groups) {
+                        counter.innerHTML = `いま <span class="text-2xl sm:text-3xl text-orange-500 mx-1 inline-block animate-pop">${s2CountedPlates}</span> まい`;
+                    } else {
+                        counter.innerHTML = `ぜんぶで <span class="text-2xl sm:text-3xl text-orange-600 mx-1 inline-block animate-pop">${s2Groups}</span> まい（${s2Groups}つ）！`;
+                    }
+                    stageContent.appendChild(counter);
+                }
+            } else if (s2SubStage === 3) {
+                // 段階3：並んでいた数字カードの間にそのまま「＋」と「＝」が入る
+                const eqRow = document.createElement('div');
+                eqRow.className = 'flex flex-wrap items-center justify-center gap-2 sm:gap-3 animate-pop';
+
+                for (let g = 0; g < s2Groups; g++) {
+                    const numCard = document.createElement('div');
+                    numCard.className = 'flex flex-col items-center bg-white border-3 border-sky-300 rounded-2xl px-3.5 py-2 shadow-sm relative';
+                    numCard.innerHTML = `
+                        <span class="text-[10px] font-extrabold text-orange-600 mb-0.5">${g + 1}まいめ</span>
+                        <span class="text-3xl sm:text-4xl font-extrabold text-sky-600 leading-none">${s2PerPlate}</span>
+                    `;
+                    eqRow.appendChild(numCard);
+
+                    if (g < s2Groups - 1) {
+                        const plus = document.createElement('span');
+                        plus.className = 'text-2xl sm:text-3xl font-extrabold text-slate-400';
+                        plus.textContent = '＋';
+                        eqRow.appendChild(plus);
+                    }
+                }
+
+                const eqSign = document.createElement('span');
+                eqSign.className = 'text-2xl sm:text-3xl font-extrabold text-slate-400 mx-1';
+                eqSign.textContent = '＝';
+                eqRow.appendChild(eqSign);
+
+                const ansBadge = document.createElement('div');
+                ansBadge.className = 'bg-emerald-500 text-white rounded-2xl px-4 py-2 shadow-sm flex flex-col items-center';
+                ansBadge.innerHTML = `
+                    <span class="text-[10px] font-extrabold text-emerald-100 mb-0.5">ぜんぶ</span>
+                    <span class="text-3xl sm:text-4xl font-extrabold leading-none">${total}</span>
+                `;
+                eqRow.appendChild(ansBadge);
+
+                stageContent.appendChild(eqRow);
+
+                const subNote = document.createElement('div');
+                subNote.className = 'mt-4 text-xs sm:text-sm font-extrabold text-sky-800 bg-white/80 px-4 py-1.5 rounded-xl border border-sky-200';
+                subNote.textContent = `${s2ItemName}は ぜんぶで ${total}こ あるね！`;
+                stageContent.appendChild(subNote);
+            } else {
+                // 段階4：同じステージ中央で、ことば → 1つ分 → ×いくつ分 → ＝ぜんぶ の順に段階表示
+                const wrap = document.createElement('div');
+                wrap.className = 'flex flex-col items-center text-center w-full';
+
+                const hlPer = s2MultStep === 1 ? 'bg-sky-100 px-2 py-0.5 rounded-xl ring-2 ring-sky-400 inline-block' : '';
+                const hlGrp = s2MultStep === 2 ? 'bg-orange-100 px-2 py-0.5 rounded-xl ring-2 ring-orange-400 inline-block' : '';
+                const hlTot = s2MultStep === 3 ? 'bg-emerald-100 px-2 py-0.5 rounded-xl ring-2 ring-emerald-400 inline-block' : '';
+
+                let formulaHtml = '';
+                if (s2MultStep >= 1) {
+                    const part1 = `
+                        <div class="flex flex-col items-center ${s2MultStep === 1 ? 'animate-pop' : ''}">
+                            <span class="text-[10px] sm:text-xs font-extrabold text-sky-700 mb-1">1さらのかず</span>
+                            <span class="bg-sky-500 text-white px-4 py-1.5 rounded-2xl shadow-sm">${s2PerPlate}</span>
+                        </div>
+                    `;
+                    const part2 = s2MultStep >= 2 ? `
+                        <span class="text-slate-500 mt-4 ${s2MultStep === 2 ? 'animate-pop' : ''}">×</span>
+                        <div class="flex flex-col items-center ${s2MultStep === 2 ? 'animate-pop' : ''}">
+                            <span class="text-[10px] sm:text-xs font-extrabold text-orange-700 mb-1">おさらのかず</span>
+                            <span class="bg-orange-500 text-white px-4 py-1.5 rounded-2xl shadow-sm">${s2Groups}</span>
+                        </div>
+                    ` : '';
+                    const part3 = s2MultStep >= 3 ? `
+                        <span class="text-slate-500 mt-4 ${s2MultStep === 3 ? 'animate-pop' : ''}">＝</span>
+                        <div class="flex flex-col items-center ${s2MultStep === 3 ? 'animate-pop' : ''}">
+                            <span class="text-[10px] sm:text-xs font-extrabold text-emerald-700 mb-1">ぜんぶのかず</span>
+                            <span class="bg-emerald-500 text-white px-4 py-1.5 rounded-2xl shadow-sm">${total}</span>
+                        </div>
+                    ` : '';
+
+                    formulaHtml = `
+                        <div class="flex items-center justify-center gap-2 sm:gap-4 text-4xl sm:text-5xl font-extrabold mt-4 min-h-[84px]">
+                            ${part1}${part2}${part3}
+                        </div>
+                    `;
+                }
+
+                wrap.innerHTML = `
+                    <div class="text-base sm:text-xl font-extrabold text-slate-800 bg-white px-5 py-3 rounded-2xl border-2 border-emerald-200 shadow-sm ${s2MultStep === 0 ? 'animate-pop' : ''}">
+                        <span class="${hlPer}"><span class="text-sky-600 text-2xl sm:text-3xl">${s2PerPlate}</span></span> が
+                        <span class="${hlGrp}"><span class="text-orange-500 text-2xl sm:text-3xl">${s2Groups}</span> つ</span> あるので、
+                        <span class="${hlTot}"><span class="text-emerald-600 text-2xl sm:text-3xl">${total}</span></span>
+                    </div>
+                    ${formulaHtml}
+                `;
+                stageContent.appendChild(wrap);
+            }
+
+            // 4. 操作ボタン（もどる / メインアクション）の更新
+            const backBtn = document.getElementById('s2BackBtn');
+            const mainBtn = document.getElementById('s2MainActionBtn');
+            const isAtVeryStart = (s2SubStage === 1 && s2ConvertedCount === 0);
+
+            backBtn.disabled = isAtVeryStart;
+            backBtn.className = isAtVeryStart
+                ? 'px-4 py-3.5 rounded-2xl bg-slate-100 text-slate-300 font-extrabold text-xs sm:text-sm cursor-not-allowed'
+                : 'btn-3d px-4 py-3.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs sm:text-sm shadow-[0_4px_0_#CBD5E1]';
+
+            if (s2SubStage === 1) {
+                if (s2ConvertedCount < s2Groups) {
+                    mainBtn.textContent = `🔢 すうじに かえる（${s2ConvertedCount + 1}さらめ）`;
+                    mainBtn.className = 'btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#0284C7]';
+                } else {
+                    mainBtn.textContent = '🍽️ おさらの かずを かぞえる ▶';
+                    mainBtn.className = 'btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#EA580C] animate-pop';
+                }
+            } else if (s2SubStage === 2) {
+                if (s2CountedPlates < s2Groups) {
+                    mainBtn.textContent = `👆 1まい かぞえる（${s2CountedPlates + 1}まいめ）`;
+                    mainBtn.className = 'btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#EA580C]';
+                } else {
+                    mainBtn.textContent = `${s2Emoji} ${s2ItemName}の かずは？ ▶`;
+                    mainBtn.className = 'btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#0284C7] animate-pop';
+                }
+            } else if (s2SubStage === 3) {
+                mainBtn.textContent = '💬 ことばで まとめる ▶';
+                mainBtn.className = 'btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#059669] animate-pop';
+            } else {
+                if (s2MultStep === 0) {
+                    mainBtn.textContent = `🔢 1さらのかず（${s2PerPlate}）を かく ▶`;
+                    mainBtn.className = 'btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#0284C7] animate-pop';
+                } else if (s2MultStep === 1) {
+                    mainBtn.textContent = `✖️ 「×」と おさらのかず（${s2Groups}）を かく ▶`;
+                    mainBtn.className = 'btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#EA580C] animate-pop';
+                } else if (s2MultStep === 2) {
+                    mainBtn.textContent = `✨ 「＝」と ぜんぶのかず（${total}）を かく ▶`;
+                    mainBtn.className = 'btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#059669] animate-pop';
+                } else {
+                    mainBtn.textContent = '🔄 もういちど さいしょから みる';
+                    mainBtn.className = 'btn-3d flex-1 max-w-sm px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base sm:text-lg shadow-[0_5px_0_#D97706]';
+                }
+            }
+        }
+
+        // ==========================================
+        // STEP 3: 九九ビルダー (抽象化・構造化)
+        // ==========================================
+        const kukuReadings = {
+            1: ['', 'いん いち が いち', 'いん に が に', 'いん さん が さん', 'いん し が し', 'いん ご が ご', 'いん ろく が ろく', 'いん しち が しち', 'いん はち が はち', 'いん く が く'],
+            2: ['', 'に いち が に', 'に に ん が し', 'に さん が ろく', 'に し が はち', 'に ご じゅう', 'に ろく じゅうに', 'に しち じゅうし', 'に はち じゅうろく', 'に く じゅうはち'],
+            3: ['', 'さん いち が さん', 'さん に が ろく', 'さ ざん が く', 'さん し じゅうに', 'さん ご じゅうご', 'さぶ ろく じゅうはち', 'さん しち にじゅういち', 'さん ぱ にじゅうし', 'さん く にじゅうしち'],
+            4: ['', 'し いち が し', 'し に が はち', 'し さん じゅうに', 'し し じゅうろく', 'し ご にじゅう', 'し ろく にじゅうし', 'し しち にじゅうはち', 'し は さんじゅうに', 'し く さんじゅうろく'],
+            5: ['', 'ご いち が ご', 'ご に じゅう', 'ご さん じゅうご', 'ご し にじゅう', 'ご ご にじゅうご', 'ご ろく さんじゅう', 'ご しち さんじゅうご', 'ご は しじゅう', 'ご く しじゅうご'],
+            6: ['', 'ろく いち が ろく', 'ろく に じゅうに', 'ろく さん じゅうはち', 'ろく し にじゅうし', 'ろく ご さんじゅう', 'ろく ろく さんじゅうろく', 'ろく しち しじゅうに', 'ろく は しじゅうはち', 'ろく く ごじゅうし'],
+            7: ['', 'しち いち が しち', 'しち に じゅうし', 'しち さん にじゅういち', 'しち し にじゅうはち', 'しち ご さんじゅうご', 'しち ろく しじゅうに', 'しち しち しじゅうく', 'しち は ごじゅうろく', 'しち く ろくじゅうさん'],
+            8: ['', 'はち いち が はち', 'はち に じゅうろく', 'はち さん にじゅうし', 'はち し さんじゅうに', 'はち ご しじゅう', 'はち ろく しじゅうはち', 'はち しち ごじゅうろく', 'はっ ぱ ろくじゅうし', 'はち く しちじゅうに'],
+            9: ['', 'く いち が く', 'く に じゅうはち', 'く さん にじゅうしち', 'く し さんじゅうろく', 'く ご しじゅうご', 'く ろく ごじゅうし', 'く しち ろくじゅうさん', 'く は しちじゅうに', 'く く はちじゅういち']
+        };
+
+        let s3Dan = 3;
+        let s3Cols = 4;
+        let s3Rotated = false;
+        let s3HighlightLastCol = false;
+
+        function initDanButtons() {
+            const container = document.getElementById('danButtons');
+            if (!container) return;
+            container.innerHTML = '';
+            for (let d = 1; d <= 9; d++) {
+                const btn = document.createElement('button');
+                btn.id = `dan-btn-${d}`;
+                btn.textContent = d;
+                btn.onclick = () => selectDan(d);
+                container.appendChild(btn);
+            }
+        }
+
+        function selectDan(dan) {
+            s3Dan = dan;
+            s3Rotated = false;
+            s3HighlightLastCol = false;
+            playPop('E5');
+            renderStep3(`【${dan}の だん】たてに ${dan}こずつ ならんでいるよ。「＋ 1れつ ふやす」を おしてみよう！`);
+        }
+
+        function changeArrayCols(delta) {
+            const next = s3Cols + delta;
+            if (next < 1 || next > 9) {
+                playError();
+                return;
+            }
+            const prevTotal = s3Dan * s3Cols;
+            s3Cols = next;
+            s3Rotated = false;
+            s3HighlightLastCol = delta > 0;
+
+            const newTotal = s3Dan * s3Cols;
+            if (delta > 0) {
+                playPop('G5');
+                renderStep3(`✨ 1れつ（きいろの ${s3Dan}こ）が ふえたよ！まえの こたえ ${prevTotal} ＋ ${s3Dan} ＝ ${newTotal} になったね！`);
+            } else {
+                playRemove();
+                renderStep3(`1れつ（${s3Dan}こ）へらしたよ！${prevTotal} − ${s3Dan} ＝ ${newTotal} になったね！`);
+            }
+        }
+
+        function rotateArray() {
+            s3Rotated = !s3Rotated;
+            s3HighlightLastCol = false;
+            playWarpSound();
+            const a = s3Rotated ? s3Cols : s3Dan;
+            const b = s3Rotated ? s3Dan : s3Cols;
+            const total = a * b;
+            renderStep3(`🔄 くるっと 90ど まわしても、ぜんぶの かずは ${total}こで おなじ！（${s3Dan}×${s3Cols} ＝ ${s3Cols}×${s3Dan}）`);
+        }
+
+        function renderStep3(customMessage = null) {
+            // 1. 段ボタンのスタイル更新
+            for (let d = 1; d <= 9; d++) {
+                const btn = document.getElementById(`dan-btn-${d}`);
+                if (!btn) continue;
+                if (d === s3Dan) {
+                    btn.className = 'btn-3d py-2 rounded-xl font-extrabold text-sm sm:text-base bg-emerald-500 text-white shadow-[0_3px_0_#059669]';
+                } else {
+                    btn.className = 'btn-3d py-2 rounded-xl font-extrabold text-sm sm:text-base bg-slate-100 hover:bg-emerald-100 text-slate-700 border border-slate-200';
+                }
+            }
+
+            // 2. アレイ図の描画
+            const stage = document.getElementById('arrayStage');
+            const grid = document.getElementById('arrayGrid');
+            grid.innerHTML = '';
+
+            const maxDim = Math.max(s3Dan, s3Cols);
+            const blockSize = maxDim >= 8 ? 'w-5 h-5 sm:w-6 sm:h-6' : maxDim >= 6 ? 'w-6 h-6 sm:w-7 sm:h-7' : 'w-7 h-7 sm:w-8 sm:h-8';
+
+            for (let c = 0; c < s3Cols; c++) {
+                const colEl = document.createElement('div');
+                colEl.className = 'flex flex-col gap-1 sm:gap-1.5';
+                const isNewCol = s3HighlightLastCol && c === s3Cols - 1;
+
+                for (let r = 0; r < s3Dan; r++) {
+                    const block = document.createElement('div');
+                    block.className = `${blockSize} rounded-lg border-2 shadow-sm transition-all ${
+                        isNewCol
+                            ? 'bg-amber-400 border-amber-500 animate-pop'
+                            : 'bg-sky-400 border-sky-500'
+                    }`;
+                    colEl.appendChild(block);
+                }
+                grid.appendChild(colEl);
+            }
+
+            stage.style.transform = s3Rotated ? 'rotate(90deg)' : 'rotate(0deg)';
+
+            // 3. 式と読み方の更新
+            const dispA = s3Rotated ? s3Cols : s3Dan;
+            const dispB = s3Rotated ? s3Dan : s3Cols;
+            const total = dispA * dispB;
+
+            document.getElementById('s3OrientationBadge').textContent = `たて ${dispA} × よこ ${dispB}`;
+            document.getElementById('s3FormulaA').textContent = dispA;
+            document.getElementById('s3FormulaB').textContent = dispB;
+            document.getElementById('s3FormulaAns').textContent = total;
+            document.getElementById('s3KukuReading').textContent = kukuReadings[dispA][dispB];
+
+            if (customMessage) {
+                document.getElementById('s3DiscoveryText').textContent = customMessage;
+            }
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initDanButtons();
+            loadMission(0);
+            switchStep(1);
+        });
+    </script>
+</body>
+</html>
